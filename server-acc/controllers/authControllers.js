@@ -195,6 +195,8 @@ export const Register = async (req, res) => {
           branchName: rollDetails.valid ? rollDetails.branchName : undefined,
           admissionYear: rollDetails.valid ? rollDetails.admissionYear : undefined,
           program: rollDetails.valid ? rollDetails.program : undefined,
+          // Every account gets an explicit all-off settings row; users opt in from their profile.
+          notificationSettings: { create: {} },
         }
       });
     });

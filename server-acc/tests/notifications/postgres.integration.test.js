@@ -3,7 +3,8 @@ import { PrismaClient } from '@prisma/client';
 
 const state = vi.hoisted(() => ({ db: null }));
 vi.mock('../../config/db.js', () => ({ default: new Proxy({}, { get(_target, key) { const value = state.db?.[key]; return typeof value === 'function' ? value.bind(state.db) : value; } }) }));
-import { saveNotificationSettings, getNotificationSettings, DEFAULT_NOTIFICATION_SETTINGS } from '../../services/notifications/preferences.js';
+import { readFileSync } from 'node:fs';
+import { saveNotificationSettings, getNotificationSettings, notificationAllowed, notificationRecipientWhere, DEFAULT_NOTIFICATION_SETTINGS } from '../../services/notifications/preferences.js';
 import { enqueueJobPublication, preparePublicationAudience, runPublicationNotifications } from '../../services/careers/notifications/publicationQueue.js';
 import { approvePosting, bulkApprove, createManualPosting, reopenPosting, editPosting } from '../../services/careers/postings/reviewService.js';
 import { clearSettingsCache } from '../../services/careers/settings.js';
@@ -24,7 +25,7 @@ describe.skipIf(!url)('notification preferences and publication queue on Postgre
         await db.$executeRawUnsafe('TRUNCATE TABLE "User", "Posting", "Company", "Source", "AppSetting" RESTART IDENTITY CASCADE');
         clearSettingsCache();
         clock = new Date('2030-01-01T00:00:00Z');
-        user = await db.user.create({ data: { email: 'one@example.org', displayName: 'One', createdAt: new Date('2020-01-01') } });
+        user = await db.user.create({ data: { email: 'one@example.org', displayName: 'One', createdAt: new Date('2020-01-01'), notificationSettings: { create: { resourcesEnabled: true, careerVaultExperiencesEnabled: true, jobsInternshipsEnabled: true, announcementsEnabled: true } } } });
         company = await db.company.create({ data: { name: 'Example Co', slug: 'example', normalizedName: 'example', status: 'ACTIVE' } });
         await db.appSetting.create({ data: { key: 'careers.visibleToStudents', value: true } });
     });
@@ -33,13 +34,27 @@ describe.skipIf(!url)('notification preferences and publication queue on Postgre
     async function posting(data = {}) {
         return db.posting.create({ data: { companyId: company.id, roleTitle: 'Engineer Intern', roleTitleNormalized: 'engineer intern', descriptionText: 'PRIVATE DESCRIPTION', contentFingerprint: '0123456789abcdef', applyUrl: 'https://example.org/apply', extractionTier: 'STRUCTURED', extractionConfidence: 1, skills: [], eligibleBranches: [], eligibleYears: [], eligibleGradYears: [], uncertainFields: [], ...data } });
     }
+    const ALL_ON = { resourcesEnabled: true, careerVaultExperiencesEnabled: true, jobsInternshipsEnabled: true, announcementsEnabled: true };
+    // Notifications are opt-in, so recipients in these fixtures explicitly enable everything.
+    const optedInUser = (data) => db.user.create({ data: { ...data, notificationSettings: { create: ALL_ON } } });
     async function publish() { const p = await posting(); await approvePosting(p.id, {}, user.id); return p; }
 
-    it('keeps defaults out of User, lazily creates settings and preserves concurrent partial updates', async () => {
-        expect(await getNotificationSettings(user.id, db)).toEqual(DEFAULT_NOTIFICATION_SETTINGS);
-        expect(await db.userNotificationSettings.count()).toBe(0);
-        await Promise.all([saveNotificationSettings(user.id, { resourcesEnabled: false }, db), saveNotificationSettings(user.id, { jobsInternshipsEnabled: false }, other)]);
-        expect(await getNotificationSettings(user.id, db)).toEqual({ ...DEFAULT_NOTIFICATION_SETTINGS, resourcesEnabled: false, jobsInternshipsEnabled: false });
+    it('treats a missing row as all-off, lazily creates settings and preserves concurrent partial updates', async () => {
+        const bare = await db.user.create({ data: { email: 'bare@example.org', createdAt: new Date('2020-01-01') } });
+        expect(await getNotificationSettings(bare.id, db)).toEqual(DEFAULT_NOTIFICATION_SETTINGS);
+        expect(await db.userNotificationSettings.count({ where: { userId: bare.id } })).toBe(0);
+        expect(await notificationAllowed(bare.id, 'resourcesEnabled', db)).toBe(false);
+        expect(await db.user.count({ where: notificationRecipientWhere('resourcesEnabled') })).toBe(1); // only the opted-in fixture user
+        await Promise.all([saveNotificationSettings(bare.id, { resourcesEnabled: true }, db), saveNotificationSettings(bare.id, { jobsInternshipsEnabled: true }, other)]);
+        expect(await getNotificationSettings(bare.id, db)).toEqual({ ...DEFAULT_NOTIFICATION_SETTINGS, resourcesEnabled: true, jobsInternshipsEnabled: true });
+    });
+    it('backfill migration gives existing users all-off rows without touching saved preferences', async () => {
+        const bare = await db.user.create({ data: { email: 'legacy@example.org', createdAt: new Date('2020-01-01') } });
+        const sql = readFileSync(new URL('../../prisma/migrations/20261205000000_backfill_notification_settings/migration.sql', import.meta.url), 'utf8');
+        await db.$executeRawUnsafe(sql); await db.$executeRawUnsafe(sql);
+        expect(await getNotificationSettings(bare.id, db)).toEqual(DEFAULT_NOTIFICATION_SETTINGS);
+        expect(await getNotificationSettings(user.id, db)).toEqual(ALL_ON);
+        expect(await db.userNotificationSettings.count()).toBe(await db.user.count());
     });
     it('queues individual, bulk and immediately-published manual openings', async () => {
         const single = await publish();
@@ -73,7 +88,7 @@ describe.skipIf(!url)('notification preferences and publication queue on Postgre
         expect(await db.jobPublicationNotification.count()).toBe(0); expect(send).not.toHaveBeenCalled();
     });
     it('sends once per registered user and never duplicates on subsequent worker ticks', async () => {
-        await db.user.create({ data: { email: 'admin@example.org', role: 'SUPER_ADMIN', createdAt: new Date('2020-01-01') } });
+        await optedInUser({ email: 'admin@example.org', role: 'SUPER_ADMIN', createdAt: new Date('2020-01-01') });
         await publish(); const send = vi.fn(async () => 'id');
         expect((await run({ send })).sent).toBe(2);
         await run({ send }); expect(send).toHaveBeenCalledTimes(2);
@@ -91,7 +106,7 @@ describe.skipIf(!url)('notification preferences and publication queue on Postgre
     });
     it('excludes opted-out users, invalid emails, and accounts registered after publication', async () => {
         await saveNotificationSettings(user.id, { jobsInternshipsEnabled: false }, db);
-        await db.user.create({ data: { email: 'invalid', createdAt: new Date('2020-01-01') } });
+        await optedInUser({ email: 'invalid', createdAt: new Date('2020-01-01') });
         const p = await publish();
         await db.user.create({ data: { email: 'new@example.org', createdAt: new Date('2031-01-01') } });
         const send = vi.fn(); await run({ send }); expect(send).not.toHaveBeenCalled();
@@ -137,7 +152,7 @@ describe.skipIf(!url)('notification preferences and publication queue on Postgre
     it('defers missing SMTP/configuration and respects bounded batches', async () => {
         await publish(); const send = vi.fn(async () => 'id');
         await run({ send, configured: false }); expect(send).not.toHaveBeenCalled();
-        await db.user.create({ data: { email: 'two@example.org', createdAt: new Date('2020-01-01') } });
+        await optedInUser({ email: 'two@example.org', createdAt: new Date('2020-01-01') });
         expect((await run({ send, batchSize: 1 })).sent).toBe(1);
         expect((await run({ send, batchSize: 1 })).sent).toBe(1);
         await run({ send }); expect(send).toHaveBeenCalledTimes(2);
