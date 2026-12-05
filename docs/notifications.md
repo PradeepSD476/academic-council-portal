@@ -2,9 +2,9 @@
 
 ## Profile preferences
 
-**My Profile → Settings → Email notifications** contains four independent switches, enabled by default. Changes save immediately. Preferences live in `UserNotificationSettings`, keyed by `userId` with cascading account deletion. Only the relation is added to `User`; the four booleans are in their own table.
+**My Profile → Settings → Email notifications** contains four independent switches, **all off by default** (notifications are opt-in). Changes save immediately. Preferences live in `UserNotificationSettings`, keyed by `userId` with cascading account deletion. Only the relation is added to `User`; the four booleans are in their own table.
 
-`GET /api/v1/profile/notification-settings` returns the four effective booleans. Missing rows return all-enabled defaults without inserting anything. `PATCH` accepts only a nonempty subset of boolean fields and upserts that account's row; concurrent partial updates preserve unrelated preferences. Authentication supplies the user ID, never the request body.
+`GET /api/v1/profile/notification-settings` returns the four effective booleans. Every account has a row: registration creates an all-off row, and `20261205000000_backfill_notification_settings` gave all pre-existing accounts one. A missing row still reads as all-off without inserting anything. `PATCH` accepts only a nonempty subset of boolean fields and upserts that account's row; concurrent partial updates preserve unrelated preferences. Authentication supplies the user ID, never the request body.
 
 | Field | Emails controlled |
 |---|---|
@@ -15,7 +15,7 @@
 
 OTP/security, exam reminders, comments/replies and operational admin notifications are separate. Opting out of jobs does not delete saved searches or change their individual unsubscribe state. While opted out, a due digest's window advances without sending, so reenabling does not accumulate digests from the disabled period.
 
-Mail senders filter recipients and check the current preference again just before sending. A missing row means enabled; a database failure defers/fails the send instead of treating unreadable preferences as enabled. Disabling notifications stops remaining queued messages; already delivered messages cannot be recalled. Completed/skipped publication deliveries are not replayed on reenabling.
+Mail senders filter recipients and check the current preference again just before sending. A missing row means disabled; a database failure defers/fails the send instead of treating unreadable preferences as enabled. Disabling notifications stops remaining queued messages; already delivered messages cannot be recalled. Completed/skipped publication deliveries are not replayed on reenabling.
 
 ## New job-opening emails
 
@@ -35,7 +35,7 @@ The worker logs `[careers] Publication emails` sent/failed/skipped/claimed count
 
 Use the existing `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `CLIENT_URL`. There are **no new environment variables**. The existing student-visibility setting still gates job announcements; saved-search digests also retain their existing separate feature switch.
 
-Apply `20261123000000_notification_settings_and_publication_mail` before starting the updated API/worker. It only adds the settings and queue tables, indexes and cascading foreign keys. No preference backfill is needed. The Docker deployment workflow now pulls the new images, runs `prisma migrate deploy` with a one-off `backend-acc` service container, and then starts the new application containers. It assumes the production Compose backend service is named `backend-acc`, as in the repository definition. Keep the database running for the one-off migration.
+Apply `20261123000000_notification_settings_and_publication_mail` before starting the updated API/worker. It only adds the settings and queue tables, indexes and cascading foreign keys. `20261127000000_notification_defaults_false` changes the column defaults to `false`, and `20261205000000_backfill_notification_settings` inserts an all-off row for every user that has none (`ON CONFLICT DO NOTHING`, so saved preferences are kept and it is safe to rerun). After the backfill, users who never chose settings stop receiving these emails until they opt in. The Docker deployment workflow now pulls the new images, runs `prisma migrate deploy` with a one-off `backend-acc` service container, and then starts the new application containers. It assumes the production Compose backend service is named `backend-acc`, as in the repository definition. Keep the database running for the one-off migration.
 
 After deployment, check migration status, open My Profile, change a preference and reload to confirm persistence. For publication testing, use a staging/disposable database and non-delivering mail transport. Publishing a real opening in production starts a broadcast to opted-in registered users automatically.
 

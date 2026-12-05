@@ -18,7 +18,7 @@ describe('existing publication mailers honour per-user preferences', () => {
         expect(result).toEqual({ sent: 1, skipped: 2, failed: 0 });
         expect(send.mock.calls[0][0].to).toBe('one@example.org');
         expect(allowed).toHaveBeenCalledWith(2, category, db);
-        expect(db.user.findMany.mock.calls[0][0].where.OR[0]).toEqual({ notificationSettings: { is: null } });
+        expect(db.user.findMany.mock.calls[0][0].where.notificationSettings).toEqual({ is: { [category]: true } });
         if (category === 'resourcesEnabled') expect(db.user.findMany.mock.calls[0][0].where.branchName).toEqual({ in: ['AI'] });
     });
     it('sends no email when preferences cannot be checked', async () => {

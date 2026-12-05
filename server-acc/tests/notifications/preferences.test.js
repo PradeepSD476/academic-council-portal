@@ -7,13 +7,14 @@ import { readNotificationSettings, updateNotificationSettings } from '../../cont
 const response = () => ({ status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } });
 beforeEach(() => vi.resetAllMocks());
 describe('separate user notification settings', () => {
-    it('defaults every category to true without inserting a row on read', async () => {
+    it('defaults every category to false without inserting a row on read', async () => {
         db.userNotificationSettings.findUnique.mockResolvedValue(null);
         expect(await getNotificationSettings(7)).toEqual(DEFAULT_NOTIFICATION_SETTINGS);
+        expect(Object.values(DEFAULT_NOTIFICATION_SETTINGS).every((value) => value === false)).toBe(true);
         expect(db.userNotificationSettings.upsert).not.toHaveBeenCalled();
     });
     it('returns stored false values and updates only fields supplied', async () => {
-        const row = { ...DEFAULT_NOTIFICATION_SETTINGS, jobsInternshipsEnabled: false };
+        const row = { ...DEFAULT_NOTIFICATION_SETTINGS, jobsInternshipsEnabled: true };
         db.userNotificationSettings.findUnique.mockResolvedValue(row);
         expect(await getNotificationSettings(7)).toEqual(row);
         db.userNotificationSettings.upsert.mockResolvedValue({ ...row, resourcesEnabled: false });
@@ -41,6 +42,8 @@ describe('separate user notification settings', () => {
     });
     it('checks current preferences immediately before sending and treats missing users as ineligible', async () => {
         db.user.findUnique.mockResolvedValue({ notificationSettings: null });
+        expect(await notificationAllowed(7, 'resourcesEnabled')).toBe(false);
+        db.user.findUnique.mockResolvedValue({ notificationSettings: { resourcesEnabled: true } });
         expect(await notificationAllowed(7, 'resourcesEnabled')).toBe(true);
         db.user.findUnique.mockResolvedValue({ notificationSettings: { resourcesEnabled: false } });
         expect(await notificationAllowed(7, 'resourcesEnabled')).toBe(false);
@@ -49,8 +52,8 @@ describe('separate user notification settings', () => {
         db.user.findUnique.mockRejectedValue(new Error('offline'));
         await expect(notificationAllowed(7, 'resourcesEnabled')).rejects.toThrow('offline');
     });
-    it('recipient queries include missing rows and reject unknown category names', () => {
-        expect(notificationRecipientWhere('jobsInternshipsEnabled')).toEqual({ OR: [{ notificationSettings: { is: null } }, { notificationSettings: { is: { jobsInternshipsEnabled: true } } }] });
+    it('recipient queries exclude missing rows and reject unknown category names', () => {
+        expect(notificationRecipientWhere('jobsInternshipsEnabled')).toEqual({ notificationSettings: { is: { jobsInternshipsEnabled: true } } });
         expect(() => notificationRecipientWhere('toString')).toThrow(/Unknown/);
     });
 });
