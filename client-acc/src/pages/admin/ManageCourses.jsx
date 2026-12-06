@@ -123,9 +123,11 @@ const ManageCourses = () => {
       instructor: course.instructor || '',
       program: course.program || '',
       academicYear: course.academicYear || '',
-      allowedBranches: Array.isArray(course.allowedBranches)
-        ? course.allowedBranches
-        : []
+      allowedBranches: Array.isArray(course.allowedBranch)
+        ? course.allowedBranch
+        : Array.isArray(course.allowedBranches)
+          ? course.allowedBranches
+          : []
     });
     setIsModalOpen(true);
   };

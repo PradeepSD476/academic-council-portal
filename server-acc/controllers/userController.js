@@ -1,5 +1,6 @@
 import prisma from '../config/db.js';
 import { safeUser, safeUserSelect } from '../services/profile/photos.js';
+import { ALL_ROLES, ROLE_MANAGEMENT_ROLES, hasRole } from '../constants/roles.js';
 
 const activityWindows = new Map([
     ['online', 60 * 1000],
@@ -80,55 +81,83 @@ export const getUsers = async (req, res) => {
 }
 
 export const changeRole = async (req, res) => {
-    const userId = req.params.id;
-    const { newRole } = req.query;
-    if (!userId || !newRole) {
+    const rawUserId = req.params.id;
+    const rawNewRole = req.query.newRole ?? req.body?.newRole;
+    const parsedUserId = Number(rawUserId);
+
+    if (!rawUserId || !Number.isInteger(parsedUserId) || parsedUserId < 1 || typeof rawNewRole !== 'string' || !rawNewRole.trim()) {
         return res.status(400).json({
             success: false,
             error: "BadRequest",
-            message: "Validation failed. Required fields are missing."
-        })
+            message: "Validation failed. Valid user ID and newRole are required."
+        });
     }
-    const myRole = req.user.role;
+
+    const newRole = rawNewRole.trim();
+    if (!ALL_ROLES.includes(newRole)) {
+        return res.status(400).json({
+            success: false,
+            error: "BadRequest",
+            message: "Invalid role specified."
+        });
+    }
+
+    if (!req.user || !req.user.role) {
+        return res.status(401).json({
+            success: false,
+            error: "UNAUTHORISED",
+            message: "Authentication required."
+        });
+    }
+
+    if (!hasRole(req.user, ROLE_MANAGEMENT_ROLES)) {
+        return res.status(403).json({
+            success: false,
+            error: "FORBIDDEN",
+            message: "Access Denied: Only SUPER_ADMIN can assign or modify user roles."
+        });
+    }
+
+    if (parsedUserId === req.user.id) {
+        return res.status(403).json({
+            success: false,
+            error: "FORBIDDEN",
+            message: "Users cannot change their own role."
+        });
+    }
+
     try {
         const person = await prisma.user.findUnique({
             where: {
-                id: parseInt(userId),
+                id: parsedUserId,
             }
-        })
+        });
         if (!person) {
             return res.status(404).json({
                 success: false,
                 error: "NotFound",
                 message: "User not found."
-            })
+            });
         }
-        if ((myRole === 'ANNOUNCEMENT_ADMIN' && person.role !== 'STUDENT') ||
-            (myRole === 'RESOURCE_ADMIN' && person.role !== 'STUDENT')) {
-            return res.status(403).json({
-                success: false,
-                message: "Access Denied: Insufficient Permissions..."
-            })
-        }
-        const changedRole = await prisma.user.update({
+        await prisma.user.update({
             where: {
-                id: parseInt(userId),
+                id: parsedUserId,
             },
             data: {
                 role: newRole
             }
-        })
+        });
         return res.status(200).json({
             success: true,
             message: "User updated successfully."
-        })
+        });
     }
     catch (error) {
         return res.status(500).json({
             success: false,
             error: "ServerError",
             message: "Unable to change role due to a server error. Please try again."
-        })
+        });
     }
 }
 

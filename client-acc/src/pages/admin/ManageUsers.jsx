@@ -1,11 +1,15 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import axios from 'axios';
 import { Users, Shield, ChevronLeft, ChevronRight, Loader2, Wifi } from 'lucide-react';
 import toast from 'react-hot-toast';
 import UserAvatar from '../../components/profile/UserAvatar';
 import PhotoViewer from '../../components/profile/PhotoViewer';
+import AuthContext from '../../context/auth/authContext';
+import { ALL_ROLES, ROLE_MANAGEMENT_ROLES } from '../../config/roles';
 
 const ManageUsers = () => {
+  const { user: currentUser } = useContext(AuthContext);
+  const canEditRoles = ROLE_MANAGEMENT_ROLES.includes(currentUser?.role);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
@@ -18,7 +22,7 @@ const ManageUsers = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activity, setActivity] = useState('all');
 
-  const roles = ['STUDENT', 'CAREER_ADMIN', 'ANNOUNCEMENT_ADMIN', 'RESOURCE_ADMIN', 'FINANCE_ADMIN', 'RESEARCH_ADMIN', 'SUPER_ADMIN', 'FACULTY'];
+  const roles = ALL_ROLES;
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -61,7 +65,7 @@ const ManageUsers = () => {
       toast.success("Role updated successfully");
     } catch (error) {
       console.error("Failed to update role:", error);
-      toast.error("Failed to update role");
+      toast.error(error.response?.data?.message || "Failed to update role");
     } finally {
       setUpdatingId(null);
     }
@@ -167,7 +171,7 @@ const ManageUsers = () => {
                         <div className="inline-flex items-center justify-end">
                           {updatingId === user.id ? (
                             <Loader2 className="animate-spin w-4 h-4 text-[var(--color-secondary)]" />
-                          ) : (
+                          ) : canEditRoles && user.id !== currentUser?.id ? (
                             <select
                               className="px-3 py-1.5 text-xs border border-slate-200 focus:outline-none focus:border-[var(--color-secondary)] rounded-xl bg-white/90 text-[var(--color-primary)] font-semibold cursor-pointer"
                               value={user.role}
@@ -177,6 +181,10 @@ const ManageUsers = () => {
                                 <option key={role} value={role} className="bg-sky-100 text-[var(--color-primary)]">{role}</option>
                               ))}
                             </select>
+                          ) : (
+                            <span className="text-xs font-semibold text-slate-400">
+                              {user.id === currentUser?.id ? "Current user" : "View only"}
+                            </span>
                           )}
                         </div>
                       </td>
@@ -217,7 +225,7 @@ const ManageUsers = () => {
                     <div className="flex-1 max-w-[160px]">
                       {updatingId === user.id ? (
                         <Loader2 className="animate-spin w-4 h-4 text-[var(--color-secondary)] ml-auto" />
-                      ) : (
+                      ) : canEditRoles && user.id !== currentUser?.id ? (
                         <select
                           className="block w-full text-xs border border-slate-200 focus:outline-none focus:border-[var(--color-secondary)] py-1.5 px-2.5 rounded-xl bg-white/90 text-[var(--color-primary)] font-semibold cursor-pointer"
                           value={user.role}
@@ -227,6 +235,10 @@ const ManageUsers = () => {
                             <option key={role} value={role} className="bg-sky-100 text-[var(--color-primary)]">{role}</option>
                           ))}
                         </select>
+                      ) : (
+                        <span className="text-xs font-semibold text-slate-400 block text-right">
+                          {user.id === currentUser?.id ? "Current user" : "View only"}
+                        </span>
                       )}
                     </div>
                   </div>

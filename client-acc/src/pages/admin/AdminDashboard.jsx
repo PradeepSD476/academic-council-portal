@@ -1,10 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom'; 
+import { useNavigate } from 'react-router-dom';
 import { Users, BookOpen, FileText, Megaphone, TrendingUp, Activity } from 'lucide-react';
 import toast from 'react-hot-toast';
+import AuthContext from '../../context/auth/authContext';
+import {
+  ANNOUNCEMENT_ADMIN_ROLES,
+  USER_VIEW_ROLES,
+  COURSE_ADMIN_ROLES,
+  CAREER_ADMIN_ROLES,
+  FINANCE_ADMIN_ROLES,
+  RESEARCH_ADMIN_ROLES,
+} from '../../config/roles';
 
 const AdminDashboard = () => {
+  const { user } = useContext(AuthContext);
+  const role = user?.role;
   const [stats, setStats] = useState({
     userCount: 0,
     courseCount: 0,
@@ -138,36 +149,48 @@ const AdminDashboard = () => {
             <span>Quick Management</span>
           </h3>
           <div className="space-y-2">
-            <AddQuickAction
-              title="Create New Announcement"
-              navigateTo="/admin/manage-announcements"
-              accentColor="bg-rose-50 text-rose-700"
-            />
-            <AddQuickAction
-              title="Add New User Account"
-              navigateTo="/admin/manage-users"
-              accentColor="bg-indigo-50 text-indigo-700"
-            />
-            <AddQuickAction
-              title="Manage Course Content"
-              navigateTo="/admin/manage-courses"
-              accentColor="bg-blue-50 text-blue-700"
-            />
-            <AddQuickAction
-              title="Manage Career Posts"
-              navigateTo="/admin/manage-posts"
-              accentColor="bg-teal-50 text-teal-700"
-            />
-            <AddQuickAction
-              title="Manage Finance Vault"
-              navigateTo="/admin/finance-vault"
-              accentColor="bg-purple-50 text-purple-700"
-            />
-            <AddQuickAction
-              title="Manage Research Vault"
-              navigateTo="/admin/research-vault"
-              accentColor="bg-slate-50 text-slate-700"
-            />
+            {ANNOUNCEMENT_ADMIN_ROLES.includes(role) && (
+              <AddQuickAction
+                title="Create New Announcement"
+                navigateTo="/admin/manage-announcements"
+                accentColor="bg-rose-50 text-rose-700"
+              />
+            )}
+            {USER_VIEW_ROLES.includes(role) && (
+              <AddQuickAction
+                title="Manage User Accounts"
+                navigateTo="/admin/manage-users"
+                accentColor="bg-indigo-50 text-indigo-700"
+              />
+            )}
+            {COURSE_ADMIN_ROLES.includes(role) && (
+              <AddQuickAction
+                title="Manage Course Content"
+                navigateTo="/admin/manage-courses"
+                accentColor="bg-blue-50 text-blue-700"
+              />
+            )}
+            {CAREER_ADMIN_ROLES.includes(role) && (
+              <AddQuickAction
+                title="Manage Career Posts"
+                navigateTo="/admin/manage-posts"
+                accentColor="bg-teal-50 text-teal-700"
+              />
+            )}
+            {FINANCE_ADMIN_ROLES.includes(role) && (
+              <AddQuickAction
+                title="Manage Finance Vault"
+                navigateTo="/admin/finance-vault"
+                accentColor="bg-purple-50 text-purple-700"
+              />
+            )}
+            {RESEARCH_ADMIN_ROLES.includes(role) && (
+              <AddQuickAction
+                title="Manage Research Vault"
+                navigateTo="/admin/research-vault"
+                accentColor="bg-slate-50 text-slate-700"
+              />
+            )}
           </div>
         </div>
       </div>
@@ -217,4 +240,4 @@ const AddQuickAction = ({ title, navigateTo, accentColor }) => {
   );
 };
 
-export default AdminDashboard;
+export default AdminDashboard;

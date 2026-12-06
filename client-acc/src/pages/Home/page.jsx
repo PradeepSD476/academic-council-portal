@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FiArrowRight, FiCheck } from "react-icons/fi";
 import AuthContext from "../../context/auth/authContext";
+import { getRoleDefaultPath } from "../../config/roles";
 import Wings from "./Wings";
 import FAQs from "./FAQs";
 import PastEvents from "./PastEvents";
@@ -35,8 +36,7 @@ const Home = () => {
 
   const getDashboardPath = () => {
     if (!isAuthenticated) return "/login";
-    if (user?.role === "FACULTY") return "/admin/dashboard";
-    return "/dashboard/courses";
+    return getRoleDefaultPath(user?.role);
   };
 
   return (
