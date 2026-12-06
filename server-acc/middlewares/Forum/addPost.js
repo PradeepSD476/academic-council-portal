@@ -1,5 +1,8 @@
 export const addPostEligibility = async (req, res, next) => {
     try {
+        if (!req.user || !Number.isInteger(req.user.admissionYear)) {
+            return next(new Error("FORBIDDEN"));
+        }
 
         const currentMonth = new Date().getMonth();
         const currentCalendarYear = new Date().getFullYear();

@@ -2,10 +2,17 @@ import prisma from "../../config/db.js";
 
 export const checkPostOwnership = async (req, res, next) => {
     try {
+        const postId = parseInt(req.params.id, 10);
+        if (Number.isNaN(postId) || postId < 1) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid post ID."
+            });
+        }
 
         const post = await prisma.experience.findUnique({
             where: {
-                id: parseInt(req.params.id)
+                id: postId
             }
         });
 

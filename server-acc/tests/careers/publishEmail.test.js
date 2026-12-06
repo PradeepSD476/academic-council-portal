@@ -16,7 +16,7 @@ async function save(currentStatus, status) {
     db.experience.update.mockResolvedValue({ id: 7, status });
     const res = { statusCode: 0, status(c) { this.statusCode = c; return this; }, json() { return this; } };
     const body = { title: 'T', description: '<p>d</p>', experienceType: 'INTERNSHIP', status, domain: 'CS' };
-    await editPost({ params: { id: '7' }, user: { id: 2 }, body }, res);
+    await editPost({ params: { id: '7' }, user: { id: 2, role: 'CAREER_ADMIN' }, body }, res);
     return res;
 }
 

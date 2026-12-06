@@ -3,6 +3,16 @@ import { success, paginated, error } from '../../utils/response.js';
 import { getPublicUrl } from '../../utils/signedUrl.js';
 import { normalizeResearchAreas, resolveStoredAreaName, resolveStoredAreaNames } from '../../constants/researchAreas.js';
 import { resolveDepartmentAliases } from '../../constants/departments.js';
+import { RESEARCH_ADMIN_ROLES, hasRole } from '../../constants/roles.js';
+
+const isResearchAdminUser = (user) => hasRole(user, RESEARCH_ADMIN_ROLES);
+const canViewNonApprovedResource = (resource, user) =>
+  Boolean(
+    resource &&
+    (resource.status === 'APPROVED' ||
+      isResearchAdminUser(user) ||
+      (user && resource.uploadedById === user.id))
+  );
 
 // Helper to extract and validate experience-only fields into `meta` Json
 export const buildResourceMeta = (type, body) => {
@@ -111,12 +121,23 @@ export const getResearchResources = async (req, res, forcedType = null) => {
     const requestedCategory = (category || queryType || '').trim();
     const effectiveType = explicitForcedType || requestedCategory;
 
+    const isAdmin = isResearchAdminUser(req.user);
+    if (!isAdmin && req.query.status && req.query.status !== 'APPROVED') {
+      return error(
+        res,
+        req.user ? 'Not authorized to view non-approved resources' : 'Authentication required',
+        req.user ? 403 : 401
+      );
+    }
+
     const where = {
       sourceType: { not: 'AREA_DIRECTORY' },
     };
 
-    // 1. Status Filter (default shows only APPROVED unless status='ALL' is passed)
-    if (status && status !== 'ALL') {
+    // 1. Status Filter (non-admins always see APPROVED only)
+    if (!isAdmin) {
+      where.status = 'APPROVED';
+    } else if (status && status !== 'ALL') {
       where.status = status;
     }
 
@@ -355,7 +376,17 @@ export const getResearchResourceById = async (req, res) => {
       },
     });
 
-    if (!resource) return error(res, 'Resource not found', 404);
+    if (!resource || resource.sourceType === 'AREA_DIRECTORY') {
+      return error(res, 'Resource not found', 404);
+    }
+
+    if (!canViewNonApprovedResource(resource, req.user)) {
+      return error(
+        res,
+        req.user ? 'Not authorized to view this resource' : 'Authentication required',
+        req.user ? 403 : 401
+      );
+    }
 
     return success(res, await attachFileURL(resource), 'Resource detail fetched');
   } catch (err) {
@@ -364,7 +395,7 @@ export const getResearchResourceById = async (req, res) => {
 };
 
 // POST /api/v1/vault/resources/submit - Student resource submission (link, file, or experience)
-export const submitResearchResource = async (req, res) => {
+export const submitResearchResource = async (req, res, options = {}) => {
   try {
     const {
       title,
@@ -413,10 +444,25 @@ export const submitResearchResource = async (req, res) => {
     }
     const normalizedAreas = normalizeResearchAreas(areaList);
 
-    // Auto-approve official materials (guides, templates) if submitted by admin/faculty or direct admin create
+    // Auto-approve official materials (guides, templates) ONLY when created by authorized research admins/faculty
     const userRole = req.user?.role;
-    const isDirectAdmin = Boolean(req.body.isDirectAdminCreate || explicitStatus === 'APPROVED' || ['RESEARCH_ADMIN', 'SUPER_ADMIN'].includes(userRole));
-    const isAutoApproved = isDirectAdmin || (dbType !== 'EXPERIENCE' && ['FACULTY'].includes(userRole));
+    const isAdmin = isResearchAdminUser(req.user);
+    const isDirectAdminCreate = Boolean(options?.directAdminCreate && isAdmin);
+    const isAutoApproved = isAdmin && (
+      isDirectAdminCreate ||
+      ['RESEARCH_ADMIN', 'SUPER_ADMIN'].includes(userRole) ||
+      (dbType !== 'EXPERIENCE' && userRole === 'FACULTY')
+    );
+
+    let finalStatus = 'PENDING';
+    if (isAdmin) {
+      if (['APPROVED', 'REJECTED', 'PENDING'].includes(explicitStatus)) {
+        finalStatus = explicitStatus;
+      } else if (isAutoApproved) {
+        finalStatus = 'APPROVED';
+      }
+    }
+    const isFinalApproved = finalStatus === 'APPROVED';
     const trimmedFilePath = filePath?.trim() || null;
     const trimmedUrl = url?.trim() || null;
     const fileExt = trimmedFilePath ? trimmedFilePath.split('.').pop()?.toLowerCase() : null;
@@ -436,13 +482,13 @@ export const submitResearchResource = async (req, res) => {
         mimeType: mimeType || null,
         format: derivedFormat,
         sourceType: derivedSourceType,
-        status: isAutoApproved ? 'APPROVED' : 'PENDING',
+        status: finalStatus,
         consentConfirmed: Boolean(consentConfirmed),
         researchAreas: normalizedAreas,
         facultyId: facultyId ? Number(facultyId) : null,
         uploadedById: req.user.id,
-        approvedById: isAutoApproved ? req.user.id : null,
-        reviewedAt: isAutoApproved ? new Date() : null,
+        approvedById: isFinalApproved ? req.user.id : null,
+        reviewedAt: isFinalApproved ? new Date() : null,
       },
       include: {
         uploadedBy: {
@@ -454,7 +500,7 @@ export const submitResearchResource = async (req, res) => {
     return success(
       res,
       await attachFileURL(resource),
-      isAutoApproved ? 'Resource published successfully' : 'Resource submitted for review',
+      isFinalApproved ? 'Resource published successfully' : 'Resource submitted for review',
       201
     );
   } catch (err) {
@@ -464,8 +510,10 @@ export const submitResearchResource = async (req, res) => {
 
 // POST /api/v1/vault/resources - Admin direct create
 export const createResearchResource = async (req, res) => {
-  req.body.isDirectAdminCreate = true;
-  return submitResearchResource(req, res);
+  if (!isResearchAdminUser(req.user)) {
+    return error(res, 'Not authorized to create admin research resources', 403);
+  }
+  return submitResearchResource(req, res, { directAdminCreate: true });
 };
 
 // PUT /api/v1/vault/resources/:id - Update resource
@@ -478,13 +526,16 @@ export const updateResearchResource = async (req, res) => {
     if (!existing) return error(res, 'Resource not found', 404);
 
     const isOwner = existing.uploadedById === req.user.id;
-    const isAdmin = ['RESEARCH_ADMIN', 'SUPER_ADMIN', 'FACULTY'].includes(req.user.role);
+    const isAdmin = isResearchAdminUser(req.user);
 
     if (!isOwner && !isAdmin) {
       return error(res, 'Not authorized to edit this resource', 403);
     }
 
     const b = req.body;
+    if (!isAdmin && b.status !== undefined && b.status !== existing.status) {
+      return error(res, 'Not authorized to change resource approval status', 403);
+    }
     const updateType = b.type || existing.type;
     const updateData = {};
 
@@ -531,7 +582,7 @@ export const deleteResearchResource = async (req, res) => {
     if (!existing) return error(res, 'Resource not found', 404);
 
     const isOwner = existing.uploadedById === req.user.id;
-    const isAdmin = ['RESEARCH_ADMIN', 'SUPER_ADMIN', 'FACULTY'].includes(req.user.role);
+    const isAdmin = isResearchAdminUser(req.user);
 
     if (!isOwner && !isAdmin) {
       return error(res, 'Not authorized to delete this resource', 403);
@@ -595,6 +646,21 @@ export const recordResearchResourceView = async (req, res) => {
     const id = Number(req.params.id);
     if (isNaN(id)) return error(res, 'Invalid resource ID', 400);
 
+    const existing = await prisma.researchResource.findUnique({
+      where: { id },
+      select: { id: true, status: true, uploadedById: true, sourceType: true },
+    });
+    if (!existing || existing.sourceType === 'AREA_DIRECTORY') {
+      return error(res, 'Resource not found', 404);
+    }
+    if (!canViewNonApprovedResource(existing, req.user)) {
+      return error(
+        res,
+        req.user ? 'Not authorized to view this resource' : 'Authentication required',
+        req.user ? 403 : 401
+      );
+    }
+
     const updated = await prisma.researchResource.update({
       where: { id },
       data: { viewCount: { increment: 1 } },
@@ -612,6 +678,21 @@ export const recordResearchResourceDownload = async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (isNaN(id)) return error(res, 'Invalid resource ID', 400);
+
+    const existing = await prisma.researchResource.findUnique({
+      where: { id },
+      select: { id: true, status: true, uploadedById: true, sourceType: true },
+    });
+    if (!existing || existing.sourceType === 'AREA_DIRECTORY') {
+      return error(res, 'Resource not found', 404);
+    }
+    if (!canViewNonApprovedResource(existing, req.user)) {
+      return error(
+        res,
+        req.user ? 'Not authorized to download this resource' : 'Authentication required',
+        req.user ? 403 : 401
+      );
+    }
 
     const updated = await prisma.researchResource.update({
       where: { id },
@@ -633,10 +714,18 @@ export const downloadResearchResourceHandler = async (req, res) => {
 
     const resource = await prisma.researchResource.findUnique({
       where: { id },
-      select: { id: true, url: true, filePath: true },
+      select: { id: true, url: true, filePath: true, status: true, uploadedById: true, sourceType: true },
     });
 
-    if (!resource) return error(res, 'Resource not found', 404);
+    if (!resource || resource.sourceType === 'AREA_DIRECTORY') return error(res, 'Resource not found', 404);
+
+    if (!canViewNonApprovedResource(resource, req.user)) {
+      return error(
+        res,
+        req.user ? 'Not authorized to download this resource' : 'Authentication required',
+        req.user ? 403 : 401
+      );
+    }
 
     // Atomically increment download count
     await prisma.researchResource.update({
@@ -696,20 +785,36 @@ export const getResearchResourceModerationQueue = async (req, res, forcedType = 
 // PATCH /api/v1/vault/admin/resources/:id/status - Approve/reject resource
 export const setResearchResourceStatus = async (req, res) => {
   try {
+    if (!isResearchAdminUser(req.user)) {
+      return error(res, 'Not authorized to moderate research resources', 403);
+    }
+
     const id = Number(req.params.id);
-    const { status: newStatus, rejectionReason } = req.body;
+    if (isNaN(id) || id < 1) {
+      return error(res, 'Invalid resource ID', 400);
+    }
+
+    const { status: newStatus, rejectionReason } = req.body || {};
 
     if (!['APPROVED', 'REJECTED', 'PENDING'].includes(newStatus)) {
       return error(res, 'Invalid status value', 400);
+    }
+
+    const existing = await prisma.researchResource.findUnique({
+      where: { id },
+      select: { id: true, sourceType: true },
+    });
+    if (!existing || existing.sourceType === 'AREA_DIRECTORY') {
+      return error(res, 'Resource not found', 404);
     }
 
     const updated = await prisma.researchResource.update({
       where: { id },
       data: {
         status: newStatus,
-        rejectionReason: newStatus === 'REJECTED' ? rejectionReason : null,
-        approvedById: req.user.id,
-        reviewedAt: new Date(),
+        rejectionReason: newStatus === 'REJECTED' ? (rejectionReason?.trim() || null) : null,
+        approvedById: newStatus === 'PENDING' ? null : req.user.id,
+        reviewedAt: newStatus === 'PENDING' ? null : new Date(),
       },
     });
 

@@ -1,15 +1,19 @@
 import { getUploadSignedUrl } from "../utils/signedUrl.js";
+import { sanitizeUploadParams } from "../middlewares/checkUploadAuth.js";
 
 const signedURL = async (req, res) => {
     try {
-        const { filename, contentType, folder } = req.body;
-        if (!filename) {
-            return res.status(400).json({ success: false, message: 'Missing filename.' });
+        const validated = req.validatedUpload || sanitizeUploadParams(req.body || {});
+        if (validated.error) {
+            return res.status(validated.status).json({ success: false, message: validated.error });
         }
-        const resolvedType = contentType || 'application/octet-stream';
 
-        const { signedURL, filePath } = await getUploadSignedUrl({ fileName: filename, contentType: resolvedType, folder: folder || 'uploads' })
-        console.log(signedURL, filePath)
+        const { filename, contentType, folder } = validated;
+        const { signedURL, filePath } = await getUploadSignedUrl({
+            fileName: filename,
+            contentType,
+            folder,
+        });
         res.status(200).json({
             success: true,
             signedUrl: signedURL,

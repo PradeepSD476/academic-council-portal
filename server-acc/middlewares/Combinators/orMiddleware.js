@@ -23,6 +23,10 @@ export const orMiddleware = (mw1, mw2) => {
         return next();
       }
 
+      if (res.headersSent) {
+        return;
+      }
+
       return res.status(403).json({
         success: false,
         message: "Access denied",

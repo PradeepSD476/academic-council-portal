@@ -1,9 +1,9 @@
 import express from 'express';
-import { checkAnnouncementAdmin } from '../middlewares/checkAnnouncementAdmin.js';
 import { checkAuth } from '../middlewares/checkAuth.js';
 import { addComment, addpost, deleteComment, deletePost, editPost, getAllPosts, getComments, togglePostBookmark, togglePostLike, addOrUpdateResume, deleteResume } from '../controllers/ForumController.js';
 import { orMiddleware } from '../middlewares/Combinators/orMiddleware.js';
 import { checkCareerAdmin } from '../middlewares/checkCareerAdmin.js';
+import { requireCareerAdmin } from '../middlewares/careers/requireCareerAdmin.js';
 import { addPostEligibility } from '../middlewares/Forum/addPost.js';
 import { checkPostOwnership } from '../middlewares/Forum/postOwnership.js';
 import { checkCommentOwnership } from '../middlewares/Forum/commentOwnership.js';
@@ -16,8 +16,8 @@ router.patch('/posts/:id', checkAuth, orMiddleware(checkCareerAdmin, checkPostOw
 router.delete('/posts/:id', checkAuth, orMiddleware(checkCareerAdmin, checkPostOwnership), deletePost);
 
 // Admin: resume endpoints
-router.put('/posts/:id/resume', checkAuth, checkCareerAdmin, addOrUpdateResume);
-router.delete('/posts/:id/resume', checkAuth, checkCareerAdmin, deleteResume);
+router.put('/posts/:id/resume', checkAuth, requireCareerAdmin, addOrUpdateResume);
+router.delete('/posts/:id/resume', checkAuth, requireCareerAdmin, deleteResume);
 
 // Public: only PUBLISHED posts shown on homepage / career vault
 router.get('/posts', checkAuth, getAllPosts);

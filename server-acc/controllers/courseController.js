@@ -235,25 +235,46 @@ export const deleteCourse = async (req, res) => {
 }
 
 export const editCourse = async (req, res) => {
-    const courseId = req.params.id;
-    const { allowedBranches, credits, academicYear, ...otherUpdates } = req.body;
+    const courseId = parseInt(req.params.id, 10);
+    const {
+        courseCode,
+        name,
+        description,
+        instructor,
+        program,
+        allowedBranches,
+        allowedBranch,
+        credits,
+        academicYear,
+    } = req.body || {};
 
-    if (!courseId) {
+    if (!courseId || Number.isNaN(courseId) || courseId < 1) {
         return res.status(400).json({ success: false, message: "Course ID is required." });
     }
 
     try {
-        const dataToUpdate = { ...otherUpdates };
+        const dataToUpdate = {};
+        if (courseCode !== undefined) dataToUpdate.courseCode = courseCode;
+        if (name !== undefined) dataToUpdate.name = name;
+        if (description !== undefined) dataToUpdate.description = description;
+        if (instructor !== undefined) dataToUpdate.instructor = instructor;
+        if (program !== undefined) dataToUpdate.program = program;
 
-        if (allowedBranches) {
+        if (allowedBranches !== undefined) {
             dataToUpdate.allowedBranch = allowedBranches;
+        } else if (allowedBranch !== undefined) {
+            dataToUpdate.allowedBranch = allowedBranch;
         }
 
-        if (credits) dataToUpdate.credits = parseFloat(credits);
-        if (academicYear) dataToUpdate.academicYear = parseInt(academicYear);
+        if (credits !== undefined) dataToUpdate.credits = parseFloat(credits);
+        if (academicYear !== undefined) dataToUpdate.academicYear = parseInt(academicYear, 10);
+
+        if (Object.keys(dataToUpdate).length === 0) {
+            return res.status(400).json({ success: false, message: "No valid update fields provided." });
+        }
 
         const updateCourse = await prisma.course.update({
-            where: { id: parseInt(courseId) },
+            where: { id: courseId },
             data: dataToUpdate
         });
 

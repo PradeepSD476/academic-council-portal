@@ -8,13 +8,9 @@ import {
   createResearchDiscussionReply,
   acceptResearchDiscussionReply,
   voteResearchDiscussion,
-  getQuestionList,
-  getQuestionDetail,
-  getQuestionReplies,
 } from '../../controllers/researchVault/discussionController.js';
 import { checkAuth } from '../../middlewares/checkAuth.js';
 import { optionalAuth } from '../../middlewares/optionalAuth.js';
-import { checkResearchAdmin } from '../../middlewares/checkResearchAdmin.js';
 
 const router = express.Router();
 
