@@ -13,6 +13,7 @@ import {
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import AuthContext from "../../context/auth/authContext";
 import UserAvatar from "../profile/UserAvatar";
+import { getRoleDefaultPath } from "../../config/roles";
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -37,10 +38,7 @@ function Navbar() {
     navigate("/login");
   };
 
-  const getDashboardPath = () => {
-    if (user?.role === "FACULTY") return "/admin/dashboard";
-    return "/dashboard/courses";
-  };
+  const getDashboardPath = () => getRoleDefaultPath(user?.role);
 
   // Close dropdown when clicking outside
   useEffect(() => {

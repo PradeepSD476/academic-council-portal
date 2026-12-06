@@ -50,6 +50,17 @@ export const checkAuth = async (req, res, next) => {
         req.user = user;
         next();
     } catch (error) {
+        if (
+            error?.name === 'TokenExpiredError' ||
+            error?.name === 'JsonWebTokenError' ||
+            error?.name === 'NotBeforeError'
+        ) {
+            return res.status(401).json({
+                success: false,
+                error: "UNAUTHORISED",
+                message: "Invalid or expired authentication token. Please login again."
+            });
+        }
         console.error(error);
         return res.status(500).json({
             success: false,

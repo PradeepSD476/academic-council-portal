@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   BookOpen,
   ChevronRight,
@@ -10,31 +10,17 @@ import {
   Layers,
   ArrowRight,
   ArrowLeft,
-  Plus,
   Compass,
   Search,
   Check,
 } from "lucide-react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import AuthContext from "../../context/auth/authContext";
+import { useNavigate, useParams } from "react-router-dom";
 import { roadmapApi } from "../../api/roadmapApi";
 import toast from "react-hot-toast";
 
 export default function LevelUp() {
-  const { user } = useContext(AuthContext);
   const navigate = useNavigate();
-  const location = useLocation();
   const { roadmapSlug, chapterSlug } = useParams();
-
-  const isAdminInAdminMode =
-    (user?.role === "SUPER_ADMIN" ||
-      user?.role === "FACULTY" ||
-      user?.role === "ANNOUNCEMENT_ADMIN" ||
-      user?.role === "RESOURCE_ADMIN" ||
-      user?.role === "CAREER_ADMIN" ||
-      user?.role === "FINANCE_ADMIN" ||
-      user?.role === "RESEARCH_ADMIN") &&
-    location.pathname.startsWith("/admin");
 
   const [roadmaps, setRoadmaps] = useState([]);
   const [activeRoadmap, setActiveRoadmap] = useState(null);
@@ -216,16 +202,6 @@ export default function LevelUp() {
                   className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500 focus:bg-white transition"
                 />
               </div>
-
-              {isAdminInAdminMode && (
-                <button
-                  onClick={() => navigate("/admin/level-up")}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer shrink-0"
-                >
-                  <Plus size={15} />
-                  <span>Manage</span>
-                </button>
-              )}
             </div>
           </div>
 

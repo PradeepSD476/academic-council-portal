@@ -14,25 +14,27 @@ import {
   deleteChapter,
 } from '../controllers/roadmapController.js';
 import { checkAuth } from '../middlewares/checkAuth.js';
+import { optionalAuth } from '../middlewares/optionalAuth.js';
+import { checkRoadmapAdmin } from '../middlewares/checkRoadmapAdmin.js';
 
 const router = express.Router();
 
 // Public / Student Read Routes
-router.get('/roadmaps', getAllRoadmaps);
-router.get('/roadmaps/:slug', getRoadmapBySlug);
-router.get('/roadmaps/chapters/:chapterId', getChapter);
+router.get('/roadmaps', optionalAuth, getAllRoadmaps);
+router.get('/roadmaps/:slug', optionalAuth, getRoadmapBySlug);
+router.get('/roadmaps/chapters/:chapterId', optionalAuth, getChapter);
 
 // Admin Management Routes
-router.post('/roadmaps', checkAuth, createRoadmap);
-router.put('/roadmaps/:id', checkAuth, updateRoadmap);
-router.delete('/roadmaps/:id', checkAuth, deleteRoadmap);
+router.post('/roadmaps', checkAuth, checkRoadmapAdmin, createRoadmap);
+router.put('/roadmaps/:id', checkAuth, checkRoadmapAdmin, updateRoadmap);
+router.delete('/roadmaps/:id', checkAuth, checkRoadmapAdmin, deleteRoadmap);
 
-router.post('/roadmaps/sections', checkAuth, createSection);
-router.put('/roadmaps/sections/:id', checkAuth, updateSection);
-router.delete('/roadmaps/sections/:id', checkAuth, deleteSection);
+router.post('/roadmaps/sections', checkAuth, checkRoadmapAdmin, createSection);
+router.put('/roadmaps/sections/:id', checkAuth, checkRoadmapAdmin, updateSection);
+router.delete('/roadmaps/sections/:id', checkAuth, checkRoadmapAdmin, deleteSection);
 
-router.post('/roadmaps/chapters', checkAuth, createChapter);
-router.put('/roadmaps/chapters/:id', checkAuth, updateChapter);
-router.delete('/roadmaps/chapters/:id', checkAuth, deleteChapter);
+router.post('/roadmaps/chapters', checkAuth, checkRoadmapAdmin, createChapter);
+router.put('/roadmaps/chapters/:id', checkAuth, checkRoadmapAdmin, updateChapter);
+router.delete('/roadmaps/chapters/:id', checkAuth, checkRoadmapAdmin, deleteChapter);
 
 export default router;
