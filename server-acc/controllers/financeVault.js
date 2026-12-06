@@ -2,35 +2,52 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-// Create a new Finance Opportunity
-export const createOpportunity = async (req, res) => {
-    console.log("========== Finance create route reached ==========");
-    console.log("Request Body:", req.body);
-    console.log("User:", req.user);
+const FINANCE_MUTABLE_FIELDS = [
+    'title',
+    'description',
+    'category',
+    'provider',
+    'amount',
+    'eligibilityCriteria',
+    'incomeEligibility',
+    'genderEligibility',
+    'applicableBranch',
+    'academicYear',
+    'subCategory',
+    'state',
+    'deadline',
+    'applicationUrl',
+    'officialWebsite',
+    'requiredDocuments',
+    'attachments',
+    'isActive',
+];
 
-    try {
-        const userId = req.user.id;
-        const data = req.body;
-
-        // Clean and validate date fields
+const pickFinanceData = (body = {}) => {
+    const data = {};
+    for (const key of FINANCE_MUTABLE_FIELDS) {
+        if (Object.prototype.hasOwnProperty.call(body, key)) {
+            data[key] = body[key];
+        }
+    }
+    if (Object.prototype.hasOwnProperty.call(data, 'deadline')) {
         if (data.deadline === "" || data.deadline === undefined || data.deadline === null) {
             data.deadline = null;
         } else {
             const parsedDate = new Date(data.deadline);
-            if (!isNaN(parsedDate.getTime())) {
-                data.deadline = parsedDate.toISOString();
-            } else {
-                data.deadline = null;
-            }
+            data.deadline = !isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : null;
         }
+    }
+    return data;
+};
 
-        // Prevent primary key mutations if id is passed in req.body
-        delete data.id;
+// Create a new Finance Opportunity
+export const createOpportunity = async (req, res) => {
+    try {
+        const data = pickFinanceData(req.body);
 
         const newOpportunity = await prisma.financeVault.create({
-            data: {
-                ...data
-            }
+            data
         });
 
         res.status(201).json({
@@ -38,11 +55,7 @@ export const createOpportunity = async (req, res) => {
             data: newOpportunity,
         });
     } catch (error) {
-        console.error("========================");
         console.error(error);
-        console.error(error.message);
-        console.error("========================");
-
         res.status(500).json({
             success: false,
             message: error.message,
@@ -52,27 +65,18 @@ export const createOpportunity = async (req, res) => {
 // Update an existing Finance Opportunity
 export const updateOpportunity = async (req, res) => {
     try {
-        const { id } = req.params;
-        const data = req.body;
-
-        // Clean and validate date fields
-        if (data.deadline === "" || data.deadline === undefined || data.deadline === null) {
-            data.deadline = null;
-        } else {
-            const parsedDate = new Date(data.deadline);
-            if (!isNaN(parsedDate.getTime())) {
-                data.deadline = parsedDate.toISOString();
-            } else {
-                data.deadline = null;
-            }
+        const id = parseInt(req.params.id, 10);
+        if (Number.isNaN(id) || id < 1) {
+            return res.status(400).json({ success: false, message: 'Invalid finance opportunity ID' });
+        }
+        const data = pickFinanceData(req.body);
+        if (Object.keys(data).length === 0) {
+            return res.status(400).json({ success: false, message: 'No valid update fields provided' });
         }
 
-        // Prevent updating the ID field
-        delete data.id;
-
         const updatedOpportunity = await prisma.financeVault.update({
-            where: { id: parseInt(id) },
-            data: data
+            where: { id },
+            data
         });
 
         res.status(200).json({ success: true, data: updatedOpportunity });

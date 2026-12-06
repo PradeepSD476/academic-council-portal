@@ -1,9 +1,12 @@
 import prisma from '../config/db.js';
+import { ROADMAP_ADMIN_ROLES, hasRole } from '../constants/roles.js';
+
+const isRoadmapAdmin = (user) => hasRole(user, ROADMAP_ADMIN_ROLES);
 
 export const getAllRoadmaps = async (req, res) => {
   try {
     const roadmaps = await prisma.roadmap.findMany({
-      where: req.user ? {} : { isPublished: true },
+      where: isRoadmapAdmin(req.user) ? {} : { isPublished: true },
       include: {
         sections: {
           orderBy: { order: 'asc' },
@@ -55,7 +58,7 @@ export const getRoadmapBySlug = async (req, res) => {
       },
     });
 
-    if (!roadmap) {
+    if (!roadmap || (!roadmap.isPublished && !isRoadmapAdmin(req.user))) {
       return res.status(404).json({
         success: false,
         message: 'Roadmap not found.',
@@ -76,10 +79,16 @@ export const getRoadmapBySlug = async (req, res) => {
 };
 
 export const getChapter = async (req, res) => {
-  const { chapterId } = req.params;
+  const chapterId = parseInt(req.params.chapterId, 10);
+  if (Number.isNaN(chapterId) || chapterId < 1) {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid chapter ID.',
+    });
+  }
   try {
     const chapter = await prisma.roadmapChapter.findUnique({
-      where: { id: parseInt(chapterId) },
+      where: { id: chapterId },
       include: {
         section: {
           include: {
@@ -101,7 +110,7 @@ export const getChapter = async (req, res) => {
       },
     });
 
-    if (!chapter) {
+    if (!chapter || (!chapter.section?.roadmap?.isPublished && !isRoadmapAdmin(req.user))) {
       return res.status(404).json({
         success: false,
         message: 'Chapter not found.',
@@ -122,7 +131,7 @@ export const getChapter = async (req, res) => {
 };
 
 export const createRoadmap = async (req, res) => {
-  const { title, slug, description, domain, icon } = req.body;
+  const { title, slug, description, domain, icon } = req.body || {};
   if (!title) {
     return res.status(400).json({
       success: false,
@@ -162,7 +171,7 @@ export const createRoadmap = async (req, res) => {
 
 export const updateRoadmap = async (req, res) => {
   const { id } = req.params;
-  const { title, description, domain, icon, isPublished } = req.body;
+  const { title, description, domain, icon, isPublished } = req.body || {};
 
   try {
     const updated = await prisma.roadmap.update({
@@ -210,7 +219,7 @@ export const deleteRoadmap = async (req, res) => {
 };
 
 export const createSection = async (req, res) => {
-  const { roadmapId, title, order } = req.body;
+  const { roadmapId, title, order } = req.body || {};
   if (!roadmapId || !title) {
     return res.status(400).json({
       success: false,
@@ -242,7 +251,7 @@ export const createSection = async (req, res) => {
 
 export const updateSection = async (req, res) => {
   const { id } = req.params;
-  const { title, order } = req.body;
+  const { title, order } = req.body || {};
 
   try {
     const updated = await prisma.roadmapSection.update({
@@ -284,7 +293,7 @@ export const deleteSection = async (req, res) => {
 };
 
 export const createChapter = async (req, res) => {
-  const { sectionId, title, slug, content, order, duration } = req.body;
+  const { sectionId, title, slug, content, order, duration } = req.body || {};
   if (!sectionId || !title) {
     return res.status(400).json({
       success: false,
@@ -325,7 +334,7 @@ export const createChapter = async (req, res) => {
 
 export const updateChapter = async (req, res) => {
   const { id } = req.params;
-  const { title, slug, content, order, duration } = req.body;
+  const { title, slug, content, order, duration } = req.body || {};
 
   try {
     const updated = await prisma.roadmapChapter.update({

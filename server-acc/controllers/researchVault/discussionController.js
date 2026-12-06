@@ -1,6 +1,9 @@
 import prisma from '../../config/db.js';
 import { success, paginated, error } from '../../utils/response.js';
 import { normalizeResearchAreas, resolveStoredAreaName, resolveStoredAreaNames } from '../../constants/researchAreas.js';
+import { RESEARCH_ADMIN_ROLES, hasRole } from '../../constants/roles.js';
+
+const isResearchAdminUser = (user) => hasRole(user, RESEARCH_ADMIN_ROLES);
 
 // Helper to decorate discussions with hasVoted and counts
 const decorateDiscussion = (item, currentUserId = null) => {
@@ -314,7 +317,7 @@ export const updateResearchDiscussion = async (req, res) => {
     if (!existing) return error(res, 'Discussion not found', 404);
 
     const isOwner = existing.authorId === req.user.id;
-    const isAdmin = ['RESEARCH_ADMIN', 'SUPER_ADMIN'].includes(req.user.role);
+    const isAdmin = isResearchAdminUser(req.user);
 
     if (!isOwner && !isAdmin) {
       return error(res, 'Not authorized to edit this discussion', 403);
@@ -353,7 +356,7 @@ export const deleteResearchDiscussion = async (req, res) => {
     if (!existing) return error(res, 'Discussion not found', 404);
 
     const isOwner = existing.authorId === req.user.id;
-    const isAdmin = ['RESEARCH_ADMIN', 'SUPER_ADMIN'].includes(req.user.role);
+    const isAdmin = isResearchAdminUser(req.user);
 
     if (!isOwner && !isAdmin) {
       return error(res, 'Not authorized to delete this discussion', 403);
@@ -467,7 +470,40 @@ export const voteResearchReply = async (req, res) => {
 
 // Accept discussion reply (e.g. Q&A accepted solution marker)
 export const acceptResearchDiscussionReply = async (req, res) => {
-  return success(res, { accepted: true }, 'Reply accepted');
+  try {
+    const discussionId = Number(req.params.id);
+    const replyId = Number(req.params.replyId);
+
+    if (isNaN(discussionId) || discussionId < 1 || isNaN(replyId) || replyId < 1) {
+      return error(res, 'Invalid discussion or reply ID', 400);
+    }
+
+    const discussion = await prisma.researchDiscussion.findUnique({
+      where: { id: discussionId },
+      select: { id: true, authorId: true, parentId: true },
+    });
+    if (!discussion || discussion.parentId !== null) {
+      return error(res, 'Discussion not found', 404);
+    }
+
+    const reply = await prisma.researchDiscussion.findUnique({
+      where: { id: replyId },
+      select: { id: true, parentId: true },
+    });
+    if (!reply || reply.parentId !== discussionId) {
+      return error(res, 'Reply not found for this discussion', 404);
+    }
+
+    const isOwner = discussion.authorId === req.user.id;
+    const isAdmin = isResearchAdminUser(req.user);
+    if (!isOwner && !isAdmin) {
+      return error(res, 'Not authorized to accept a reply on this discussion', 403);
+    }
+
+    return success(res, { accepted: true, discussionId, replyId }, 'Reply accepted');
+  } catch (err) {
+    return error(res, 'Failed to accept reply', 500, err);
+  }
 };
 
 // ── Resource / Experience Comment Handlers (maps comments directly to ResearchDiscussion) ──
@@ -475,6 +511,25 @@ export const getExperienceComments = async (req, res) => {
   try {
     const resourceId = Number(req.params.id);
     if (isNaN(resourceId)) return error(res, 'Invalid resource ID', 400);
+
+    const resource = await prisma.researchResource.findUnique({
+      where: { id: resourceId },
+      select: { id: true, status: true, uploadedById: true, sourceType: true },
+    });
+    if (!resource || resource.sourceType === 'AREA_DIRECTORY') {
+      return error(res, 'Experience not found', 404);
+    }
+    if (
+      resource.status !== 'APPROVED' &&
+      !isResearchAdminUser(req.user) &&
+      !(req.user && resource.uploadedById === req.user.id)
+    ) {
+      return error(
+        res,
+        req.user ? 'Not authorized to view comments for this experience' : 'Authentication required',
+        req.user ? 403 : 401
+      );
+    }
 
     const comments = await prisma.researchDiscussion.findMany({
       where: {
@@ -512,6 +567,21 @@ export const createExperienceComment = async (req, res) => {
     if (isNaN(resourceId)) return error(res, 'Invalid resource ID', 400);
     if (!content || !content.trim()) return error(res, 'Comment content is required', 400);
 
+    const resource = await prisma.researchResource.findUnique({
+      where: { id: resourceId },
+      select: { id: true, status: true, uploadedById: true, sourceType: true },
+    });
+    if (!resource || resource.sourceType === 'AREA_DIRECTORY') {
+      return error(res, 'Experience not found', 404);
+    }
+    if (
+      resource.status !== 'APPROVED' &&
+      !isResearchAdminUser(req.user) &&
+      resource.uploadedById !== req.user.id
+    ) {
+      return error(res, 'Not authorized to comment on an unapproved experience', 403);
+    }
+
     const comment = await prisma.researchDiscussion.create({
       data: {
         content: content.trim(),
@@ -541,7 +611,7 @@ export const deleteExperienceComment = async (req, res) => {
     if (!existing) return error(res, 'Comment not found', 404);
 
     const isOwner = existing.authorId === req.user.id;
-    const isAdmin = ['RESEARCH_ADMIN', 'SUPER_ADMIN'].includes(req.user.role);
+    const isAdmin = isResearchAdminUser(req.user);
 
     if (!isOwner && !isAdmin) {
       return error(res, 'Not authorized to delete this comment', 403);

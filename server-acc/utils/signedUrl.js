@@ -26,6 +26,18 @@ export const getUploadSignedUrl = async ({ fileName, contentType, folder }) => {
         error.code = "MISSING_PARAMETERS";
         throw error;
     }
+    if (
+        fileName.includes('/') ||
+        fileName.includes('\\') ||
+        fileName.includes('..') ||
+        folder.includes('..') ||
+        folder.includes('\\') ||
+        folder.startsWith('/')
+    ) {
+        const error = new Error("Invalid upload path.");
+        error.code = "INVALID_UPLOAD_PATH";
+        throw error;
+    }
     const objectName = `${folder}/${Date.now()}-${fileName}`;
     const bucketName = process.env.MINIO_BUCKET_NAME;
     const url = await storage.presignedPutObject(
