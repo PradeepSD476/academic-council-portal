@@ -1,281 +1,221 @@
-import { useEffect, useState, useContext, createElement } from 'react';
-import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Calendar, Clock, CheckCircle2, FlaskConical, MessageCircle, Send, Trash2, GraduationCap, X } from 'lucide-react';
-import toast from 'react-hot-toast';
-import AuthContext from '../../context/auth/authContext';
-import { researchVaultApi } from '../../api/researchVaultApi';
+import { useContext, useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Building2, ChevronLeft, Clock, FlaskConical, GraduationCap, MessageCircle, Trash2 } from "lucide-react";
+import toast from "react-hot-toast";
+import AuthContext from "../../context/auth/authContext";
+import { researchVaultApi } from "../../api/researchVaultApi";
+import UserAvatar from "../../components/profile/UserAvatar";
+import AreaTags from "./components/AreaTags";
+import { ConfirmDialog } from "./components/Dialog";
+import { StatusTag } from "./components/common";
+import { DetailMissing, DetailSkeleton, Fact } from "./components/detail";
+import { TAG } from "./components/ui";
+import { ADMIN_ROLES, authorLabel, authorName, errorMessage, experienceTypeLabel, facultyPath, guideOf, sectionPath, shortDate, timeAgo } from "./researchVault";
 
-const EXPERIENCE_TYPE_LABELS = {
-  INTERNSHIP: 'Internship',
-  THESIS: 'Thesis',
-  RA: 'RA',
-  INDEPENDENT_PROJECT: 'Independent Project',
-  COURSE_PROJECT: 'Course Project',
-  OTHER: 'Other',
-};
-
-// Same author line format as the vault lists: "Name · Roll"
-const authorLabel = (author) => [author?.displayName || 'ACC student', author?.rollNo].filter(Boolean).join(' · ');
-
+// One research experience, read like a post: author, the facts (lab, guide, duration), the
+// story, learnings and outcome, then questions and comments. Admins reach it from the admin
+// pages too, so "back" returns there when that's where they came from.
 export default function ExperienceDetail() {
   const { experienceId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useContext(AuthContext);
-  const isAdmin = ['SUPER_ADMIN', 'RESEARCH_ADMIN', 'FACULTY'].includes(user?.role);
+  const fromAdmin = location.pathname.startsWith("/admin");
+  const listPath = fromAdmin ? "/admin/research-vault" : sectionPath("experiences");
   const [experience, setExperience] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [comments, setComments] = useState([]);
-  const [commentsLoading, setCommentsLoading] = useState(true);
-  const [commentText, setCommentText] = useState('');
-  const [postingComment, setPostingComment] = useState(false);
-  const [commentToDelete, setCommentToDelete] = useState(null);
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
-    let active = true;
-    setLoading(true);
+    let alive = true;
+    setStatus("loading");
     researchVaultApi.getExperience(experienceId)
-      .then((response) => { if (active) setExperience(response.data?.data || null); })
-      .catch(() => { if (active) setError('This experience could not be found or is not available.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .then((res) => { if (alive) { setExperience(res.data?.data || null); setStatus(res.data?.data ? "ready" : "missing"); } })
+      .catch((err) => { if (alive) setStatus(err.response?.status === 404 ? "missing" : "error"); });
+    return () => { alive = false; };
   }, [experienceId]);
 
-  useEffect(() => {
-    let active = true;
-    setCommentsLoading(true);
-    researchVaultApi.getExperienceComments(experienceId)
-      .then((response) => { if (active) setComments(response.data?.data || []); })
-      .catch(() => { if (active) setComments([]); })
-      .finally(() => { if (active) setCommentsLoading(false); });
-    return () => { active = false; };
-  }, [experienceId]);
+  if (status === "loading") return <DetailSkeleton />;
+  if (status !== "ready") return <DetailMissing what="experience" missing={status === "missing"} backTo={listPath} backLabel="Back to experiences" />;
 
-  const postComment = async (event) => {
-    event.preventDefault();
-    const content = commentText.trim();
-    if (!content) return;
-    setPostingComment(true);
-    try {
-      const response = await researchVaultApi.commentOnExperience(experienceId, { content });
-      setComments((prev) => [...prev, response.data?.data].filter(Boolean));
-      setCommentText('');
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not post your comment.');
-    } finally {
-      setPostingComment(false);
-    }
-  };
-
-  const removeComment = async (commentId) => {
-    try {
-      await researchVaultApi.deleteExperienceComment(experienceId, commentId);
-      setComments((prev) => prev.map((c) => (c.id === commentId ? { ...c, content: '[deleted]', deleted: true } : c)));
-      toast.success('Comment deleted.');
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not delete the comment.');
-    }
-  };
-
-  if (loading) {
-    return <div className="academic-card flex min-h-48 items-center justify-center rounded-3xl p-8 text-center text-sm text-slate-500">Loading experience…</div>;
-  }
-  if (error || !experience) {
-    return (
-      <div className="academic-card rounded-3xl p-10 text-center">
-        <p className="text-sm text-slate-500">{error || 'Experience not found.'}</p>
-        <button type="button" onClick={() => navigate(location.pathname.startsWith('/admin') ? '/admin/research-vault' : '/dashboard/research-vault?section=experiences')} className="mt-4 rounded-full bg-[var(--color-secondary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-primary-accent)]">Back to Experiences</button>
-      </div>
-    );
-  }
-
-  // Guide line: internal faculty link, external mentor, or just a manual
-  // department when there is no guide at all.
-  const guideInfo = experience.externalGuideName
-    ? { label: [experience.externalGuideName, experience.externalGuideAffiliation].filter(Boolean).join(' — '), external: true }
-    : experience.faculty?.name
-      ? { label: experience.faculty.name, external: false }
-      : experience.department
-        ? { label: experience.department, external: false }
-        : null;
-
-  const statusBadge = experience.status !== 'APPROVED' ? (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${experience.status === 'REJECTED' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
-      {experience.status === 'PENDING_REVIEW' ? 'Pending review' : 'Rejected'}
-    </span>
-  ) : null;
+  const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(listPath));
+  const guide = guideOf(experience);
+  const e = experience;
 
   return (
-    <div className="space-y-5">
-      <button type="button" onClick={() => navigate(location.pathname.startsWith('/admin') ? '/admin/research-vault' : '/dashboard/research-vault?section=experiences')} className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[var(--color-primary-accent)]">
-        <ArrowLeft size={14} /> Back to Experiences
+    <article className="mx-auto max-w-3xl space-y-6">
+      <button type="button" onClick={goBack} aria-label="Back" className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+        <ChevronLeft size={18} aria-hidden="true" />
       </button>
 
-      <article className="academic-card rounded-3xl border border-slate-200 bg-white/95 p-6 shadow-sm sm:p-8">
-        <div className="flex flex-wrap items-center gap-2">
-          {experience.experienceType && (
-            <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-blue-800">
-              {createElement(BookOpen, { size: 11, className: 'mr-1' })}{EXPERIENCE_TYPE_LABELS[experience.experienceType] || experience.experienceType.replaceAll('_', ' ')}
-            </span>
-          )}
-          {statusBadge}
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {e.experienceType && <span className={`${TAG} bg-slate-100 text-slate-700`}>{experienceTypeLabel(e.experienceType)}</span>}
+          {e.status && e.status !== "APPROVED" && <StatusTag status={e.status} />}
         </div>
-
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-950">{experience.title}</h1>
-        <p className="mt-1 text-sm text-slate-500">{authorLabel(experience.uploadedBy)}</p>
-
-        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-600">
-          {experience.labName && <span className="inline-flex items-center gap-1"><FlaskConical size={13} /> {experience.labName}</span>}
-          {guideInfo && <span className="inline-flex items-center gap-1" title={guideInfo.external ? 'External guide' : 'Guide'}><GraduationCap size={13} /> {guideInfo.label}</span>}
-          {experience.duration && <span className="inline-flex items-center gap-1"><Clock size={13} /> {experience.duration}</span>}
-          {experience.createdAt && <span className="inline-flex items-center gap-1"><Calendar size={13} /> {new Date(experience.createdAt).toLocaleDateString()}</span>}
-        </div>
-
-        {experience.prerequisites && (
-          <p className="mt-4 text-sm text-slate-700"><span className="font-semibold text-slate-900">Prerequisites: </span>{experience.prerequisites}</p>
-        )}
-
-        <p className="mt-4 border-l-2 border-[var(--color-secondary)] pl-3 text-sm italic leading-6 text-slate-600">{experience.summary}</p>
-
-        <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-700">{experience.description}</p>
-
-        {experience.keyLearnings && (
-          <section className="mt-5">
-            <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900"><CheckCircle2 size={15} className="text-[var(--color-secondary)]" /> Key learnings</h2>
-            <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-slate-700">{experience.keyLearnings}</p>
-          </section>
-        )}
-
-        {experience.outcome && (
-          <section className="mt-5 rounded-2xl border border-[var(--color-secondary-border)] bg-[var(--color-secondary-light)] p-4">
-            <h2 className="text-sm font-bold text-blue-900">Outcome</h2>
-            <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-blue-900/90">{experience.outcome}</p>
-          </section>
-        )}
-
-        {experience.researchAreas?.length > 0 && (
-          <div className="mt-5 flex flex-wrap gap-1.5">
-            {experience.researchAreas.map((area, idx) => {
-              const name = typeof area === 'string' ? area : area.researchArea?.name || area.name;
-              return (
-                <span key={idx} className="rounded-full border border-[var(--color-secondary-border)] bg-[var(--color-secondary-light)] px-2 py-1 text-[11px] font-semibold text-blue-900">{name}</span>
-              );
-            })}
+        <h1 className="text-2xl font-semibold leading-tight tracking-tight text-slate-900">{e.title}</h1>
+        <div className="flex items-center gap-3">
+          <UserAvatar user={{ displayName: authorName(e.uploadedBy), photoURL: e.uploadedBy?.photoURL }} className="h-9 w-9 rounded-full text-sm" />
+          <div>
+            <p className="text-[13px] font-semibold text-slate-900">{authorLabel(e.uploadedBy)}</p>
+            <p className="text-xs text-slate-500"><time dateTime={e.createdAt}>{shortDate(e.createdAt)}</time></p>
           </div>
-        )}
+        </div>
+      </header>
 
-        {experience.status === 'REJECTED' && experience.reviewNote && (
-          <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">Reviewer note: {experience.reviewNote}</p>
-        )}
-      </article>
-
-      {/* Discussion thread — flat Q&A, same author → content → actions pattern as the Discussion tab */}
-      <section aria-label="Questions and comments" className="academic-card rounded-3xl border border-slate-200 bg-white/95 p-6 shadow-sm sm:p-8">
-        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-          <MessageCircle size={18} className="text-[var(--color-secondary)]" />
-          Questions &amp; comments ({comments.filter((c) => !c.deleted).length})
-        </h2>
-
-        {commentsLoading ? (
-          <p className="py-6 text-center text-xs text-slate-500">Loading comments…</p>
-        ) : comments.length === 0 ? (
-          <p className="py-6 text-center text-xs text-slate-500">No comments yet — start the conversation.</p>
-        ) : (
-          <ul className="mt-5 space-y-3">
-            {comments.map((comment) => (
-              <li key={comment.id}>
-                {comment.deleted ? (
-                  <p className="py-1 text-sm italic text-slate-400">[deleted]</p>
-                ) : (() => {
-                  // Same chat-style bubble pattern as the Discussion tab's
-                  // replies (ResearchQuestionDetail): own = right/blue,
-                  // others = left/green.
-                  const isOwnComment = comment.uploadedById === user?.id;
-                  return (
-                    <article className={`w-full max-w-[92%] rounded-xl border p-4 ${isOwnComment ? 'ml-auto border-blue-200 bg-blue-50/80 text-right' : 'mr-auto border-blue-200 bg-blue-50/40 text-left'}`}>
-                      <header className="mb-2 flex flex-wrap items-center gap-2 justify-end">
-                        <span className={`text-sm font-semibold ${isOwnComment ? 'text-blue-900' : 'text-slate-900'}`}>{authorLabel(comment.uploadedBy)}</span>
-                        <time className="text-xs text-slate-400" dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleDateString()}</time>
-                      </header>
-                      <p className="whitespace-pre-wrap text-sm leading-6 text-slate-700">{comment.content}</p>
-                      {(isOwnComment || isAdmin) && (
-                        <footer className="mt-3 flex items-center gap-4 border-t border-slate-100 pt-2 justify-end">
-                          <button type="button" onClick={() => setCommentToDelete(comment)} title="Delete comment" className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-red-600">
-                            <Trash2 size={13} /> Delete
-                          </button>
-                        </footer>
-                      )}
-                    </article>
-                  );
-                })()}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {/* Input anchored at the bottom, below the comment list — same
-            ordering as the Discussion tab's reply section (list, then box). */}
-        {user ? (
-          <form onSubmit={postComment} className="mt-4 flex items-start gap-2">
-            <textarea
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              rows={2}
-              maxLength={5000}
-              placeholder="Ask a question or share how this helped you…"
-              className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-[var(--color-secondary)] outline-none resize-none"
-            />
-            <button type="submit" disabled={postingComment || !commentText.trim()} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--color-secondary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-accent)] disabled:opacity-50">
-              <Send size={13} /> Post
-            </button>
-          </form>
-        ) : (
-          <p className="mt-4 text-xs text-slate-500">Log in to join the discussion.</p>
-        )}
-      </section>
-
-      {experience.faculty && (
-        <Link
-          to={location.pathname.startsWith('/admin') ? '/admin/research-vault' : `/dashboard/research-vault?section=faculty&faculty=${experience.faculty.id}`}
-          state={location.pathname.startsWith('/admin') ? { facultyId: experience.faculty.id } : undefined}
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-[var(--color-secondary)] hover:text-[var(--color-primary-accent)]"
-        >
-          <GraduationCap size={13} /> View faculty profile
-        </Link>
+      {e.status === "REJECTED" && e.reviewNote && (
+        <p className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-700">Reviewer's note: {e.reviewNote}</p>
       )}
 
-      {/* Delete-comment confirmation — same modal pattern as withdraw/unfollow */}
-      {commentToDelete && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/45 p-4" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCommentToDelete(null); }}>
-          <section role="alertdialog" aria-modal="true" aria-labelledby="delete-comment-title" aria-describedby="delete-comment-desc" className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-secondary)]">Research Vault</p>
-                <h2 id="delete-comment-title" className="mt-1 text-xl font-bold text-slate-950">Delete this comment?</h2>
-              </div>
-              <button type="button" aria-label="Close" onClick={() => setCommentToDelete(null)} className="rounded-md p-2 text-slate-400 hover:bg-slate-100"><X size={18} /></button>
-            </div>
-            <p id="delete-comment-desc" className="mt-3 text-sm leading-6 text-slate-600">
-              It will appear in the thread as "[deleted]". This cannot be undone.
-            </p>
-            <div className="mt-6 flex justify-end gap-2">
-              <button type="button" onClick={() => setCommentToDelete(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Keep it</button>
-              <button
-                type="button"
-                onClick={async () => {
-                  const target = commentToDelete;
-                  setCommentToDelete(null);
-                  await removeComment(target.id);
-                }}
-                className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
-              >
-                Delete
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-4">
+        <Fact icon={FlaskConical} label="Lab">{e.labName || <span className="text-slate-500">Not stated</span>}</Fact>
+        <Fact icon={GraduationCap} label={guide?.external ? "External guide" : "Guide"}>
+          {e.faculty?.id && !fromAdmin ? (
+            <Link to={facultyPath(e.faculty.id)} className="text-[var(--color-secondary)] hover:underline">{e.faculty.name}</Link>
+          ) : guide?.label || <span className="text-slate-500">None</span>}
+        </Fact>
+        <Fact icon={Building2} label="Department">{e.department || e.faculty?.department || <span className="text-slate-500">Not stated</span>}</Fact>
+        <Fact icon={Clock} label="Duration">{e.duration || <span className="text-slate-500">Not stated</span>}</Fact>
+      </dl>
+
+      {e.summary && <p className="border-l-2 border-[var(--color-secondary)] pl-4 text-[15px] italic leading-relaxed text-slate-600">{e.summary}</p>}
+
+      {e.prerequisites && (
+        <p className="text-[14px] text-slate-700"><span className="font-semibold text-slate-900">Prerequisites: </span>{e.prerequisites}</p>
+      )}
+
+      <div className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-800">{e.description}</div>
+
+      {e.keyLearnings && (
+        <section className="space-y-1.5">
+          <h2 className="text-[15px] font-semibold text-slate-900">Key learnings</h2>
+          <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-slate-700">{e.keyLearnings}</p>
+        </section>
+      )}
+      {e.outcome && (
+        <section className="space-y-1.5 rounded-lg border border-emerald-100 bg-emerald-50/60 p-4">
+          <h2 className="text-[15px] font-semibold text-emerald-900">Outcome</h2>
+          <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-emerald-900/90">{e.outcome}</p>
+        </section>
+      )}
+
+      {e.researchAreas?.length > 0 && <div className="border-b border-slate-200 pb-6"><AreaTags areas={e.researchAreas} /></div>}
+
+      <Comments experienceId={experienceId} user={user} />
+    </article>
+  );
+}
+
+// Questions and comments on an experience: the box to write one first, then the thread.
+function Comments({ experienceId, user }) {
+  const isAdmin = ADMIN_ROLES.includes(user?.role);
+  const [comments, setComments] = useState(null);
+  const [text, setText] = useState("");
+  const [posting, setPosting] = useState(false);
+  const [deleting, setDeleting] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    researchVaultApi.getExperienceComments(experienceId)
+      .then((res) => { if (alive) setComments(res.data?.data || []); })
+      .catch(() => { if (alive) setComments([]); });
+    return () => { alive = false; };
+  }, [experienceId]);
+
+  const post = async (event) => {
+    event.preventDefault();
+    const content = text.trim();
+    if (!content) return;
+    setPosting(true);
+    try {
+      const res = await researchVaultApi.commentOnExperience(experienceId, { content });
+      setComments((list) => [...(list ?? []), res.data?.data].filter(Boolean));
+      setText("");
+    } catch (error) {
+      toast.error(errorMessage(error, "Could not post your comment."));
+    } finally {
+      setPosting(false);
+    }
+  };
+
+  const remove = async () => {
+    const target = deleting;
+    setDeleting(null);
+    try {
+      await researchVaultApi.deleteExperienceComment(experienceId, target.id);
+      setComments((list) => list.map((c) => (c.id === target.id ? { ...c, content: "[deleted]", deleted: true } : c)));
+      toast.success("Comment deleted.");
+    } catch (error) {
+      toast.error(errorMessage(error, "Could not delete the comment."));
+    }
+  };
+
+  const count = comments?.filter((c) => !c.deleted).length ?? 0;
+
+  return (
+    <section id="comments" aria-labelledby="comments-heading" className="scroll-mt-24 space-y-4">
+      <h2 id="comments-heading" className="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
+        <MessageCircle size={16} className="text-slate-400" aria-hidden="true" /> Questions and comments ({count})
+      </h2>
+
+      {user ? (
+        <form onSubmit={post} className="flex gap-3">
+          <UserAvatar user={user} className="h-8 w-8 rounded-full text-xs" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={3}
+              maxLength={5000}
+              placeholder="Ask the author something, or say how this helped you…"
+              aria-label="Write a comment"
+              className="w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-[var(--color-secondary)] focus:ring-1 focus:ring-[var(--color-secondary)]"
+            />
+            <div className="flex justify-end">
+              <button type="submit" disabled={posting || !text.trim()} className="rounded-md bg-[var(--color-secondary)] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed">
+                {posting ? "Posting…" : "Comment"}
               </button>
             </div>
-          </section>
-        </div>
+          </div>
+        </form>
+      ) : (
+        <p className="text-[13px] text-slate-500">Log in to join the discussion.</p>
       )}
-    </div>
+
+      {comments === null ? (
+        <p className="py-4 text-center text-xs text-slate-500">Loading comments…</p>
+      ) : comments.length === 0 ? (
+        <p className="py-6 text-center text-[13px] text-slate-500">No comments yet. Start the conversation.</p>
+      ) : (
+        <ul className="divide-y divide-slate-200 border-t border-slate-200">
+          {comments.map((c) => (
+            <li key={c.id} className="flex gap-3 py-4">
+              {c.deleted ? (
+                <p className="text-[13px] italic text-slate-400">This comment was deleted.</p>
+              ) : (
+                <>
+                  <UserAvatar user={{ displayName: authorName(c.uploadedBy), photoURL: c.uploadedBy?.photoURL }} className="h-8 w-8 rounded-full text-xs" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] font-semibold text-slate-900">{authorLabel(c.uploadedBy)}</p>
+                    <p className="text-[11px] text-slate-500"><time dateTime={c.createdAt}>{timeAgo(c.createdAt)}</time></p>
+                    <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">{c.content}</p>
+                    {(c.uploadedById === user?.id || isAdmin) && (
+                      <button type="button" onClick={() => setDeleting(c)} className="mt-2 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-rose-600 cursor-pointer">
+                        <Trash2 size={13} aria-hidden="true" /> Delete
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {deleting && (
+        <ConfirmDialog title="Delete this comment?" confirmLabel="Delete" cancelLabel="Keep it" onConfirm={remove} onClose={() => setDeleting(null)}>
+          It will show as deleted in the thread. This can't be undone.
+        </ConfirmDialog>
+      )}
+    </section>
   );
 }

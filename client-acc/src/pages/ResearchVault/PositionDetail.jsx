@@ -1,178 +1,137 @@
-import { useEffect, useState, createElement } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Bookmark, BriefcaseBusiness, Calendar, CheckCircle2, Clock, ExternalLink, GraduationCap, UserRound } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { researchVaultApi } from '../../api/researchVaultApi';
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Bookmark, BriefcaseBusiness, Building2, CalendarDays, Clock, ExternalLink, Hourglass, UserRound } from "lucide-react";
+import toast from "react-hot-toast";
+import { researchVaultApi } from "../../api/researchVaultApi";
+import JobDescription from "../Careers/components/JobDescription";
+import AreaTags from "./components/AreaTags";
+import { Breadcrumb, DetailMissing, DetailSkeleton, Fact, Muted, Section } from "./components/detail";
+import FacultyAvatar from "./components/FacultyAvatar";
+import { ICON_BUTTON, TAG } from "./components/ui";
+import { daysLeft, errorMessage, facultyPath, isOpenPosition, positionTypeLabel, sectionPath, shortDate } from "./researchVault";
 
-const deadlineInfo = (deadline) => {
-  if (!deadline) return null;
-  const ms = new Date(deadline).getTime() - Date.now();
-  const days = Math.ceil(ms / (24 * 60 * 60 * 1000));
-  if (ms < 0) return { label: 'Deadline passed', cls: 'bg-slate-100 text-slate-500 border-slate-200', closed: true };
-  if (days <= 7) return { label: days === 0 ? 'Closes today' : `${days} day${days === 1 ? '' : 's'} left`, cls: days <= 2 ? 'bg-red-50 text-red-700 border-red-200' : 'bg-amber-50 text-amber-700 border-amber-200', closed: false };
-  return { label: `Open · ${new Date(deadline).toLocaleDateString()}`, cls: 'bg-blue-50 text-blue-700 border-blue-200', closed: false };
-};
-
-// Keep badge labels in sync with the Open Positions tab filter labels
-// (index.jsx POSITION_TYPE_LABELS).
-const POSITION_TYPE_LABELS = {
-  RA: 'Research Assistant',
-  INTERNSHIP: 'Internship',
-  PROJECT: 'Project',
-  FELLOWSHIP: 'Fellowship',
-  SUMMER: 'Summer Research',
-  THESIS: 'Thesis Slot',
-  OTHER: 'Other',
-};
-
-const positionTypeLabel = (type) => {
-  if (!type) return '';
-  return POSITION_TYPE_LABELS[type] || type.replaceAll('_', ' ');
-};
-
+// One research position, laid out like a job posting: who is offering it, the key facts, save
+// and apply, then the full description, eligibility and how to apply.
 export default function PositionDetail() {
   const { positionId } = useParams();
-  const navigate = useNavigate();
   const [position, setPosition] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
-    let active = true;
-    setLoading(true);
+    let alive = true;
+    setStatus("loading");
     researchVaultApi.getPositionById(positionId)
-      .then((response) => {
-        if (active) setPosition(response.data?.data || null);
-      })
-      .catch(() => {
-        if (active) setError('This position could not be found or is no longer listed.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => { active = false; };
+      .then((res) => { if (alive) { setPosition(res.data?.data || null); setStatus(res.data?.data ? "ready" : "missing"); } })
+      .catch((err) => { if (alive) setStatus(err.response?.status === 404 ? "missing" : "error"); });
+    return () => { alive = false; };
   }, [positionId]);
 
-  const toggleBookmark = async () => {
-    if (!position) return;
+  if (status === "loading") return <DetailSkeleton />;
+  if (status !== "ready") {
+    return <DetailMissing what="position" missing={status === "missing"} backTo={sectionPath("positions")} backLabel="Back to open positions" />;
+  }
+
+  const saved = Boolean(position.isBookmarked ?? position.bookmarked);
+  const toggleSaved = async () => {
     try {
       const res = await researchVaultApi.toggleBookmarkPosition(position.id);
-      const isNowBookmarked = res.data?.data?.bookmarked ?? !position.isBookmarked;
-      setPosition({ ...position, isBookmarked: isNowBookmarked, bookmarked: isNowBookmarked });
-      toast.success(isNowBookmarked ? 'Position saved — see it under Following.' : 'Removed from saved positions.');
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not update bookmark.');
+      const now = res.data?.data?.bookmarked ?? !saved;
+      setPosition((p) => ({ ...p, isBookmarked: now, bookmarked: now }));
+      toast.success(now ? "Position saved. Find it under Following." : "Removed from saved positions.");
+    } catch (error) {
+      toast.error(errorMessage(error, "Could not update the saved position."));
     }
   };
 
-  if (loading) {
-    return <div className="academic-card flex min-h-48 items-center justify-center rounded-3xl p-8 text-center text-sm text-slate-500">Loading position…</div>;
-  }
-  if (error || !position) {
-    return (
-      <div className="academic-card rounded-3xl p-10 text-center">
-        <p className="text-sm text-slate-500">{error || 'Position not found.'}</p>
-        <button type="button" onClick={() => navigate('/dashboard/research-vault?section=positions')} className="mt-4 rounded-full bg-[var(--color-secondary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-primary-accent)]">Back to Open positions</button>
-      </div>
-    );
-  }
-
-  const urgency = deadlineInfo(position.deadline);
-  const isBookmarked = Boolean(position.isBookmarked ?? position.bookmarked);
+  const open = isOpenPosition(position);
+  const days = daysLeft(position.deadline);
+  const faculty = position.faculty;
+  const howToApply = position.howToApply || position.applicationInstructions;
 
   return (
-    <div className="space-y-5">
-      <button type="button" onClick={() => navigate('/dashboard/research-vault?section=positions')} className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-[var(--color-primary-accent)]">
-        <ArrowLeft size={14} /> Back to Open positions
-      </button>
+    <div className="mx-auto max-w-4xl space-y-5">
+      <Breadcrumb trail={[{ label: "Research Vault", to: sectionPath("positions") }, { label: "Open positions", to: sectionPath("positions") }]} current={position.title} />
 
-      <article className="academic-card rounded-3xl border border-slate-200 bg-white/95 p-6 shadow-sm sm:p-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-blue-800">
-            {createElement(BriefcaseBusiness, { size: 11, className: 'mr-1' })}{positionTypeLabel(position.positionType)}
-          </span>
-          {urgency && <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${urgency.cls}`}>{urgency.label}</span>}
-          {isBookmarked && <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">Saved</span>}
-        </div>
-
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-950">{position.title}</h1>
-
-        {position.faculty && (
-          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
-            {position.faculty.photoUrl ? (
-              <img src={position.faculty.photoUrl} alt={position.faculty.name} className="h-10 w-10 shrink-0 rounded-full object-cover border border-slate-200" />
-            ) : (
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-sm font-semibold text-white">
-                {(position.faculty.name || 'F').split(' ').map((w) => w[0]).slice(0, 2).join('')}
-              </div>
-            )}
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-slate-900">{position.faculty.name}</p>
-              <p className="text-xs text-slate-500">{position.faculty.designation}{position.faculty.designation && position.faculty.department ? ' · ' : ''}{position.faculty.department}</p>
+      <article className="rounded-xl border border-slate-200 bg-white">
+        <header className="space-y-4 p-5 sm:p-6">
+          {!open && <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600">Closed: no longer taking applications</span>}
+          <div className="flex items-start gap-4">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-xl font-semibold leading-snug tracking-tight text-slate-900 sm:text-2xl">{position.title}</h1>
+              {faculty && (
+                <p className="mt-1 text-[14px] font-medium text-slate-500">
+                  <Link to={facultyPath(faculty.id)} className="hover:text-[var(--color-secondary)] hover:underline">{faculty.name}</Link>
+                  {faculty.designation && <span className="font-normal"> · {faculty.designation}</span>}
+                </p>
+              )}
             </div>
-            <Link
-              to={`/dashboard/research-vault?section=faculty&faculty=${position.faculty.id}`}
-              className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-[var(--color-secondary)] hover:text-[var(--color-primary-accent)]"
-            >
-              <UserRound size={13} /> View faculty profile
-            </Link>
+            {faculty && <FacultyAvatar name={faculty.name} photoUrl={faculty.photoUrl} className="h-14 w-14 text-base" />}
           </div>
-        )}
 
-        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-600">
-          {position.faculty?.department && <span className="inline-flex items-center gap-1"><GraduationCap size={13} /> {position.faculty.department}</span>}
-          {position.deadline && <span className="inline-flex items-center gap-1"><Calendar size={13} /> Apply by {new Date(position.deadline).toLocaleDateString()}</span>}
-        </div>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+            <Fact icon={BriefcaseBusiness} label="Type">{positionTypeLabel(position.positionType) || <Muted>Not stated</Muted>}</Fact>
+            <Fact icon={Building2} label="Department">{faculty?.department || <Muted>Not stated</Muted>}</Fact>
+            <Fact icon={Hourglass} label="Apply by">{position.deadline ? shortDate(position.deadline) : <Muted>Rolling</Muted>}</Fact>
+            <Fact icon={Clock} label="Posted">{position.createdAt ? shortDate(position.createdAt) : <Muted>Unknown</Muted>}</Fact>
+          </dl>
 
-        {position.description && (
-          <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-700">{position.description}</p>
-        )}
+          {position.researchAreas?.length > 0 && <AreaTags areas={position.researchAreas} />}
 
-        {position.eligibility && (
-          <section className="mt-5">
-            <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900"><CheckCircle2 size={15} className="text-[var(--color-secondary)]" /> Eligibility</h2>
-            <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-slate-700">{position.eligibility}</p>
-          </section>
-        )}
-
-        {(position.applicationUrl || position.applicationInstructions || position.howToApply) && (
-          <section className="mt-5 rounded-2xl border border-[var(--color-secondary-border)] bg-[var(--color-secondary-light)] p-4">
-            <h2 className="text-sm font-bold text-blue-900">How to apply</h2>
-            {(position.howToApply || position.applicationInstructions) && <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-blue-900/90">{position.howToApply || position.applicationInstructions}</p>}
-            {position.applicationUrl && (
-              <a
-                href={position.applicationUrl}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--color-secondary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-primary-accent)]"
-              >
-                Apply now <ExternalLink size={14} />
-              </a>
-            )}
-          </section>
-        )}
-
-        {position.researchAreas?.length > 0 && (
-          <div className="mt-5 flex flex-wrap gap-1.5">
-            {position.researchAreas.map((area, idx) => {
-              const name = typeof area === 'string' ? area : area.researchArea?.name || area.name;
-              return (
-                <span key={idx} className="rounded-full border border-[var(--color-secondary-border)] bg-[var(--color-secondary-light)] px-2 py-1 text-[11px] font-semibold text-blue-900">{name}</span>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+            <p className="flex items-center gap-1.5 text-[13px] text-slate-600">
+              <CalendarDays size={16} className="text-slate-400" aria-hidden="true" />
+              {days === null ? "No fixed deadline" : days < 0 ? `Deadline passed on ${shortDate(position.deadline)}` : days === 0 ? "Last day to apply" : `${days} ${days === 1 ? "day" : "days"} left to apply`}
+            </p>
+            <div className="ml-auto flex items-center gap-1">
+              <button type="button" onClick={toggleSaved} aria-pressed={saved} title={saved ? "Remove from saved" : "Save"} aria-label={saved ? "Remove from saved" : "Save position"} className={`${ICON_BUTTON} h-9 w-9 ${saved ? "text-[var(--color-secondary)]" : ""}`}>
+                <Bookmark size={17} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+              </button>
+              {faculty && (
+                <Link to={facultyPath(faculty.id)} title="Faculty profile" aria-label="Faculty profile" className={`${ICON_BUTTON} h-9 w-9`}>
+                  <UserRound size={17} aria-hidden="true" />
+                </Link>
+              )}
+              {position.applicationUrl && open && (
+                <a href={position.applicationUrl} target="_blank" rel="noopener noreferrer nofollow" className="ml-2 inline-flex items-center gap-1.5 rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90">
+                  Apply now <ExternalLink size={14} aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </div>
-        )}
+        </header>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-          <button
-            type="button"
-            onClick={toggleBookmark}
-            aria-pressed={isBookmarked}
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${isBookmarked ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--color-secondary)] hover:text-[var(--color-primary-accent)]'}`}
-          >
-            <Bookmark size={14} /> {isBookmarked ? 'Saved' : 'Save position'}
-          </button>
-          <span className="inline-flex items-center gap-1 text-xs text-slate-400"><Clock size={12} /> Posted {position.createdAt ? new Date(position.createdAt).toLocaleDateString() : ''}</span>
+        <div className="space-y-7 border-t border-slate-200 p-5 sm:p-6">
+          {position.description && (
+            <Section id="pos-about" title="About the position"><JobDescription text={position.description} /></Section>
+          )}
+          {position.eligibility && (
+            <Section id="pos-eligibility" title="Eligibility"><JobDescription text={position.eligibility} /></Section>
+          )}
+          {position.requirements && (
+            <Section id="pos-requirements" title="Requirements"><JobDescription text={position.requirements} /></Section>
+          )}
+          {(howToApply || position.applicationUrl) && (
+            <Section id="pos-apply" title="How to apply">
+              {howToApply && <JobDescription text={howToApply} />}
+              {position.applicationUrl && (
+                <a href={position.applicationUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--color-secondary)] hover:underline">
+                  Application form <ExternalLink size={13} aria-hidden="true" />
+                </a>
+              )}
+            </Section>
+          )}
+          {faculty && (
+            <Section id="pos-faculty" title="Posted by">
+              <Link to={facultyPath(faculty.id)} className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50">
+                <FacultyAvatar name={faculty.name} photoUrl={faculty.photoUrl} />
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold text-slate-900">{faculty.name}</p>
+                  <p className="text-xs text-slate-500">{[faculty.designation, faculty.department].filter(Boolean).join(" · ")}</p>
+                </div>
+                <span className={`${TAG} ml-auto bg-slate-100 text-slate-600`}>View profile</span>
+              </Link>
+            </Section>
+          )}
         </div>
       </article>
     </div>
