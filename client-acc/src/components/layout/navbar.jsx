@@ -27,7 +27,7 @@ function Navbar() {
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-200/80 transition-all duration-200">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200 transition-all duration-200">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12">
         <div className="flex justify-between items-center h-16">
           {/* Logo & Institute Identity */}
@@ -129,7 +129,7 @@ function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="lg:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200/80 overflow-hidden"
+            className="lg:hidden bg-white border-b border-slate-200 overflow-hidden"
           >
             <ul className="px-5 py-4 space-y-1">
               {menuItems.map((item) => (
