@@ -161,7 +161,7 @@ export const getFacultyOpenings = async (req, res) => {
     const facultyWhere = isNumeric ? { id: Number(id) } : { slug: id };
     const faculty = await prisma.facultyProfile.findUnique({
       where: facultyWhere,
-      select: { id: true, name: true, department: true },
+      select: { id: true, name: true, department: true, isActive: true },
     });
 
     if (!faculty || (!faculty.isActive && !isResearchAdminUser(req.user))) {

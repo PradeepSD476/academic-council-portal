@@ -45,7 +45,59 @@ const DOCUMENT_MIME_TYPES = new Set([
   'application/octet-stream',
 ]);
 
+const ACADEMIC_MEDIA_AND_CODE_MIME_TYPES = new Set([
+  'video/mp4',
+  'video/webm',
+  'video/x-matroska',
+  'video/quicktime',
+  'video/x-msvideo',
+  'audio/mpeg',
+  'audio/wav',
+  'audio/x-wav',
+  'audio/mp4',
+  'audio/ogg',
+  'application/json',
+  'application/x-ndjson',
+  'application/vnd.apache.parquet',
+  'text/tab-separated-values',
+  'text/yaml',
+  'application/x-yaml',
+  'application/x-tex',
+  'text/x-tex',
+  'text/x-python',
+  'application/x-ipynb+json',
+  'text/x-c',
+  'text/x-c++src',
+  'text/x-java-source',
+  'text/css',
+  'application/sql',
+  'text/rtf',
+  'application/rtf',
+  'application/epub+zip',
+  'application/vnd.oasis.opendocument.text',
+  'application/vnd.oasis.opendocument.presentation',
+  'application/vnd.oasis.opendocument.spreadsheet',
+  'application/x-7z-compressed',
+  'application/vnd.rar',
+  'application/x-rar-compressed',
+  'application/x-tar',
+  'application/gzip',
+  'application/x-gzip',
+  'application/x-bzip2',
+  'application/x-xz',
+]);
+
 const RESOURCE_ALLOWED_EXTENSIONS = new Set([
+  'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'csv', 'tsv', 'txt', 'md',
+  'rtf', 'odt', 'odp', 'ods', 'epub', 'tex', 'bib',
+  'jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'bmp',
+  'mp4', 'webm', 'mkv', 'mov', 'm4v', 'avi', 'mp3', 'wav', 'm4a', 'ogg',
+  'json', 'jsonl', 'parquet', 'yaml', 'yml',
+  'ipynb', 'py', 'c', 'cpp', 'cc', 'h', 'hpp', 'java', 'ts', 'tsx', 'jsx', 'css', 'scss', 'sql', 'r', 'm', 'mat',
+  'zip', '7z', 'rar', 'tar', 'gz', 'tgz', 'bz2', 'xz',
+]);
+
+const ANNOUNCEMENT_ALLOWED_EXTENSIONS = new Set([
   'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'csv', 'txt', 'md',
   'jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'bmp', 'zip',
 ]);
@@ -56,7 +108,7 @@ export const UPLOAD_FOLDER_POLICIES = {
   announcements: {
     authorize: (user) => hasRole(user, ANNOUNCEMENT_ADMIN_ROLES),
     allowedMimes: new Set([...IMAGE_MIME_TYPES, ...DOCUMENT_MIME_TYPES]),
-    allowedExts: RESOURCE_ALLOWED_EXTENSIONS,
+    allowedExts: ANNOUNCEMENT_ALLOWED_EXTENSIONS,
   },
   roadmap_images: {
     authorize: (user) => hasRole(user, ROADMAP_ADMIN_ROLES),
@@ -65,7 +117,7 @@ export const UPLOAD_FOLDER_POLICIES = {
   },
   resources: {
     authorize: (user) => hasRole(user, ALL_ROLES),
-    allowedMimes: new Set([...IMAGE_MIME_TYPES, ...DOCUMENT_MIME_TYPES]),
+    allowedMimes: new Set([...IMAGE_MIME_TYPES, ...DOCUMENT_MIME_TYPES, ...ACADEMIC_MEDIA_AND_CODE_MIME_TYPES]),
     allowedExts: RESOURCE_ALLOWED_EXTENSIONS,
   },
   resumes: {

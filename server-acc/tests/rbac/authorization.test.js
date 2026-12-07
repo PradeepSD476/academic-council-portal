@@ -275,9 +275,9 @@ describe('Level Up Roadmap RBAC (routes/roadmap.js & roadmapController.js)', () 
     expect(mocks.prisma.roadmap.create).not.toHaveBeenCalled();
   });
 
-  it('allows authorized roadmap admin to create roadmap', async () => {
-    mocks.jwtVerify.mockReturnValue({ email: 'res@iitp.ac.in' });
-    mocks.prisma.user.findFirst.mockResolvedValue({ id: 2, role: 'RESEARCH_ADMIN', email: 'res@iitp.ac.in' });
+  it('allows authorized roadmap admin (RESOURCE_ADMIN/FACULTY/SUPER_ADMIN) to create roadmap and blocks non-roadmap admins', async () => {
+    mocks.jwtVerify.mockReturnValue({ email: 'resadmin@iitp.ac.in' });
+    mocks.prisma.user.findFirst.mockResolvedValue({ id: 2, role: 'RESOURCE_ADMIN', email: 'resadmin@iitp.ac.in' });
     mocks.prisma.user.update.mockResolvedValue({});
     mocks.prisma.roadmap.create.mockResolvedValue({ id: 1, title: 'ML Path', slug: 'ml-path' });
     const { res } = await runChain(roadmapPostChain, {
@@ -286,6 +286,13 @@ describe('Level Up Roadmap RBAC (routes/roadmap.js & roadmapController.js)', () 
     });
     expect(res.code).toBe(201);
     expect(mocks.prisma.roadmap.create).toHaveBeenCalledTimes(1);
+
+    mocks.prisma.user.findFirst.mockResolvedValue({ id: 8, role: 'RESEARCH_ADMIN', email: 'research@iitp.ac.in' });
+    const blocked = await runChain(roadmapPostChain, {
+      cookies: { token: 'ok' },
+      body: { title: 'Blocked Path' },
+    });
+    expect(blocked.res.code).toBe(403);
   });
 
   it('hides unpublished roadmaps from students and unauthenticated users', async () => {
@@ -332,8 +339,10 @@ describe('Signed URL & MinIO upload authorization (routes/signedURL.js & checkUp
   });
 
   it('blocks STUDENT from privileged folders, arbitrary folders, and path traversal', async () => {
+    const now = new Date();
+    const currentAcademicYearStart = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
     mocks.jwtVerify.mockReturnValue({ email: 's@iitp.ac.in' });
-    mocks.prisma.user.findFirst.mockResolvedValue({ id: 5, role: 'STUDENT', admissionYear: 2025 });
+    mocks.prisma.user.findFirst.mockResolvedValue({ id: 5, role: 'STUDENT', admissionYear: currentAcademicYearStart });
     mocks.prisma.user.update.mockResolvedValue({});
 
     for (const [badBody, expectedStatus] of [
@@ -343,7 +352,9 @@ describe('Signed URL & MinIO upload authorization (routes/signedURL.js & checkUp
       [{ filename: 'x.png', contentType: 'image/png', folder: '../announcements' }, 403],
       [{ filename: 'x.png', contentType: 'image/png', folder: 'uploads' }, 403],
       [{ filename: '../../evil.pdf', contentType: 'application/pdf', folder: 'resources' }, 400],
-      [{ filename: 'cv.pdf', contentType: 'application/pdf', folder: 'resumes' }, 403], // 2025 admissionYear -> not senior
+      [{ filename: 'xss.html', contentType: 'text/html', folder: 'resources' }, 400],
+      [{ filename: 'icon.svg', contentType: 'image/svg+xml', folder: 'resources' }, 400],
+      [{ filename: 'cv.pdf', contentType: 'application/pdf', folder: 'resumes' }, 403], // first-year student -> not senior
     ]) {
       const { res } = await runChain(uploadChain, { cookies: { token: 'ok' }, body: badBody });
       expect(res.code).toBe(expectedStatus);
@@ -700,6 +711,11 @@ describe('Frontend role mapping alignment (client-acc/src/config/roles.js)', () 
 
     expect(canAccessAdminPath('FACULTY', '/admin/finance-vault')).toBe(false);
     expect(canAccessAdminPath('ANNOUNCEMENT_ADMIN', '/admin/manage-posts')).toBe(false);
-    expect(canAccessAdminPath('RESEARCH_ADMIN', '/admin/level-up')).toBe(true);
+    expect(canAccessAdminPath('RESEARCH_ADMIN', '/admin/level-up')).toBe(false);
+    expect(canAccessAdminPath('FINANCE_ADMIN', '/admin/level-up')).toBe(false);
+    expect(canAccessAdminPath('ANNOUNCEMENT_ADMIN', '/admin/level-up')).toBe(false);
+    expect(canAccessAdminPath('RESOURCE_ADMIN', '/admin/level-up')).toBe(true);
+    expect(canAccessAdminPath('FACULTY', '/admin/level-up')).toBe(true);
+    expect(canAccessAdminPath('SUPER_ADMIN', '/admin/level-up')).toBe(true);
   });
 });

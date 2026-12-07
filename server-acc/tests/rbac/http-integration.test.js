@@ -45,6 +45,9 @@ const mocks = vi.hoisted(() => ({
       count: vi.fn(),
       findUnique: vi.fn(),
     },
+    researchOpenPosition: {
+      findMany: vi.fn(),
+    },
     researchDiscussion: {
       findMany: vi.fn(),
       count: vi.fn(),
@@ -138,16 +141,19 @@ import researchVaultRoutes from '../../routes/researchVault/index.js';
 
 const SECRET = 'integration-test-secret-key';
 
+const ACADEMIC_YEAR_START = new Date().getMonth() >= 6 ? new Date().getFullYear() : new Date().getFullYear() - 1;
+
 const USERS = {
-  STUDENT_FRESH: { id: 10, email: 'fresh_2601cs01@iitp.ac.in', role: 'STUDENT', admissionYear: 2026, displayName: 'Freshman' },
-  STUDENT_SENIOR: { id: 11, email: 'senior_2301cs01@iitp.ac.in', role: 'STUDENT', admissionYear: 2023, displayName: 'Senior' },
+  STUDENT_FRESH: { id: 10, email: 'fresh_2601cs01@iitp.ac.in', role: 'STUDENT', admissionYear: ACADEMIC_YEAR_START, displayName: 'Freshman' },
+  STUDENT_SENIOR: { id: 11, email: 'senior_2301cs01@iitp.ac.in', role: 'STUDENT', admissionYear: ACADEMIC_YEAR_START - 3, displayName: 'Senior' },
   STUDENT_LEGACY_NO_YEAR: { id: 12, email: 'legacy@iitp.ac.in', role: 'STUDENT', admissionYear: null, displayName: 'Legacy User' },
   FACULTY: { id: 20, email: 'prof@iitp.ac.in', role: 'FACULTY', admissionYear: null, displayName: 'Prof' },
   SUPER_ADMIN: { id: 21, email: 'super@iitp.ac.in', role: 'SUPER_ADMIN', admissionYear: null, displayName: 'Super' },
-  ANNOUNCEMENT_ADMIN: { id: 22, email: 'ann@iitp.ac.in', role: 'ANNOUNCEMENT_ADMIN', admissionYear: 2024, displayName: 'AnnAdmin' },
-  CAREER_ADMIN: { id: 23, email: 'career@iitp.ac.in', role: 'CAREER_ADMIN', admissionYear: 2024, displayName: 'CareerAdmin' },
-  FINANCE_ADMIN: { id: 24, email: 'fin@iitp.ac.in', role: 'FINANCE_ADMIN', admissionYear: 2024, displayName: 'FinanceAdmin' },
-  RESEARCH_ADMIN: { id: 25, email: 'res@iitp.ac.in', role: 'RESEARCH_ADMIN', admissionYear: 2024, displayName: 'ResearchAdmin' },
+  ANNOUNCEMENT_ADMIN: { id: 22, email: 'ann@iitp.ac.in', role: 'ANNOUNCEMENT_ADMIN', admissionYear: ACADEMIC_YEAR_START - 2, displayName: 'AnnAdmin' },
+  CAREER_ADMIN: { id: 23, email: 'career@iitp.ac.in', role: 'CAREER_ADMIN', admissionYear: ACADEMIC_YEAR_START - 2, displayName: 'CareerAdmin' },
+  FINANCE_ADMIN: { id: 24, email: 'fin@iitp.ac.in', role: 'FINANCE_ADMIN', admissionYear: ACADEMIC_YEAR_START - 2, displayName: 'FinanceAdmin' },
+  RESEARCH_ADMIN: { id: 25, email: 'res@iitp.ac.in', role: 'RESEARCH_ADMIN', admissionYear: ACADEMIC_YEAR_START - 2, displayName: 'ResearchAdmin' },
+  RESOURCE_ADMIN: { id: 26, email: 'resadmin@iitp.ac.in', role: 'RESOURCE_ADMIN', admissionYear: ACADEMIC_YEAR_START - 2, displayName: 'ResourceAdmin' },
 };
 
 let app;
@@ -175,24 +181,34 @@ function request(path, { method = 'GET', user = null, cookie = null, body = unde
     req.connection = reqSocket;
 
     const chunks = [];
-    const resSocket = new EventEmitter();
-    resSocket.writable = true;
+    const resSocket = new PassThrough();
+    resSocket.on('data', (chunk) => {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    });
     const res = new http.ServerResponse(req);
     res.assignSocket(resSocket);
-    res.write = (chunk) => {
-      if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-      return true;
-    };
-    res.end = (chunk) => {
-      if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-      const text = Buffer.concat(chunks).toString('utf8');
-      let json = null;
-      try {
-        json = JSON.parse(text);
-      } catch {
-        json = null;
+    let settled = false;
+    const origEnd = res.end.bind(res);
+    res.end = (chunk, encoding, cb) => {
+      if (settled) {
+        reject(new Error('Duplicate response sent after headersSent'));
+        return res;
       }
-      resolve({ status: res.statusCode, headers: res.getHeaders(), body: json, text });
+      settled = true;
+      const result = origEnd(chunk, encoding, cb);
+      setImmediate(() => {
+        const raw = Buffer.concat(chunks).toString('utf8');
+        const bodyIdx = raw.indexOf('\r\n\r\n');
+        const text = bodyIdx >= 0 ? raw.slice(bodyIdx + 4) : raw;
+        let json = null;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          json = null;
+        }
+        resolve({ status: res.statusCode, headers: res.getHeaders(), body: json, text });
+      });
+      return result;
     };
 
     app(req, res, (err) => {
@@ -258,14 +274,50 @@ describe('Express 5 HTTP End-to-End RBAC & Production Compatibility', () => {
   it('protects Roadmap mutations and unpublished reads end-to-end', async () => {
     expect((await request('/api/v1/roadmaps', { method: 'POST', body: { title: 'Unauth' } })).status).toBe(401);
     expect((await request('/api/v1/roadmaps', { method: 'POST', user: USERS.STUDENT_FRESH, body: { title: 'Student Hack' } })).status).toBe(403);
+    expect((await request('/api/v1/roadmaps', { method: 'POST', user: USERS.RESEARCH_ADMIN, body: { title: 'Non-roadmap admin' } })).status).toBe(403);
 
     mocks.prisma.roadmap.create.mockResolvedValue({ id: 1, title: 'DSA', slug: 'dsa', isPublished: true });
-    const ok = await request('/api/v1/roadmaps', { method: 'POST', user: USERS.RESEARCH_ADMIN, body: { title: 'DSA' } });
+    const ok = await request('/api/v1/roadmaps', { method: 'POST', user: USERS.RESOURCE_ADMIN, body: { title: 'DSA' } });
     expect(ok.status).toBe(201);
 
     mocks.prisma.roadmap.findUnique.mockResolvedValue({ id: 2, slug: 'secret-draft', isPublished: false, sections: [] });
     expect((await request('/api/v1/roadmaps/secret-draft', { user: USERS.STUDENT_FRESH })).status).toBe(404);
-    expect((await request('/api/v1/roadmaps/secret-draft', { user: USERS.RESEARCH_ADMIN })).status).toBe(200);
+    expect((await request('/api/v1/roadmaps/secret-draft', { user: USERS.RESEARCH_ADMIN })).status).toBe(404);
+    expect((await request('/api/v1/roadmaps/secret-draft', { user: USERS.RESOURCE_ADMIN })).status).toBe(200);
+  });
+
+  it('supports academic resource uploads (.mp4, .ipynb, .tar.gz) and serves active faculty openings while hiding inactive faculty', async () => {
+    for (const [filename, contentType] of [
+      ['Lecture 01 (Intro).mp4', 'video/mp4'],
+      ['lab_assignment.ipynb', 'application/octet-stream'],
+      ['dataset.tar.gz', 'application/gzip'],
+      ['solution.py', 'text/x-python'],
+    ]) {
+      const uploadRes = await request('/api/v1/upload/get-upload-url', {
+        method: 'POST',
+        user: USERS.STUDENT_FRESH,
+        body: { filename, contentType, folder: 'resources' },
+      });
+      expect(uploadRes.status).toBe(200);
+    }
+
+    expect((await request('/api/v1/upload/get-upload-url', {
+      method: 'POST',
+      user: USERS.STUDENT_FRESH,
+      body: { filename: 'payload.html', contentType: 'text/html', folder: 'resources' },
+    })).status).toBe(400);
+
+    // Active faculty openings succeed for anonymous and logged-in users
+    mocks.prisma.facultyProfile.findUnique.mockResolvedValue({ id: 3, name: 'Dr. Rao', department: 'CSE', isActive: true });
+    mocks.prisma.researchOpenPosition.findMany.mockResolvedValue([{ id: 12, title: 'ML Intern', status: 'OPEN' }]);
+    const activeRes = await request('/api/v1/vault/faculty/openings/3');
+    expect(activeRes.status).toBe(200);
+    expect(activeRes.body.data).toHaveLength(1);
+
+    // Inactive faculty openings return 404 to students, 200 to RESEARCH_ADMIN
+    mocks.prisma.facultyProfile.findUnique.mockResolvedValue({ id: 4, name: 'Dr. Inactive', department: 'CSE', isActive: false });
+    expect((await request('/api/v1/vault/faculty/openings/4', { user: USERS.STUDENT_FRESH })).status).toBe(404);
+    expect((await request('/api/v1/vault/faculty/openings/4', { user: USERS.RESEARCH_ADMIN })).status).toBe(200);
   });
 
   it('supports real-world filenames (Windows screenshots & parentheses) while blocking traversal & privileged folders', async () => {
