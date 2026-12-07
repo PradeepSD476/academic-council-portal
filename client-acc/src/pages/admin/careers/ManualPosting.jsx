@@ -79,7 +79,7 @@ export default function ManualPosting() {
         </p>
       )}
       <section className={`${cardClass} p-4 space-y-2`} aria-labelledby="fill-title">
-        <h2 id="fill-title" className="flex items-center gap-2 text-sm font-bold text-[var(--color-primary)]"><Sparkles size={15} className="text-[var(--color-secondary)]" aria-hidden="true" /> Fill from link</h2>
+        <h2 id="fill-title" className="flex items-center gap-2 text-sm font-semibold text-slate-900"><Sparkles size={15} className="text-[var(--color-secondary)]" aria-hidden="true" /> Fill from link</h2>
         <div className="flex flex-col sm:flex-row gap-2">
           <label htmlFor="mp-link" className="sr-only">Job link</label>
           <input id="mp-link" className={inputClass} placeholder="https://… the job's page" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} />

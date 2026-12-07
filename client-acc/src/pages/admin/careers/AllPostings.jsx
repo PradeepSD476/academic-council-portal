@@ -102,7 +102,7 @@ export default function AllPostings() {
       <div className="flex gap-1.5 flex-wrap" role="tablist" aria-label="Posting status">
         {STATUSES.map((s) => (
           <button key={s.key} type="button" role="tab" aria-selected={status === s.key} onClick={() => set({ status: s.key === "LIVE" ? "" : s.key })}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${status === s.key ? "bg-white text-slate-950 font-bold border border-slate-200 shadow-xs" : "text-slate-600 hover:bg-white/80"}`}>
+            className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${status === s.key ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
             {s.label}{counts[s.key] !== undefined && <span className="ml-1.5 text-slate-500">{counts[s.key]}</span>}
           </button>
         ))}
@@ -117,7 +117,7 @@ export default function AllPostings() {
         <div>
           <label htmlFor="ap-company" className="sr-only">Company</label>
           {company ? (
-            <div className="flex items-center gap-2 h-full border border-slate-200 rounded-xl px-3 py-1.5 bg-sky-50/50">
+            <div className="flex items-center gap-2 h-full border border-slate-200 rounded-xl px-3 py-1.5 bg-white">
               <span className="flex-1 min-w-0 truncate text-sm font-semibold text-slate-800">{company.name}</span>
               <button type="button" className="p-1 rounded-lg text-slate-500 hover:bg-white cursor-pointer" aria-label="Clear company filter" onClick={() => set({ companyId: "", company: "" })}><X size={14} /></button>
             </div>

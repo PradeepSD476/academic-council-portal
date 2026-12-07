@@ -1,556 +1,299 @@
-import React, { useEffect, useState } from "react";
-import {
-  BookOpen,
-  Plus,
-  Trash2,
-  Edit,
-  FolderPlus,
-  FilePlus,
-  Layers,
-  ChevronRight,
-  Sparkles,
-  ArrowLeft,
-} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { BookOpen, Clock, FilePlus, FolderPlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { roadmapApi } from "../../api/roadmapApi";
 import RoadmapEditor from "../../components/RoadmapEditor";
-import toast from "react-hot-toast";
+import { Modal, PageHeader, Skeleton, cardClass, dangerButton, iconButton, inputClass, labelClass, outlineButton, primaryButton } from "./careers/components/ui";
 
+const DANGER_ICON = `${iconButton} hover:bg-rose-50 hover:text-rose-600`;
+
+// Level Up roadmaps: pick a roadmap on the left, then manage its sections and chapters on the right.
+// Writing or editing a chapter swaps the page for the full-width chapter editor.
 export default function ManageRoadmap() {
   const [roadmaps, setRoadmaps] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedRoadmap, setSelectedRoadmap] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [dialog, setDialog] = useState(null); // "roadmap" | "section"
+  const [confirm, setConfirm] = useState(null); // { kind, id, title }
+  const [chapter, setChapter] = useState(null); // { sectionId, chapter? } while editing
+  const [savingChapter, setSavingChapter] = useState(false);
 
-  // Modals / Editor States
-  const [showRoadmapModal, setShowRoadmapModal] = useState(false);
-  const [newRoadmapTitle, setNewRoadmapTitle] = useState("");
-  const [newRoadmapDesc, setNewRoadmapDesc] = useState("");
-  const [newRoadmapDomain, setNewRoadmapDomain] = useState("CS");
-
-  const [showSectionModal, setShowSectionModal] = useState(false);
-  const [sectionTitle, setSectionTitle] = useState("");
-
-  const [activeEditingChapter, setActiveEditingChapter] = useState(null); // null if not editing
-  const [targetSectionId, setTargetSectionId] = useState(null);
-  const [isSavingChapter, setIsSavingChapter] = useState(false);
-
-  useEffect(() => {
-    loadRoadmaps();
-  }, []);
-
-  const loadRoadmaps = async () => {
-    setLoading(true);
+  const load = useCallback(async () => {
     try {
       const res = await roadmapApi.getAllRoadmaps();
       if (res?.success) {
         setRoadmaps(res.data);
-        if (res.data.length > 0 && !selectedRoadmap) {
-          setSelectedRoadmap(res.data[0]);
-        } else if (selectedRoadmap) {
-          const updated = res.data.find((r) => r.id === selectedRoadmap.id);
-          setSelectedRoadmap(updated || res.data[0]);
-        }
+        setSelectedId((id) => (res.data.some((r) => r.id === id) ? id : res.data[0]?.id ?? null));
       }
-    } catch (err) {
-      toast.error("Failed to load roadmaps.");
-      console.error(err);
+    } catch {
+      toast.error("Couldn't load roadmaps.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleCreateRoadmap = async (e) => {
-    e.preventDefault();
-    if (!newRoadmapTitle.trim()) {
-      toast.error("Roadmap title is required.");
-      return;
-    }
+  useEffect(() => { load(); }, [load]);
+
+  const selected = roadmaps.find((r) => r.id === selectedId) ?? null;
+
+  const runConfirm = async () => {
+    const { kind, id } = confirm;
+    setConfirm(null);
+    const actions = {
+      roadmap: [roadmapApi.deleteRoadmap, "Roadmap deleted."],
+      section: [roadmapApi.deleteSection, "Section deleted."],
+      chapter: [roadmapApi.deleteChapter, "Chapter deleted."],
+    };
+    const [run, message] = actions[kind];
     try {
-      const res = await roadmapApi.createRoadmap({
-        title: newRoadmapTitle,
-        description: newRoadmapDesc,
-        domain: newRoadmapDomain,
-      });
-      if (res?.success) {
-        toast.success("Roadmap created!");
-        setShowRoadmapModal(false);
-        setNewRoadmapTitle("");
-        setNewRoadmapDesc("");
-        loadRoadmaps();
-      }
-    } catch (err) {
-      toast.error("Failed to create roadmap.");
-      console.error(err);
+      await run(id);
+      toast.success(message);
+      load();
+    } catch {
+      toast.error(`Couldn't delete the ${kind}.`);
     }
   };
 
-  const handleCreateSection = async (e) => {
-    e.preventDefault();
-    if (!sectionTitle.trim() || !selectedRoadmap) return;
+  const saveChapter = async ({ title, content, duration }) => {
+    setSavingChapter(true);
     try {
-      const res = await roadmapApi.createSection({
-        roadmapId: selectedRoadmap.id,
-        title: sectionTitle,
-        order: (selectedRoadmap.sections?.length || 0) + 1,
-      });
-      if (res?.success) {
-        toast.success("Section added!");
-        setShowSectionModal(false);
-        setSectionTitle("");
-        loadRoadmaps();
-      }
-    } catch (err) {
-      toast.error("Failed to add section.");
-      console.error(err);
-    }
-  };
-
-  const handleDeleteRoadmap = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this roadmap track and all its chapters?")) return;
-    try {
-      await roadmapApi.deleteRoadmap(id);
-      toast.success("Roadmap deleted.");
-      setSelectedRoadmap(null);
-      loadRoadmaps();
-    } catch (err) {
-      toast.error("Failed to delete roadmap.");
-      console.error(err);
-    }
-  };
-
-  const handleDeleteSection = async (id) => {
-    if (!window.confirm("Delete section and all included chapters?")) return;
-    try {
-      await roadmapApi.deleteSection(id);
-      toast.success("Section deleted.");
-      loadRoadmaps();
-    } catch (err) {
-      toast.error("Failed to delete section.");
-      console.error(err);
-    }
-  };
-
-  const handleDeleteChapter = async (id) => {
-    if (!window.confirm("Delete this chapter?")) return;
-    try {
-      await roadmapApi.deleteChapter(id);
-      toast.success("Chapter deleted.");
-      loadRoadmaps();
-    } catch (err) {
-      toast.error("Failed to delete chapter.");
-      console.error(err);
-    }
-  };
-
-  const handleSaveChapter = async ({ title, content, duration }) => {
-    setIsSavingChapter(true);
-    try {
-      if (activeEditingChapter?.id) {
-        // Update existing chapter
-        await roadmapApi.updateChapter(activeEditingChapter.id, {
-          title,
-          content,
-          duration,
-        });
-        toast.success("Chapter updated!");
-      } else {
-        // Create new chapter in targetSectionId
-        await roadmapApi.createChapter({
-          sectionId: targetSectionId,
-          title,
-          content,
-          duration,
-        });
-        toast.success("Chapter created!");
-      }
-      setActiveEditingChapter(null);
-      setTargetSectionId(null);
-      loadRoadmaps();
-    } catch (err) {
-      toast.error("Failed to save chapter.");
-      console.error(err);
+      if (chapter.chapter?.id) await roadmapApi.updateChapter(chapter.chapter.id, { title, content, duration });
+      else await roadmapApi.createChapter({ sectionId: chapter.sectionId, title, content, duration });
+      toast.success(chapter.chapter?.id ? "Chapter saved." : "Chapter added.");
+      setChapter(null);
+      load();
+    } catch {
+      toast.error("Couldn't save the chapter.");
     } finally {
-      setIsSavingChapter(false);
+      setSavingChapter(false);
     }
   };
 
-  if (activeEditingChapter !== null || targetSectionId !== null) {
+  if (chapter) {
     return (
       <RoadmapEditor
-        initialTitle={activeEditingChapter?.title || ""}
-        initialContent={activeEditingChapter?.content || ""}
-        initialDuration={activeEditingChapter?.duration || "10 mins"}
-        onSave={handleSaveChapter}
-        onCancel={() => {
-          setActiveEditingChapter(null);
-          setTargetSectionId(null);
-        }}
-        isSaving={isSavingChapter}
+        initialTitle={chapter.chapter?.title || ""}
+        initialContent={chapter.chapter?.content || ""}
+        initialDuration={chapter.chapter?.duration || "10 mins"}
+        onSave={saveChapter}
+        onCancel={() => setChapter(null)}
+        isSaving={savingChapter}
       />
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
-            ADMINISTRATIVE MANAGEMENT
-          </span>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-950 tracking-tight flex items-center gap-2.5">
-            <BookOpen className="text-blue-600" size={28} />
-            <span>Manage Level Up Roadmaps</span>
-          </h1>
-          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
-            Create, structure, and publish interactive learning roadmaps, sections, and chapters.
-          </p>
-        </div>
+      <PageHeader title="Level Up" subtitle="Build learning roadmaps out of sections and chapters.">
+        <button type="button" onClick={() => setDialog("roadmap")} className={primaryButton}><Plus size={15} aria-hidden="true" /> New roadmap</button>
+      </PageHeader>
 
-        <button
-          onClick={() => setShowRoadmapModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer self-start sm:self-auto"
-        >
-          <Plus size={16} />
-          <span>+ Create New Roadmap</span>
-        </button>
-      </div>
-
-      {/* Main Grid */}
       {loading ? (
-        <div className="p-16 text-center text-slate-400 font-semibold text-sm">
-          Loading roadmaps...
-        </div>
+        <Skeleton rows={5} />
       ) : roadmaps.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 mx-auto flex items-center justify-center">
-            <BookOpen size={24} />
-          </div>
-          <h3 className="text-base font-bold text-slate-900">No Roadmaps Found</h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Get started by creating your first roadmap track for ACC IIT Patna.
-          </p>
-          <button
-            onClick={() => setShowRoadmapModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white font-bold text-xs rounded-lg cursor-pointer"
-          >
-            <Plus size={14} />
-            <span>Create Roadmap</span>
-          </button>
+        <div className={`${cardClass} p-10 text-center`}>
+          <BookOpen size={28} className="mx-auto text-slate-300" aria-hidden="true" />
+          <p className="mt-3 text-sm font-semibold text-slate-700">No roadmaps yet.</p>
+          <p className="mt-1 text-xs text-slate-500">Create the first learning track for students.</p>
+          <button type="button" onClick={() => setDialog("roadmap")} className={`${primaryButton} mt-4`}><Plus size={14} aria-hidden="true" /> New roadmap</button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Sidebar Roadmap Selector */}
-          <div className="lg:col-span-4 space-y-3">
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider px-1">
-              Select Roadmap Track ({roadmaps.length})
-            </h3>
-            <div className="space-y-2">
-              {roadmaps.map((r) => (
-                <div
+        <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <nav aria-label="Roadmaps" className="space-y-1 lg:sticky lg:top-4">
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Roadmaps · {roadmaps.length}</p>
+            {roadmaps.map((r) => {
+              const active = r.id === selectedId;
+              const chapters = (r.sections ?? []).reduce((n, s) => n + (s.chapters?.length ?? 0), 0);
+              return (
+                <button
                   key={r.id}
-                  onClick={() => setSelectedRoadmap(r)}
-                  className={`p-4 rounded-xl border transition cursor-pointer flex items-center justify-between ${
-                    selectedRoadmap?.id === r.id
-                      ? "bg-blue-50 text-blue-950 border-blue-300 shadow-xs font-semibold"
-                      : "bg-white text-slate-800 border-slate-200 hover:border-slate-300"
-                  }`}
+                  type="button"
+                  onClick={() => setSelectedId(r.id)}
+                  aria-current={active ? "true" : undefined}
+                  className={`block w-full rounded-lg px-3 py-2.5 text-left transition-colors cursor-pointer ${active ? "bg-white ring-1 ring-slate-200" : "hover:bg-white/70"}`}
                 >
-                  <div className="space-y-1 pr-2">
-                    <span
-                      className={`text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                        selectedRoadmap?.id === r.id
-                          ? "bg-blue-100 text-blue-700 border-blue-200"
-                          : "bg-blue-50 text-blue-700 border-blue-100"
-                      }`}
-                    >
-                      {r.domain || "CS"}
-                    </span>
-                    <h4 className="text-sm font-bold truncate">{r.title}</h4>
-                    <p
-                      className={`text-xs line-clamp-1 ${
-                        selectedRoadmap?.id === r.id
-                          ? "text-blue-700/70"
-                          : "text-slate-500"
-                      }`}
-                    >
-                      {r.sections?.length || 0} Sections • {r.description || "No description"}
-                    </p>
-                  </div>
-                  <ChevronRight
-                    size={18}
-                    className={
-                      selectedRoadmap?.id === r.id
-                        ? "text-blue-600"
-                        : "text-slate-400"
-                    }
-                  />
+                  <span className={`block truncate text-sm ${active ? "font-semibold text-slate-900" : "font-medium text-slate-700"}`}>{r.title}</span>
+                  <span className="mt-0.5 block truncate text-xs text-slate-500">
+                    {r.domain || "CS"} · {r.sections?.length || 0} sections · {chapters} chapters
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {selected && (
+            <section className={`${cardClass} overflow-hidden`}>
+              <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{selected.domain || "CS"}</p>
+                  <h2 className="mt-0.5 text-lg font-semibold text-slate-900">{selected.title}</h2>
+                  {selected.description && <p className="mt-1 text-[13px] text-slate-500">{selected.description}</p>}
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Roadmap Details & Sections Panel */}
-          {selectedRoadmap && (
-            <div className="lg:col-span-8 space-y-4">
-              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-2xs">
-                <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                  <div>
-                    <span className="text-[10px] font-extrabold text-blue-600 bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                      {selectedRoadmap.domain}
-                    </span>
-                    <h2 className="text-xl font-bold text-slate-900 mt-1">
-                      {selectedRoadmap.title}
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-1">
-                      {selectedRoadmap.description}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setShowSectionModal(true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold text-xs rounded-lg transition cursor-pointer"
-                    >
-                      <FolderPlus size={14} />
-                      <span>+ Add Section</span>
-                    </button>
-                    <button
-                      onClick={() => handleDeleteRoadmap(selectedRoadmap.id)}
-                      className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer"
-                      title="Delete Roadmap"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Sections & Chapters List */}
-                <div className="space-y-4 pt-2">
-                  {selectedRoadmap.sections?.length === 0 ? (
-                    <div className="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                      <p className="text-xs text-slate-500 font-semibold mb-2">
-                        No sections created in this roadmap yet.
-                      </p>
-                      <button
-                        onClick={() => setShowSectionModal(true)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white font-bold text-xs rounded-md cursor-pointer"
-                      >
-                        <FolderPlus size={13} />
-                        <span>Add First Section</span>
-                      </button>
-                    </div>
-                  ) : (
-                    selectedRoadmap.sections?.map((sec, secIdx) => (
-                      <div
-                        key={sec.id}
-                        className="bg-slate-50/80 rounded-xl border border-slate-200 overflow-hidden"
-                      >
-                        {/* Section Header */}
-                        <div className="flex items-center justify-between px-4 py-3 bg-slate-100/70 border-b border-slate-200">
-                          <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                            <span className="w-5 h-5 rounded-md bg-slate-800 text-white text-[10px] flex items-center justify-center font-bold">
-                              {secIdx + 1}
-                            </span>
-                            <span>{sec.title}</span>
-                          </h3>
-
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => {
-                                setTargetSectionId(sec.id);
-                                setActiveEditingChapter({}); // blank new chapter
-                              }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-md hover:bg-slate-50 transition cursor-pointer shadow-2xs"
-                            >
-                              <FilePlus size={13} className="text-blue-600" />
-                              <span>+ Chapter</span>
-                            </button>
-                            <button
-                              onClick={() => handleDeleteSection(sec.id)}
-                              className="text-slate-400 hover:text-blue-600 transition"
-                              title="Delete Section"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Chapters inside Section */}
-                        <div className="divide-y divide-slate-100 bg-white">
-                          {sec.chapters?.length === 0 ? (
-                            <p className="p-4 text-xs text-slate-400 italic text-center">
-                              No chapters in this section. Click "+ Chapter" to add content.
-                            </p>
-                          ) : (
-                            sec.chapters?.map((chap, chIdx) => (
-                              <div
-                                key={chap.id}
-                                className="flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition"
-                              >
-                                <div className="flex items-center gap-3">
-                                  <span className="w-6 h-6 rounded-full bg-blue-50 text-blue-600 text-xs font-bold flex items-center justify-center border border-blue-100">
-                                    {chIdx + 1}
-                                  </span>
-                                  <div>
-                                    <h4 className="text-xs font-bold text-slate-900">
-                                      {chap.title}
-                                    </h4>
-                                    <span className="text-[10px] text-slate-400">
-                                      Est. {chap.duration || "10 mins"}
-                                    </span>
-                                  </div>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    onClick={() => {
-                                      setActiveEditingChapter(chap);
-                                      setTargetSectionId(sec.id);
-                                    }}
-                                    className="p-1.5 text-slate-600 hover:text-slate-950 hover:bg-slate-100 rounded-md transition"
-                                    title="Edit Chapter Content"
-                                  >
-                                    <Edit size={14} />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteChapter(chap.id)}
-                                    className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition"
-                                    title="Delete Chapter"
-                                  >
-                                    <Trash2 size={14} />
-                                  </button>
-                                </div>
-                              </div>
-                            ))
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  )}
+                <div className="flex shrink-0 items-center gap-1">
+                  <button type="button" onClick={() => setDialog("section")} className={outlineButton}><FolderPlus size={14} aria-hidden="true" /> Add section</button>
+                  <button type="button" onClick={() => setConfirm({ kind: "roadmap", id: selected.id, title: selected.title })} aria-label="Delete roadmap" title="Delete roadmap" className={DANGER_ICON}>
+                    <Trash2 size={15} aria-hidden="true" />
+                  </button>
                 </div>
               </div>
-            </div>
+
+              {!selected.sections?.length ? (
+                <div className="p-10 text-center">
+                  <p className="text-sm text-slate-500">This roadmap has no sections yet.</p>
+                  <button type="button" onClick={() => setDialog("section")} className={`${primaryButton} mt-3`}><FolderPlus size={14} aria-hidden="true" /> Add the first section</button>
+                </div>
+              ) : (
+                <ol className="divide-y divide-slate-100">
+                  {selected.sections.map((sec, i) => (
+                    <li key={sec.id}>
+                      <div className="flex items-center justify-between gap-3 bg-slate-50 px-5 py-2.5">
+                        <h3 className="min-w-0 truncate text-[13px] font-semibold text-slate-900">
+                          <span className="mr-2 text-slate-400">{i + 1}.</span>{sec.title}
+                        </h3>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button type="button" onClick={() => setChapter({ sectionId: sec.id })} className={`${outlineButton} px-2.5 py-1 text-xs`}>
+                            <FilePlus size={13} aria-hidden="true" /> Chapter
+                          </button>
+                          <button type="button" onClick={() => setConfirm({ kind: "section", id: sec.id, title: sec.title })} aria-label={`Delete section ${sec.title}`} title="Delete section" className={DANGER_ICON}>
+                            <Trash2 size={14} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                      {!sec.chapters?.length ? (
+                        <p className="px-5 py-3 text-xs text-slate-400">No chapters yet.</p>
+                      ) : (
+                        <ol className="divide-y divide-slate-100">
+                          {sec.chapters.map((chap, j) => (
+                            <li key={chap.id} className="flex items-center justify-between gap-3 px-5 py-2.5 hover:bg-slate-50/60">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <span className="w-8 shrink-0 text-xs tabular-nums text-slate-400">{i + 1}.{j + 1}</span>
+                                <span className="truncate text-[13px] text-slate-800">{chap.title}</span>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-1">
+                                <span className="mr-2 hidden items-center gap-1 text-xs text-slate-400 sm:inline-flex"><Clock size={12} aria-hidden="true" />{chap.duration || "10 mins"}</span>
+                                <button type="button" onClick={() => setChapter({ sectionId: sec.id, chapter: chap })} aria-label={`Edit ${chap.title}`} title="Edit" className={iconButton}><Pencil size={14} aria-hidden="true" /></button>
+                                <button type="button" onClick={() => setConfirm({ kind: "chapter", id: chap.id, title: chap.title })} aria-label={`Delete ${chap.title}`} title="Delete" className={DANGER_ICON}><Trash2 size={14} aria-hidden="true" /></button>
+                              </div>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
           )}
         </div>
       )}
 
-      {/* Modal: Create Roadmap */}
-      {showRoadmapModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[100] flex items-center justify-center p-4">
-          <form
-            onSubmit={handleCreateRoadmap}
-            className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-100"
-          >
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <BookOpen size={18} className="text-blue-600" />
-              <span>Create New Roadmap Track</span>
-            </h3>
-
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-1">
-                  Roadmap Title
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newRoadmapTitle}
-                  onChange={(e) => setNewRoadmapTitle(e.target.value)}
-                  placeholder="e.g. Competitive Programming Pathway"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-1">
-                  Domain / Track
-                </label>
-                <input
-                  type="text"
-                  value={newRoadmapDomain}
-                  onChange={(e) => setNewRoadmapDomain(e.target.value)}
-                  placeholder="e.g. CS, AI, Placement"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-1">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={newRoadmapDesc}
-                  onChange={(e) => setNewRoadmapDesc(e.target.value)}
-                  placeholder="Brief overview of what students will master..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowRoadmapModal(false)}
-                className="px-4 py-2 text-xs font-semibold bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 text-xs font-bold bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-xs"
-              >
-                Create Track
-              </button>
-            </div>
-          </form>
-        </div>
+      {dialog === "roadmap" && <RoadmapDialog onClose={() => setDialog(null)} onSaved={() => { setDialog(null); load(); }} />}
+      {dialog === "section" && selected && (
+        <SectionDialog roadmap={selected} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); load(); }} />
       )}
 
-      {/* Modal: Create Section */}
-      {showSectionModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[100] flex items-center justify-center p-4">
-          <form
-            onSubmit={handleCreateSection}
-            className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-100"
-          >
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <FolderPlus size={18} className="text-blue-600" />
-              <span>Add Roadmap Section</span>
-            </h3>
-
-            <div>
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-1">
-                Section Title
-              </label>
-              <input
-                type="text"
-                required
-                value={sectionTitle}
-                onChange={(e) => setSectionTitle(e.target.value)}
-                placeholder="e.g. Section 1: Core Fundamentals"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowSectionModal(false)}
-                className="px-4 py-2 text-xs font-semibold bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 text-xs font-bold bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-xs"
-              >
-                Add Section
-              </button>
-            </div>
-          </form>
-        </div>
+      {confirm && (
+        <Modal
+          title={`Delete this ${confirm.kind}?`}
+          onClose={() => setConfirm(null)}
+          footer={<>
+            <button type="button" onClick={() => setConfirm(null)} className={outlineButton}>Cancel</button>
+            <button type="button" onClick={runConfirm} className={dangerButton}><Trash2 size={14} aria-hidden="true" /> Delete</button>
+          </>}
+        >
+          <p className="text-sm text-slate-600">
+            "<span className="font-medium text-slate-900">{confirm.title}</span>"
+            {confirm.kind === "roadmap" ? " and all its sections and chapters" : confirm.kind === "section" ? " and all its chapters" : ""} will be deleted. This can't be undone.
+          </p>
+        </Modal>
       )}
     </div>
+  );
+}
+
+function RoadmapDialog({ onClose, onSaved }) {
+  const [form, setForm] = useState({ title: "", domain: "CS", description: "" });
+  const [saving, setSaving] = useState(false);
+  const set = (name) => (e) => setForm({ ...form, [name]: e.target.value });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!form.title.trim()) return;
+    setSaving(true);
+    try {
+      const res = await roadmapApi.createRoadmap(form);
+      if (res?.success) {
+        toast.success("Roadmap created.");
+        onSaved();
+      }
+    } catch {
+      toast.error("Couldn't create the roadmap.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal
+      title="New roadmap"
+      onClose={onClose}
+      footer={<>
+        <button type="button" onClick={onClose} className={outlineButton}>Cancel</button>
+        <button type="submit" form="roadmap-form" disabled={saving} className={primaryButton}>{saving ? "Creating…" : "Create"}</button>
+      </>}
+    >
+      <form id="roadmap-form" onSubmit={submit} className="space-y-4">
+        <div>
+          <label htmlFor="rm-title" className={labelClass}>Title</label>
+          <input id="rm-title" required autoFocus value={form.title} onChange={set("title")} placeholder="e.g. Competitive programming" className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="rm-domain" className={labelClass}>Track</label>
+          <input id="rm-domain" value={form.domain} onChange={set("domain")} placeholder="e.g. CS, AI, Placements" className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="rm-desc" className={labelClass}>Description <span className="font-normal text-slate-400">(optional)</span></label>
+          <textarea id="rm-desc" rows={3} value={form.description} onChange={set("description")} placeholder="What students will learn" className={`${inputClass} resize-y`} />
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function SectionDialog({ roadmap, onClose, onSaved }) {
+  const [title, setTitle] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    setSaving(true);
+    try {
+      const res = await roadmapApi.createSection({ roadmapId: roadmap.id, title, order: (roadmap.sections?.length || 0) + 1 });
+      if (res?.success) {
+        toast.success("Section added.");
+        onSaved();
+      }
+    } catch {
+      toast.error("Couldn't add the section.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal
+      title={`Add a section to ${roadmap.title}`}
+      onClose={onClose}
+      footer={<>
+        <button type="button" onClick={onClose} className={outlineButton}>Cancel</button>
+        <button type="submit" form="section-form" disabled={saving} className={primaryButton}>{saving ? "Adding…" : "Add section"}</button>
+      </>}
+    >
+      <form id="section-form" onSubmit={submit}>
+        <label htmlFor="sec-title" className={labelClass}>Section title</label>
+        <input id="sec-title" required autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Core fundamentals" className={inputClass} />
+      </form>
+    </Modal>
   );
 }

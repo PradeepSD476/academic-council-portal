@@ -10,7 +10,7 @@ export default function SourceQualityCard({ sources, days }) {
   return (
     <div className={`${cardClass} p-5 space-y-3`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-bold text-[var(--color-primary)]">Board quality, last {days} days</h2>
+        <h2 className="text-sm font-semibold text-slate-900">Board quality, last {days} days</h2>
         <Link to="/admin/careers/sources" className="text-xs font-bold underline text-slate-600">Sources</Link>
       </div>
       {rows.length === 0 ? <p className="text-sm text-slate-500">No board brought in new postings in the last {days} days.</p> : (

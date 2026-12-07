@@ -18,6 +18,8 @@ const AddScholarship = () => {
     incomeEligibility: "",
     genderEligibility: "ALL",
     applicableBranch: [],
+    subCategory: [],
+    state: [],
     academicYear: "",
     deadline: "",
     applicationUrl: "",

@@ -90,7 +90,7 @@ export default function PostingEditor({ postingId, onClose, onChanged }) {
       <div className="w-full xl:max-w-7xl h-full flex flex-col bg-white shadow-xl">
         <div className="flex items-center gap-3 px-5 py-3 border-b border-slate-100">
           <div className="flex-1 min-w-0">
-            <h2 className="text-base font-bold text-[var(--color-primary)] truncate">{posting ? posting.roleTitle : "Loading…"}</h2>
+            <h2 className="text-base font-semibold text-slate-900 truncate">{posting ? posting.roleTitle : "Loading…"}</h2>
             {posting && (
               <p className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
                 <PostingStatus status={posting.status} /> {posting.company.name} <StatusChip status={posting.company.status} /> · #{posting.id}

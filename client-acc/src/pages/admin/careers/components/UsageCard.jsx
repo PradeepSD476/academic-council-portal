@@ -30,7 +30,7 @@ export default function UsageCard() {
   return (
     <div className={`${cardClass} p-5 space-y-3`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-bold text-[var(--color-primary)]">Student use, last 8 weeks</h2>
+        <h2 className="text-sm font-semibold text-slate-900">Student use, last 8 weeks</h2>
         {data && <span className="text-xs text-slate-500">{data.live} live postings now</span>}
       </div>
       {error && <p className="text-sm text-rose-700">{error}</p>}

@@ -20,6 +20,8 @@ const EditScholarship = () => {
     incomeEligibility: "",
     genderEligibility: "ALL",
     applicableBranch: [],
+    subCategory: [],
+    state: [],
     academicYear: "",
     deadline: "",
     applicationUrl: "",
@@ -47,6 +49,8 @@ const EditScholarship = () => {
           incomeEligibility:   s.incomeEligibility || "",
           genderEligibility:   s.genderEligibility || "ALL",
           applicableBranch:    s.applicableBranch || [],
+          subCategory:         s.subCategory || [],
+          state:               s.state || [],
           academicYear:        s.academicYear || "",
           deadline:            s.deadline ? new Date(s.deadline).toISOString().substring(0, 10) : "",
           applicationUrl:      s.applicationUrl || "",
@@ -87,9 +91,9 @@ const EditScholarship = () => {
 
   if (fetching) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
-        <div className="w-9 h-9 border-3 border-slate-200 border-t-[var(--color-secondary)] rounded-full animate-spin" />
-        <p className="text-slate-500 text-xs font-semibold">Loading opportunity details...</p>
+      <div className="mx-auto max-w-4xl space-y-5" aria-busy="true" aria-label="Loading opportunity">
+        <div className="h-16 animate-pulse rounded-2xl bg-slate-100" />
+        {[0, 1, 2].map((i) => <div key={i} className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white" />)}
       </div>
     );
   }
