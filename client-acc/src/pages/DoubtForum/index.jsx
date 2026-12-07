@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { MessageSquare, Plus, Search } from "lucide-react";
+import { ArrowBigUp, MessageSquare, Plus, Search, User } from "lucide-react";
 import toast from "react-hot-toast";
 import { apiError, doubtApi } from "../../api/doubtApi";
 import { useDebounce } from "../../hooks/useDebounce";
 import { DOUBT_CATEGORIES } from "./constants";
-import { AuthorLine, DoubtBadges, Pager, VoteButton } from "./shared";
+import { AuthorAvatar, AuthorLine, DoubtBadges, Pager } from "./shared";
 
 const PAGE_SIZE = 10;
 
@@ -21,8 +21,10 @@ const SORTS = [
   { value: "unanswered", label: "Unanswered" },
 ];
 
-const FIELD =
-  "border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:border-[var(--color-secondary)] cursor-pointer";
+const FIELD = "rounded-md border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 placeholder-slate-400 outline-none focus:border-[var(--color-secondary)] focus:ring-1 focus:ring-[var(--color-secondary)]";
+const chip = (active, shrink = false) => `${shrink ? "shrink-0 " : ""}rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${active
+  ? "bg-slate-900 text-white"
+  : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"}`;
 
 export default function DoubtForum() {
   const navigate = useNavigate();
@@ -83,137 +85,131 @@ export default function DoubtForum() {
   const filtered = Boolean(search || category !== "All" || status || mine || sort === "unanswered");
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-4xl space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="flex items-center gap-3 mb-1 max-md:ml-8">
-            <div className="w-[3px] h-6 bg-[var(--color-secondary)] rounded-full" />
-            <h1 className="text-2xl md:text-3xl font-extrabold text-[var(--color-primary)] tracking-tight">Doubt Forum</h1>
-          </div>
-          <p className="text-slate-500 text-sm ml-4">
-            Ask anything about life at IIT Patna. Answers come from fellow students and the council.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Doubt Forum</h1>
+          <p className="mt-1 text-[13px] text-slate-500">Ask anything about life at IIT Patna. Answers come from fellow students and the council.</p>
         </div>
         <button
           type="button"
           onClick={() => navigate("/dashboard/doubts/ask")}
-          className="px-5 py-2.5 text-xs font-bold bg-[var(--color-secondary)] hover:opacity-90 text-white rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--color-secondary)] px-3.5 py-2 text-[13px] font-semibold text-white hover:opacity-90 cursor-pointer"
         >
-          <Plus size={15} /> Ask a doubt
+          <Plus size={15} aria-hidden="true" /> Ask a doubt
         </button>
-      </div>
+      </header>
 
-      {/* Filters */}
-      <div className="p-3 rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col gap-3">
-        <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={searchInput}
-            onChange={(e) => {
-              setSearchInput(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search doubts… e.g. duplicate ID card, mess rebate"
-            aria-label="Search doubts"
-            className="w-full border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] bg-sky-50/50"
-          />
+      <div className="space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <label className="relative flex-1">
+            <span className="sr-only">Search doubts</span>
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+            <input
+              type="search"
+              value={searchInput}
+              onChange={(e) => { setSearchInput(e.target.value); setPage(1); }}
+              placeholder="Search doubts, e.g. duplicate ID card, mess rebate"
+              className={`${FIELD} w-full pl-9`}
+            />
+          </label>
+          <div className="flex gap-2">
+            <select value={sort} onChange={(e) => change(setSort)(e.target.value)} aria-label="Sort by" className={`${FIELD} cursor-pointer`}>
+              {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+            </select>
+            <button
+              type="button"
+              onClick={() => change(setMine)(!mine)}
+              aria-pressed={mine}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-3 text-[13px] font-medium cursor-pointer ${mine
+                ? "border-[var(--color-secondary)] bg-[var(--color-secondary)]/10 text-[var(--color-secondary)]"
+                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
+            >
+              <User size={14} aria-hidden="true" /> My doubts
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex gap-1.5" role="group" aria-label="Status">
             {STATUS_TABS.map((tab) => (
-              <button
-                key={tab.label}
-                type="button"
-                onClick={() => change(setStatus)(tab.value)}
-                aria-pressed={status === tab.value}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition ${
-                  status === tab.value ? "bg-white text-slate-950 border border-slate-200 shadow-2xs" : "text-slate-500 hover:text-slate-900 border border-transparent"
-                }`}
-              >
+              <button key={tab.label} type="button" onClick={() => change(setStatus)(tab.value)} aria-pressed={status === tab.value} className={chip(status === tab.value)}>
                 {tab.label}
               </button>
             ))}
           </div>
-
-          <select value={category} onChange={(e) => change(setCategory)(e.target.value)} aria-label="Category" className={FIELD}>
-            <option value="All">All categories</option>
-            {DOUBT_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
+          <span className="hidden h-4 w-px bg-slate-200 sm:block" aria-hidden="true" />
+          <div className="-mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label="Category">
+            {["All", ...DOUBT_CATEGORIES].map((c) => (
+              <button key={c} type="button" onClick={() => change(setCategory)(c)} aria-pressed={category === c} className={chip(category === c, true)}>
+                {c === "All" ? "All categories" : c}
+              </button>
             ))}
-          </select>
-
-          <select value={sort} onChange={(e) => change(setSort)(e.target.value)} aria-label="Sort by" className={FIELD}>
-            {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-
-          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer ml-1">
-            <input type="checkbox" checked={mine} onChange={(e) => change(setMine)(e.target.checked)} className="accent-[var(--color-secondary)]" />
-            My doubts
-          </label>
-
-          <span className="ml-auto text-[11px] font-semibold text-slate-400">
-            {total} {total === 1 ? "doubt" : "doubts"}
-          </span>
+          </div>
         </div>
+        <p className="text-[13px] text-slate-500" aria-live="polite">{loading ? "Loading…" : `${total} ${total === 1 ? "doubt" : "doubts"}`}</p>
       </div>
 
-      {/* List */}
-      {loading ? (
-        <div className="space-y-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-24 rounded-2xl border border-slate-200 bg-white animate-pulse" />
+      {loading && doubts.length === 0 ? (
+        <div className="border-t border-slate-200" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex gap-3 border-b border-slate-200 py-4">
+              <div className="h-8 w-8 animate-pulse rounded-full bg-slate-100" />
+              <div className="flex-1 space-y-2">
+                <div className="h-3 w-40 animate-pulse rounded bg-slate-100" />
+                <div className="h-4 w-2/3 animate-pulse rounded bg-slate-100" />
+                <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
+              </div>
+            </div>
           ))}
         </div>
       ) : doubts.length === 0 ? (
-        <div className="p-10 rounded-2xl border border-dashed border-slate-300 bg-white text-center">
-          <MessageSquare size={28} className="mx-auto text-slate-300 mb-3" />
-          <p className="text-sm font-bold text-slate-700">{filtered ? "No doubts match these filters." : "No doubts yet."}</p>
-          <p className="text-xs text-slate-500 mt-1">
-            {filtered ? "Try a different search or clear the filters." : "Be the first to ask one."}
-          </p>
+        <div className="border-y border-slate-200 py-14 text-center">
+          <MessageSquare size={28} className="mx-auto mb-3 text-slate-300" aria-hidden="true" />
+          <p className="text-[13px] font-semibold text-slate-900">{filtered ? "No doubts match these filters." : "No doubts yet."}</p>
+          <p className="mt-1 text-[13px] text-slate-500">{filtered ? "Try a different search or clear the filters." : "Be the first to ask one."}</p>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {doubts.map((doubt) => (
-            <li key={doubt.id} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-xs flex gap-3 hover:border-slate-300 transition">
-              <VoteButton count={doubt.voteCount} active={doubt.hasVoted} onClick={() => handleVote(doubt)} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                  <DoubtBadges doubt={doubt} />
-                </div>
-                <Link
-                  to={`/dashboard/doubts/${doubt.id}`}
-                  className="block text-base font-bold text-slate-900 hover:text-[var(--color-secondary)] transition leading-snug"
-                >
-                  {doubt.title}
-                </Link>
-                {doubt.excerpt && <p className="text-sm text-slate-500 mt-1 line-clamp-2">{doubt.excerpt}</p>}
-                <div className="flex flex-wrap items-center justify-between gap-2 mt-2.5">
-                  <AuthorLine author={doubt.author} date={doubt.createdAt} />
-                  <Link
-                    to={`/dashboard/doubts/${doubt.id}`}
-                    className={`flex items-center gap-1.5 text-[11px] font-bold ${doubt.answerCount ? "text-slate-600" : "text-slate-400"}`}
-                  >
-                    <MessageSquare size={13} />
-                    {doubt.answerCount} {doubt.answerCount === 1 ? "answer" : "answers"}
-                  </Link>
-                </div>
-              </div>
-            </li>
-          ))}
+        <ul className={`border-t border-slate-200 transition-opacity ${loading ? "opacity-60" : ""}`} aria-busy={loading}>
+          {doubts.map((doubt) => <DoubtRow key={doubt.id} doubt={doubt} onVote={() => handleVote(doubt)} />)}
         </ul>
       )}
 
       <Pager page={page} totalPages={totalPages} onChange={setPage} />
     </div>
+  );
+}
+
+// One doubt in the list, like a forum row: asker and time, title, preview, then votes, answers and tags.
+function DoubtRow({ doubt, onVote }) {
+  const path = `/dashboard/doubts/${doubt.id}`;
+  return (
+    <li className={`flex gap-3 border-b border-slate-200 py-4 ${doubt.isPinned ? "bg-blue-50/40 -mx-3 px-3" : ""}`}>
+      <AuthorAvatar author={doubt.author} className="mt-0.5 h-8 w-8 text-xs" />
+      <div className="min-w-0 flex-1">
+        <AuthorLine author={doubt.author} date={doubt.createdAt} />
+        <h2 className="mt-0.5 text-[15px] font-semibold leading-snug text-slate-900">
+          <Link to={path} className="hover:text-[var(--color-secondary)] focus-visible:underline focus-visible:outline-none">{doubt.title}</Link>
+        </h2>
+        {doubt.excerpt && <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-slate-600">{doubt.excerpt}</p>}
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
+          <button
+            type="button"
+            onClick={onVote}
+            aria-pressed={doubt.hasVoted}
+            aria-label={`${doubt.hasVoted ? "Remove upvote" : "Upvote"} (${doubt.voteCount})`}
+            className={`inline-flex items-center gap-1 cursor-pointer hover:text-slate-900 ${doubt.hasVoted ? "font-semibold text-[var(--color-secondary)]" : ""}`}
+          >
+            <ArrowBigUp size={16} fill={doubt.hasVoted ? "currentColor" : "none"} strokeWidth={doubt.hasVoted ? 0 : 1.5} aria-hidden="true" />
+            {doubt.voteCount}
+          </button>
+          <Link to={path} className={`inline-flex items-center gap-1 hover:text-slate-900 ${doubt.answerCount ? "" : "text-slate-400"}`}>
+            <MessageSquare size={14} aria-hidden="true" />
+            {doubt.answerCount} {doubt.answerCount === 1 ? "answer" : "answers"}
+          </Link>
+          <DoubtBadges doubt={doubt} />
+        </div>
+      </div>
+    </li>
   );
 }

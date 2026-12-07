@@ -16,9 +16,9 @@ const PROSE =
   "[&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2 [&_li]:my-0.5 " +
   "[&_blockquote]:border-l-[3px] [&_blockquote]:border-slate-300 [&_blockquote]:pl-3 [&_blockquote]:my-2 [&_blockquote]:text-slate-500 " +
   "[&_code]:bg-slate-100 [&_code]:border [&_code]:border-slate-200 [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[12px] [&_code]:font-mono " +
-  "[&_pre]:bg-slate-900 [&_pre]:text-slate-100 [&_pre]:rounded-xl [&_pre]:p-3 [&_pre]:my-3 [&_pre]:overflow-x-auto " +
+  "[&_pre]:bg-slate-900 [&_pre]:text-slate-100 [&_pre]:rounded-lg [&_pre]:p-3 [&_pre]:my-3 [&_pre]:overflow-x-auto " +
   "[&_pre_code]:bg-transparent [&_pre_code]:border-0 [&_pre_code]:p-0 [&_pre_code]:text-slate-100 " +
-  "[&_img]:max-w-full [&_img]:max-h-[420px] [&_img]:rounded-xl [&_img]:border [&_img]:border-slate-200 [&_img]:my-3 " +
+  "[&_img]:max-w-full [&_img]:max-h-[420px] [&_img]:rounded-lg [&_img]:border [&_img]:border-slate-200 [&_img]:my-3 " +
   "[&_hr]:my-4 [&_hr]:border-slate-200 [&_.md-missing]:text-xs [&_.md-missing]:text-slate-400 [&_.md-missing]:italic";
 
 export function Markdown({ source, imageMap, className = "" }) {
@@ -113,7 +113,7 @@ export function MarkdownEditor({
   ];
 
   return (
-    <div className="border border-slate-200 rounded-xl bg-white overflow-hidden focus-within:border-[var(--color-secondary)] transition">
+    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white transition-colors focus-within:border-[var(--color-secondary)] focus-within:ring-1 focus-within:ring-[var(--color-secondary)]">
       <div className="flex flex-wrap items-center gap-1 px-2 py-1.5 border-b border-slate-200 bg-slate-50">
         <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 mr-1">
           {["write", "preview"].map((name) => (
