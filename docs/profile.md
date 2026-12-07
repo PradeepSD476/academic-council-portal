@@ -23,9 +23,9 @@ The existing `photoURL` field in authentication, Manage Users and nested author 
 
 ## Email notification settings
 
-The profile's **Settings → Email notifications** card contains four switches: resources, Career Vault experiences, jobs/internships and announcements. All default to enabled. Each change saves automatically and is independent of unsaved name/photo edits. Failed saves restore the previous switch value.
+The profile's **Settings → Email notifications** card contains four switches: resources, Career Vault experiences, jobs/internships and announcements. All default to off; users opt in. Each change saves automatically and is independent of unsaved name/photo edits. Failed saves restore the previous switch value.
 
-Preferences live in the separate one-to-one `UserNotificationSettings` table. A missing row means all enabled; the first update creates a row. Existing/new users need no backfill or signup change. Accounts can read/update only their own settings through `GET`/`PATCH /api/v1/profile/notification-settings`. PATCH accepts a nonempty subset of `resourcesEnabled`, `careerVaultExperiencesEnabled`, `jobsInternshipsEnabled`, and `announcementsEnabled`, with boolean values only.
+Preferences live in the separate one-to-one `UserNotificationSettings` table. Registration creates an all-off row for each new account, and a backfill migration created one for every existing account. A missing row is still treated as all off. Accounts can read/update only their own settings through `GET`/`PATCH /api/v1/profile/notification-settings`. PATCH accepts a nonempty subset of `resourcesEnabled`, `careerVaultExperiencesEnabled`, `jobsInternshipsEnabled`, and `announcementsEnabled`, with boolean values only.
 
 Resources keep their existing course targeting and publisher notification checkbox. Career Vault preferences affect new experience-publication emails. Jobs/internships preferences affect opening-publication announcements and existing saved-search digests; individual saved-search unsubscribe settings still apply. Announcement preferences are saved for future use; no announcement email integration is added. Security/OTP, exam reminders, comment/reply and operational admin emails are unaffected.
 

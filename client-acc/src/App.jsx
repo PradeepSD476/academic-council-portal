@@ -78,6 +78,7 @@ import AskDoubt from "./pages/DoubtForum/AskDoubt.jsx";
 import DoubtThread from "./pages/DoubtForum/DoubtThread.jsx";
 import ManageDoubts from "./pages/admin/ManageDoubts.jsx";
 import MyProfile from "./pages/Profile/index.jsx";
+import ProfilePrompt from "./components/profile/ProfilePrompt.jsx";
 
 
 const AdminIndexRedirect = () => {
@@ -371,6 +372,7 @@ const AppContent = () => {
 
       <main className={`grow ${isOverlap ? "" : "pt-16"}`}>
         <Toaster position="top-right" />
+        <ProfilePrompt />
         <AppRoutes />
       </main>
 

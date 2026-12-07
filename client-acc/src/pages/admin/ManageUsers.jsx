@@ -288,7 +288,7 @@ const RoleBadge = ({ role }) => {
     'FACULTY': 'bg-blue-950/60 text-blue-300 border-blue-800/60',
     'CAREER_ADMIN': 'bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] border-[var(--color-secondary)]/30',
     'FINANCE_ADMIN': 'bg-teal-950/60 text-teal-300 border-teal-800/60',
-    'RESEARCH_ADMIN': 'bg-teal-950/60 text-teal-300 border-teal-800/60'
+    'RESEARCH_ADMIN': 'bg-indigo-950/60 text-indigo-300 border-indigo-800/60'
   };
 
   const style = colors[role] || 'bg-neutral-800 text-slate-600 border-slate-300';
