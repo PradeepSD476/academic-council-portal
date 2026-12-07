@@ -6,12 +6,11 @@ export default function JobDescription({ text }) {
   const blocks = useMemo(() => structureDescription(text), [text]);
   if (!blocks.length) return <p className="text-sm italic text-slate-500">No description was provided.</p>;
   return (
-    <div className="text-sm text-slate-600 leading-relaxed break-words space-y-3">
+    <div className="text-sm text-slate-700 leading-relaxed break-words space-y-3">
       {blocks.map((b, i) => {
         if (b.type === "heading") {
           return (
-            <h3 key={i} className="flex items-start gap-2 pt-3 first:pt-0 text-sm font-bold text-[var(--color-primary)]">
-              <span className="mt-0.5 w-[3px] h-4 shrink-0 rounded-full bg-[var(--color-secondary)]" aria-hidden="true" />
+            <h3 key={i} className="pt-3 first:pt-0 text-sm font-semibold text-slate-900">
               <span>
                 {b.text}
                 {/* Titles that came in a row: the later ones follow in a lighter weight. */}

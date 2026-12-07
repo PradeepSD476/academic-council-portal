@@ -3,10 +3,8 @@ import { History } from "lucide-react";
 import { QUICK_FILTERS, chipChanges, filterPart, isChipActive, lastFilters, rememberFilters } from "../lib/quickFilters";
 
 const chipClass = (active) =>
-  `inline-flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-full border text-xs font-semibold transition cursor-pointer ${
-    active
-      ? "bg-[var(--color-secondary)] border-[var(--color-secondary)] text-white"
-      : "bg-white border-slate-200 text-slate-600 hover:border-[var(--color-secondary)] hover:text-[var(--color-secondary)]"
+  `inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+    active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
   }`;
 
 // One-tap filters above the jobs list (P6-T3, F-27). "My last filters" brings back the filters
