@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { careersApi, errorMessage } from "../../../api/careersApi";
 
 const YEAR_NAMES = ["1st", "2nd", "3rd", "4th", "5th"];
-const label = "text-[10px] font-bold uppercase tracking-wider text-slate-500";
+const label = "text-xs text-slate-500";
 
 const PROGRAMMES = [
   ["BTECH", "B.Tech"], ["DUAL", "Dual degree (B.Tech + M.Tech)"], ["MTECH", "M.Tech"], ["MSC", "M.Sc"], ["MBA", "MBA"], ["PHD", "PhD"], ["OTHER", "Other"],
@@ -15,7 +15,7 @@ const SOURCE = {
   PROGRAMME: "from your programme",
   ASSUMED: "guessed from your roll number (4-year B.Tech)",
 };
-const selectClass = "w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-[var(--color-primary)] bg-sky-50/50 focus:outline-none focus:border-[var(--color-secondary)] transition";
+const selectClass = "w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 placeholder-slate-400 outline-none focus:border-[var(--color-secondary)] focus:ring-1 focus:ring-[var(--color-secondary)]";
 
 // Programme and expected graduation year (P7-T2, F-22): self-reported and private, like the CPI.
 // Postings that name a batch ("2027 graduates") are matched on this year first.
@@ -80,8 +80,8 @@ function GraduationRow({ profile, onSaved }) {
         placeholder={profile.graduationYear ? `e.g. ${profile.graduationYear}` : "e.g. 2027"} className={selectClass} />
       <p className="text-[11px] text-slate-500">Leave it empty to work it out from your programme. Only used to filter postings for you.</p>
       <div className="flex gap-2">
-        <button type="submit" disabled={saving} className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-accent)] transition-colors disabled:opacity-50 cursor-pointer">Save</button>
-        <button type="button" disabled={saving} onClick={() => setEditing(false)} className="px-3 py-2 rounded-xl text-xs font-bold text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">Cancel</button>
+        <button type="submit" disabled={saving} className="px-4 py-2 rounded-md text-xs font-semibold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-accent)] transition-colors disabled:opacity-50 cursor-pointer">Save</button>
+        <button type="button" disabled={saving} onClick={() => setEditing(false)} className="px-3 py-2 rounded-md text-xs font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer">Cancel</button>
       </div>
     </form>
   );
@@ -129,12 +129,12 @@ export default function EligibilityCard({ onChange }) {
   };
 
   if (failed) return null;
-  if (!profile) return <div className="h-40 rounded-2xl bg-slate-100 animate-pulse" aria-hidden="true" />;
+  if (!profile) return <div className="h-40 rounded-xl bg-slate-100 animate-pulse" aria-hidden="true" />;
 
   const unchanged = String(profile.cpi ?? "") === String(cpi);
   return (
-    <section aria-labelledby="eligibility-title" className="p-5 rounded-2xl border border-slate-200 bg-white/95 shadow-xs space-y-3">
-      <h2 id="eligibility-title" className="flex items-center gap-2 text-sm font-bold text-[var(--color-primary)]">
+    <section aria-labelledby="eligibility-title" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
+      <h2 id="eligibility-title" className="flex items-center gap-2 text-sm font-semibold text-slate-900">
         <GraduationCap size={16} className="text-[var(--color-secondary)]" aria-hidden="true" /> Your eligibility
       </h2>
 
@@ -171,12 +171,12 @@ export default function EligibilityCard({ onChange }) {
             value={cpi}
             onChange={(e) => setCpi(e.target.value)}
             placeholder="e.g. 8.25"
-            className="min-w-0 flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm text-[var(--color-primary)] placeholder-slate-400 bg-sky-50/50 focus:outline-none focus:border-[var(--color-secondary)] transition"
+            className="min-w-0 flex-1 border border-slate-200 rounded-md px-3 py-2 text-[13px] text-slate-900 placeholder-slate-400 bg-white focus:outline-none focus:border-[var(--color-secondary)] transition"
           />
           <button
             type="submit"
             disabled={saving || unchanged || cpi === ""}
-            className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-accent)] transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="px-4 py-2 rounded-md text-xs font-semibold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-accent)] transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             Save
           </button>
@@ -185,7 +185,7 @@ export default function EligibilityCard({ onChange }) {
               type="button"
               disabled={saving}
               onClick={() => save(null)}
-              className="px-3 py-2 rounded-xl text-xs font-bold text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
+              className="px-3 py-2 rounded-md text-xs font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
             >
               Clear
             </button>

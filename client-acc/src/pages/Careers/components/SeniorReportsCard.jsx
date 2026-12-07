@@ -13,11 +13,11 @@ export default function SeniorReportsCard({ reports }) {
   if (!reports || (!reports.stipend && !reports.ctc && !reports.rounds)) return null;
   const { stipend, ctc, rounds } = reports;
   return (
-    <section aria-labelledby="reports-title" className="rounded-2xl border border-slate-200 bg-white/95 p-4 md:p-5 shadow-xs space-y-2">
-      <h2 id="reports-title" className="flex items-center gap-2 text-sm font-bold text-[var(--color-primary)]">
-        <IndianRupee size={16} className="text-[var(--color-secondary)]" aria-hidden="true" /> Reported by seniors
+    <section aria-labelledby="reports-title" className="space-y-2 rounded-xl border border-slate-200 bg-white p-5">
+      <h2 id="reports-title" className="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
+        <IndianRupee size={15} className="text-slate-400" aria-hidden="true" /> Reported by seniors
       </h2>
-      <ul className="space-y-1 text-sm text-slate-700">
+      <ul className="space-y-1 text-[13px] text-slate-700">
         {stipend && <li><b>Stipend:</b> typically about {money(stipend.typical)} a month{middle(stipend, (v) => money(v))}, from {seniors(stipend.count)} ({years(stipend)}).</li>}
         {ctc && <li><b>CTC:</b> typically about {ctc.typical} lakh a year{middle(ctc, (v) => `${v} lakh`)}, from {seniors(ctc.count)} ({years(ctc)}).</li>}
         {rounds && <li><b>Interview rounds:</b> usually {rounds.typical}{middle(rounds, String)}, from {seniors(rounds.count)} ({years(rounds)}).</li>}

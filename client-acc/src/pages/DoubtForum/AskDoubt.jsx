@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { apiError, doubtApi } from "../../api/doubtApi";
 import { MarkdownEditor } from "../../components/Markdown";
@@ -10,8 +10,8 @@ import { DOUBT_CATEGORIES } from "./constants";
 const TITLE_MIN = 8;
 const TITLE_MAX = 150;
 
-const INPUT =
-  "w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition bg-sky-50/50";
+const INPUT = "w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-[var(--color-secondary)] focus:ring-1 focus:ring-[var(--color-secondary)]";
+const LABEL = "text-[13px] font-medium text-slate-700";
 
 // Used for both "Ask a doubt" (/dashboard/doubts/ask) and editing one (/dashboard/doubts/:id/edit).
 export default function AskDoubt() {
@@ -83,31 +83,22 @@ export default function AskDoubt() {
   const back = () => navigate(isEdit ? `/dashboard/doubts/${id}` : "/dashboard/doubts");
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <button
-          type="button"
-          onClick={back}
-          className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-[var(--color-primary)] transition-colors cursor-pointer mb-4 max-md:ml-8"
-        >
-          <ArrowLeft size={16} /> Back
+        <button type="button" onClick={back} className="inline-flex items-center gap-1 text-[13px] text-slate-500 hover:text-slate-900 cursor-pointer">
+          <ChevronLeft size={15} aria-hidden="true" /> {isEdit ? "Back to the doubt" : "Doubt Forum"}
         </button>
-        <div className="flex items-center gap-3 mb-1">
-          <div className="w-[3px] h-6 bg-[var(--color-secondary)] rounded-full" />
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[var(--color-primary)] tracking-tight">
-            {isEdit ? "Edit your doubt" : "Ask a doubt"}
-          </h1>
-        </div>
-        <p className="text-slate-500 text-sm ml-4">A clear title and enough detail get you a faster answer.</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{isEdit ? "Edit your doubt" : "Ask a doubt"}</h1>
+        <p className="mt-1 text-[13px] text-slate-500">A clear title and enough detail get you a faster answer.</p>
       </div>
 
       {loading ? (
-        <div className="h-64 rounded-2xl border border-slate-200 bg-white animate-pulse" />
+        <div className="h-64 animate-pulse rounded-xl border border-slate-200 bg-white" />
       ) : (
-        <form onSubmit={handleSubmit} className="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="doubt-title" className="text-xs font-semibold text-slate-600">
-              Title <span className="text-[var(--color-secondary)]">*</span>
+            <label htmlFor="doubt-title" className={LABEL}>
+              Title <span className="text-rose-600" aria-hidden="true">*</span>
             </label>
             <input
               id="doubt-title"
@@ -118,14 +109,14 @@ export default function AskDoubt() {
               placeholder="e.g. How do I apply for a duplicate ID card?"
               className={INPUT}
             />
-            <span className="text-[10px] text-slate-400 self-end">
+            <span className="self-end text-[11px] text-slate-400">
               {title.length}/{TITLE_MAX}
             </span>
           </div>
 
           <div className="flex flex-col gap-1.5 sm:max-w-xs">
-            <label htmlFor="doubt-category" className="text-xs font-semibold text-slate-600">
-              Category <span className="text-[var(--color-secondary)]">*</span>
+            <label htmlFor="doubt-category" className={LABEL}>
+              Category <span className="text-rose-600" aria-hidden="true">*</span>
             </label>
             <select id="doubt-category" value={category} onChange={(e) => setCategory(e.target.value)} className={INPUT}>
               <option value="" disabled>
@@ -140,8 +131,8 @@ export default function AskDoubt() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="doubt-body" className="text-xs font-semibold text-slate-600">
-              Details <span className="text-[var(--color-secondary)]">*</span>
+            <label htmlFor="doubt-body" className={LABEL}>
+              Details <span className="text-rose-600" aria-hidden="true">*</span>
             </label>
             <MarkdownEditor
               id="doubt-body"
@@ -153,14 +144,14 @@ export default function AskDoubt() {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-1">
-            <button type="button" onClick={back} className="px-5 py-2.5 text-xs font-semibold text-slate-600 border border-slate-200 rounded-xl hover:bg-sky-50 transition cursor-pointer">
+          <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-5">
+            <button type="button" onClick={back} className="rounded-md border border-slate-200 bg-white px-4 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 text-xs font-bold bg-[var(--color-secondary)] hover:opacity-90 text-white rounded-xl shadow-xs transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              className="rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             >
               {saving ? "Saving…" : isEdit ? "Save changes" : "Post doubt"}
             </button>

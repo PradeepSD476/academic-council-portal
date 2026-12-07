@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 import prisma from '../config/db.js';
 import { getPublicUrl } from '../utils/signedUrl.js';
+import { resolveUserPhotos } from '../services/profile/photos.js';
 
 export const getAnnouncements = async (req, res) => {
     const page = parseInt(req.query.page);
@@ -30,11 +31,10 @@ export const getAnnouncements = async (req, res) => {
             },
             include: {
                 uploadedBy: {
-                    select: { displayName: true },
+                    select: { displayName: true, photoURL: true },
                 },
             },
         })
-        console.log(results);
         const resultWithUrls = await Promise.all(
             results.map(async (result) => {
                 const publicUrl = await getPublicUrl({
@@ -50,7 +50,8 @@ export const getAnnouncements = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Data fetched Successfully",
-            data: resultWithUrls,
+            // Turns each poster's stored photo key into a viewable URL (null when there is none).
+            data: await resolveUserPhotos(resultWithUrls),
         })
     } catch (error) {
         return res.status(500).json({

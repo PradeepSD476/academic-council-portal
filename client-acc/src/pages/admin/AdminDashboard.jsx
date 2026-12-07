@@ -1,243 +1,141 @@
-import React, { useContext, useEffect, useState } from 'react';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
-import { Users, BookOpen, FileText, Megaphone, TrendingUp, Activity } from 'lucide-react';
-import toast from 'react-hot-toast';
-import AuthContext from '../../context/auth/authContext';
-import {
-  ANNOUNCEMENT_ADMIN_ROLES,
-  USER_VIEW_ROLES,
-  COURSE_ADMIN_ROLES,
-  CAREER_ADMIN_ROLES,
-  FINANCE_ADMIN_ROLES,
-  RESEARCH_ADMIN_ROLES,
-} from '../../config/roles';
+import { useCallback, useContext, useEffect, useState } from "react";
+import axios from "axios";
+import { Link } from "react-router-dom";
+import { Activity, ArrowRight, BookOpen, FileText, LayoutDashboard, Megaphone, RefreshCw, Users } from "lucide-react";
+import AuthContext from "../../context/auth/authContext";
+import { ADMIN_NAV, visibleItems } from "../../layout/sidebar/navItems";
+import { PageHeader, cardClass, outlineButton } from "./careers/components/ui";
 
-const AdminDashboard = () => {
+// What each admin area is for, shown under its name in "Manage".
+const DESCRIPTIONS = {
+  "/admin/manage-courses": "Add courses, instructors and cover images",
+  "/admin/manage-users": "Look up accounts and change roles",
+  "/admin/manage-resources": "Review and organise course files",
+  "/admin/manage-announcements": "Post notices to students",
+  "/admin/manage-posts": "Moderate shared interview experiences",
+  "/admin/finance-vault": "Scholarships, waivers and loans",
+  "/admin/research-vault": "Faculty, positions and submissions",
+  "/admin/level-up": "Learning roadmaps and chapters",
+  "/admin/careers/review": "Approve scraped job postings",
+  "/admin/careers/companies": "Company names, aliases and merges",
+  "/admin/careers/ops": "Job sources and pipeline health",
+  "/admin/manage-doubts": "Reports, pinned and hidden doubts",
+};
+
+const STATS = [
+  { key: "userCount", label: "Users", icon: Users, tone: "bg-indigo-50 text-indigo-600" },
+  { key: "courseCount", label: "Courses", icon: BookOpen, tone: "bg-blue-50 text-blue-600" },
+  { key: "resourceCount", label: "Course files", icon: FileText, tone: "bg-amber-50 text-amber-600" },
+  { key: "announcementCount", label: "Announcements", icon: Megaphone, tone: "bg-rose-50 text-rose-600" },
+];
+
+const number = (n) => (typeof n === "number" ? n.toLocaleString("en-IN") : "—");
+
+// Admin overview: portal-wide counts, who is online right now, and shortcuts to every admin
+// area this role can open.
+export default function AdminDashboard() {
   const { user } = useContext(AuthContext);
-  const role = user?.role;
-  const [stats, setStats] = useState({
-    userCount: 0,
-    courseCount: 0,
-    resourceCount: 0,
-    announcementCount: 0,
-    liveUserCount: 0,
-  });
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState(null);
+  const [status, setStatus] = useState("loading");
+  const [updatedAt, setUpdatedAt] = useState(null);
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const response = await axios.get(
-          `${import.meta.env.VITE_API_URL}/v1/dashboard/admin`,
-          {
-            withCredentials: true,
-          },
-        );
-
-        if (response.data && response.data.data) {
-          toast.success("Dashboard stats fetched successfully.");
-          setStats(response.data.data);
-        }
-      } catch (error) {
-        toast.error("Failed to fetch Dashboard stats");
-        console.error("Failed to fetch dashboard stats:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStats();
+  const load = useCallback(async () => {
+    setStatus("loading");
+    try {
+      const { data } = await axios.get(`${import.meta.env.VITE_API_URL}/v1/dashboard/admin`, { withCredentials: true });
+      setStats(data?.data ?? {});
+      setUpdatedAt(new Date());
+      setStatus("ready");
+    } catch {
+      setStatus("error");
+    }
   }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const links = visibleItems(ADMIN_NAV, user?.role, {}).filter((item) => item.to !== "/admin/dashboard");
+  const firstName = user?.displayName?.split(" ")[0];
+  const loading = status === "loading" && !stats;
+  const online = stats?.liveUserCount ?? 0;
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1.5">
-            <span className="w-2 h-2 rounded-full bg-blue-600" />
-            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-950 tracking-tight">
-              Dashboard Overview
-            </h1>
-          </div>
-          <p className="text-slate-500 text-xs sm:text-sm">
-            Welcome back, Admin. System metrics and quick actions for today.
-          </p>
+      <PageHeader
+        icon={LayoutDashboard}
+        title="Overview"
+        subtitle={`${firstName ? `Welcome back, ${firstName}. ` : ""}Portal-wide numbers and shortcuts to your admin tools.`}
+      >
+        <span className="text-xs text-slate-500">
+          {updatedAt ? `Updated ${updatedAt.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}` : ""}
+        </span>
+        <button type="button" onClick={load} disabled={status === "loading"} className={outlineButton}>
+          <RefreshCw size={14} className={status === "loading" ? "animate-spin" : ""} aria-hidden="true" /> Refresh
+        </button>
+      </PageHeader>
+
+      {status === "error" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <span>The numbers couldn't be loaded. Check your connection and try again.</span>
+          <button type="button" onClick={load} className="text-xs font-bold underline cursor-pointer">Retry</button>
         </div>
-        <div className="text-xs font-bold text-slate-700 bg-white shadow-2xs px-3.5 py-1.5 rounded-lg border border-slate-200 self-start sm:self-auto flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
-          <span>
-            {new Date().toLocaleDateString("en-US", {
-              weekday: "short",
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </span>
-        </div>
-      </div>
+      )}
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard
-          title="Total Users"
-          count={stats.userCount}
-          icon={<Users size={20} />}
-          colorStyle="bg-indigo-50 text-indigo-600 border-indigo-100"
-          loading={loading}
-        />
-        <StatCard
-          title="Active Courses"
-          count={stats.courseCount}
-          icon={<BookOpen size={20} />}
-          colorStyle="bg-blue-50 text-blue-600 border-blue-100"
-          loading={loading}
-        />
-        <StatCard
-          title="Resources"
-          count={stats.resourceCount}
-          icon={<FileText size={20} />}
-          colorStyle="bg-amber-50 text-amber-600 border-amber-100"
-          loading={loading}
-        />
-        <StatCard
-          title="Announcements"
-          count={stats.announcementCount}
-          icon={<Megaphone size={20} />}
-          colorStyle="bg-rose-50 text-rose-600 border-rose-100"
-          loading={loading}
-        />
-        <StatCard
-          title="Online Users"
-          count={stats.liveUserCount}
-          icon={<Activity size={20} />}
-          colorStyle="bg-emerald-50 text-emerald-600 border-emerald-100"
-          loading={loading}
-        />
-      </div>
-
-      {/* Quick Actions / System Status Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center">
-                <TrendingUp size={14} />
-              </div>
-              <span>System Activity</span>
-            </h3>
-            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>All Systems Operational</span>
-            </span>
-          </div>
-
-          <div className="h-52 flex flex-col items-center justify-center text-slate-500 bg-slate-50 rounded-xl border border-slate-200/80 p-6 text-center">
-            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-blue-600 mb-2 shadow-2xs">
-              <Activity size={24} />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {STATS.map(({ key, label, icon, tone }) => {
+          const Icon = icon;
+          return (
+          <div key={key} className={`${cardClass} p-5`}>
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+              <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${tone}`} aria-hidden="true"><Icon size={18} /></span>
             </div>
-            <p className="text-xs font-bold text-slate-800">Live Academic Council Telemetry</p>
-            <p className="text-[11px] text-slate-500 mt-1 max-w-sm">
-              Real-time course queries, student registrations, and administrative logs are monitored.
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-2xs">
-          <h3 className="font-bold text-slate-900 text-sm sm:text-base mb-4 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
-            <span>Quick Management</span>
-          </h3>
-          <div className="space-y-2">
-            {ANNOUNCEMENT_ADMIN_ROLES.includes(role) && (
-              <AddQuickAction
-                title="Create New Announcement"
-                navigateTo="/admin/manage-announcements"
-                accentColor="bg-rose-50 text-rose-700"
-              />
-            )}
-            {USER_VIEW_ROLES.includes(role) && (
-              <AddQuickAction
-                title="Manage User Accounts"
-                navigateTo="/admin/manage-users"
-                accentColor="bg-indigo-50 text-indigo-700"
-              />
-            )}
-            {COURSE_ADMIN_ROLES.includes(role) && (
-              <AddQuickAction
-                title="Manage Course Content"
-                navigateTo="/admin/manage-courses"
-                accentColor="bg-blue-50 text-blue-700"
-              />
-            )}
-            {CAREER_ADMIN_ROLES.includes(role) && (
-              <AddQuickAction
-                title="Manage Career Posts"
-                navigateTo="/admin/manage-posts"
-                accentColor="bg-teal-50 text-teal-700"
-              />
-            )}
-            {FINANCE_ADMIN_ROLES.includes(role) && (
-              <AddQuickAction
-                title="Manage Finance Vault"
-                navigateTo="/admin/finance-vault"
-                accentColor="bg-purple-50 text-purple-700"
-              />
-            )}
-            {RESEARCH_ADMIN_ROLES.includes(role) && (
-              <AddQuickAction
-                title="Manage Research Vault"
-                navigateTo="/admin/research-vault"
-                accentColor="bg-slate-50 text-slate-700"
-              />
+            {loading ? (
+              <div className="mt-1 h-8 w-20 animate-pulse rounded bg-slate-100" />
+            ) : (
+              <p className="mt-1 text-3xl font-semibold tracking-tight text-[var(--color-primary)]">{number(stats?.[key])}</p>
             )}
           </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+          );
+        })}
 
-const StatCard = ({ title, count, icon, colorStyle, loading }) => {
-  return (
-    <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-all duration-200">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-            {title}
-          </p>
+        <div className={`${cardClass} p-5 sm:col-span-2 xl:col-span-1`}>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Online now</p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600" aria-hidden="true"><Activity size={18} /></span>
+          </div>
           {loading ? (
-            <div className="h-7 w-14 bg-slate-100 animate-pulse rounded"></div>
+            <div className="mt-1 h-8 w-20 animate-pulse rounded bg-slate-100" />
           ) : (
-            <h2 className="text-2xl font-black text-slate-950">{count}</h2>
+            <p className="mt-1 flex items-center gap-2 text-3xl font-semibold tracking-tight text-[var(--color-primary)]">
+              {number(online)}
+              {online > 0 && <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" aria-hidden="true" />}
+            </p>
           )}
         </div>
-        <div
-          className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 shadow-2xs ${colorStyle}`}
-        >
-          {icon}
-        </div>
       </div>
+
+      <section aria-labelledby="manage-title" className="space-y-3">
+        <h2 id="manage-title" className="text-xs font-bold uppercase tracking-wider text-slate-500">Manage</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {links.map(({ to, label, icon }) => {
+            const Icon = icon;
+            return (
+            <li key={to}>
+              <Link to={to} className={`${cardClass} group flex items-center gap-3 p-4 transition hover:border-slate-300 hover:shadow-md`}>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[var(--color-secondary)]" aria-hidden="true">
+                  <Icon size={18} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-slate-900">{label}</span>
+                  {DESCRIPTIONS[to] && <span className="block truncate text-xs text-slate-500">{DESCRIPTIONS[to]}</span>}
+                </span>
+                <ArrowRight size={16} className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[var(--color-secondary)]" aria-hidden="true" />
+              </Link>
+            </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
-};
-
-const AddQuickAction = ({ title, navigateTo, accentColor }) => {
-  const navigate = useNavigate();
-  return (
-    <button
-      onClick={() => navigate(navigateTo)}
-      className="w-full text-left px-3.5 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-950 transition-all cursor-pointer flex items-center justify-between group shadow-2xs"
-    >
-      <div className="flex items-center gap-2">
-        <span className={`w-1.5 h-1.5 rounded-full ${accentColor || "bg-slate-400"}`} />
-        <span>{title}</span>
-      </div>
-      <span className="text-blue-600 font-bold text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-        →
-      </span>
-    </button>
-  );
-};
-
-export default AdminDashboard;
+}

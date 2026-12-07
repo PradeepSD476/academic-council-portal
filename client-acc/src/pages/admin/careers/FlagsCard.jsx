@@ -56,7 +56,7 @@ export default function FlagsCard({ onChanged }) {
   return (
     <>
       <div className={`${cardClass} p-5 space-y-5`}>
-        <h2 className="text-sm font-bold text-[var(--color-primary)]">Feature flags</h2>
+        <h2 className="text-sm font-semibold text-slate-900">Feature flags</h2>
         <ul className="space-y-3">
           {TOGGLES.map(([key, label, help]) => (
             <li key={key} className="flex items-start gap-3">

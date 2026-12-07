@@ -28,12 +28,12 @@ const subscribe = (cb) => {
 };
 const useIsDesktop = () => useSyncExternalStore(subscribe, () => window.matchMedia(LG).matches);
 
-const pagerButton = "flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-slate-600 hover:text-[var(--color-primary)] hover:bg-sky-100 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer font-semibold";
+const pagerButton = "flex items-center gap-1 rounded-md border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer";
 
 function Skeleton() {
   return (
     <div className="space-y-3" aria-hidden="true">
-      {[0, 1, 2].map((i) => <div key={i} className="h-32 rounded-2xl bg-slate-100 animate-pulse" />)}
+      {[0, 1, 2].map((i) => <div key={i} className="h-44 rounded-xl border border-slate-200 bg-white animate-pulse" />)}
     </div>
   );
 }
@@ -42,14 +42,11 @@ function Header({ onShare, onAbout }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-[3px] h-6 bg-[var(--color-secondary)] rounded-full shadow-[0_0_8px_var(--color-secondary)]" />
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[var(--color-primary)] tracking-tight">Jobs & Internships</h1>
-        </div>
-        <p className="text-slate-500 text-sm ml-4">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Jobs & Internships</h1>
+        <p className="mt-1 text-[13px] text-slate-500">
           Approved openings, collected from company career pages and links shared by students.
           {onAbout && (
-            <button type="button" onClick={onAbout} className="ml-1.5 inline-flex items-center gap-1 font-semibold text-[var(--color-secondary)] hover:underline cursor-pointer">
+            <button type="button" onClick={onAbout} className="ml-1.5 inline-flex items-center gap-1 font-medium text-[var(--color-secondary)] hover:underline cursor-pointer">
               <Info size={13} aria-hidden="true" /> About these openings
             </button>
           )}
@@ -59,7 +56,7 @@ function Header({ onShare, onAbout }) {
         <button
           type="button"
           onClick={onShare}
-          className="self-start sm:self-auto inline-flex items-center gap-2 whitespace-nowrap bg-[var(--color-secondary)] hover:opacity-90 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-[0_8px_20px_var(--color-secondary-glow)] cursor-pointer"
+          className="self-start sm:self-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[var(--color-secondary)] px-3.5 py-2 text-[13px] font-semibold text-white hover:opacity-90 cursor-pointer"
         >
           <Share2 size={14} aria-hidden="true" /> Share a job link
         </button>
@@ -211,13 +208,13 @@ export default function JobsPage() {
       <CareerVaultTabs />
       <AboutBanner onOpen={() => setAbout(true)} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,46rem)]">
         {isDesktop && <aside className="space-y-4 lg:sticky lg:top-4 self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:-mx-1 lg:px-1 lg:pb-1">{sidebar}</aside>}
 
         <div className="space-y-4 min-w-0">
           <div className="flex gap-2">
             <div className="relative flex-1 min-w-0">
-              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
               <label htmlFor="jobs-search" className="sr-only">Search openings</label>
               <DraftInput
                 id="jobs-search"
@@ -226,14 +223,14 @@ export default function JobsPage() {
                 onCommit={(v) => change({ q: v.trim() })}
                 placeholder="Search by role, company or skill"
                 maxLength={100}
-                className="w-full rounded-2xl border border-slate-200 bg-white/95 shadow-xs py-3 pl-11 pr-4 text-sm text-[var(--color-primary)] placeholder-slate-400 outline-none transition focus:border-[var(--color-secondary)] focus:ring-1 focus:ring-[var(--color-secondary)]"
+                className="w-full rounded-md border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13px] text-slate-900 placeholder-slate-400 outline-none focus:border-[var(--color-secondary)] focus:ring-1 focus:ring-[var(--color-secondary)]"
               />
             </div>
             {!isDesktop && (
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="shrink-0 flex items-center gap-1.5 px-4 rounded-2xl border border-slate-200 bg-white text-xs font-bold text-[var(--color-primary)] shadow-xs cursor-pointer"
+                className="shrink-0 flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 <SlidersHorizontal size={15} aria-hidden="true" /> Filters{filterCount > 0 && ` (${filterCount})`}
               </button>
@@ -243,12 +240,12 @@ export default function JobsPage() {
           <QuickFilters search={search} onChange={change} onReplace={(next) => setSearch(next)} />
 
           {meta?.eligibility?.reason === "NO_ROLL_NUMBER" && (
-            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
+            <p className="rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-xs text-amber-700">
               "Eligible for me" needs your roll number. Add it in your profile; until then all openings are shown.
             </p>
           )}
           {meta?.showHidden ? (
-            <p className="flex flex-wrap items-center gap-2 text-xs text-slate-600 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2">
+            <p className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
               <EyeOff size={14} aria-hidden="true" /> Openings you marked "Not for me". Only you see this list.
               <button type="button" onClick={() => change({ showHidden: "" })} className="font-semibold text-[var(--color-secondary)] hover:underline cursor-pointer">Back to all openings</button>
             </p>
@@ -266,11 +263,11 @@ export default function JobsPage() {
           {body}
 
           {totalPages > 1 && (
-            <nav aria-label="Pages" className="flex items-center justify-between bg-white/95 shadow-xs border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">
+            <nav aria-label="Pages" className="flex items-center justify-between pt-2 text-[13px] text-slate-500">
               <button type="button" disabled={page <= 1} onClick={() => change({ page: page - 1 > 1 ? page - 1 : "" })} className={pagerButton}>
                 <ChevronLeft size={14} aria-hidden="true" /> Previous
               </button>
-              <span className="font-bold text-[var(--color-primary)]">Page {page} of {totalPages}</span>
+              <span>Page {page} of {totalPages}</span>
               <button type="button" disabled={page >= totalPages} onClick={() => change({ page: page + 1 })} className={pagerButton}>
                 Next <ChevronRight size={14} aria-hidden="true" />
               </button>
@@ -286,7 +283,7 @@ export default function JobsPage() {
         <div className="fixed inset-0 z-[70] flex justify-end bg-black/30" role="dialog" aria-modal="true" aria-label="Filters" onClick={() => setDrawerOpen(false)}>
           <div className="w-full max-w-sm h-full overflow-y-auto bg-[var(--color-canvas)] p-4 space-y-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-[var(--color-primary)]">Filters</h2>
+              <h2 className="text-base font-semibold text-slate-900">Filters</h2>
               <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close filters" className="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer">
                 <X size={18} />
               </button>
@@ -295,7 +292,7 @@ export default function JobsPage() {
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="sticky bottom-0 w-full px-5 py-3 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-accent)] transition-colors cursor-pointer"
+              className="sticky bottom-0 w-full px-5 py-2.5 rounded-md text-sm font-semibold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-accent)] transition-colors cursor-pointer"
             >
               Show {plural(total, "opening")}
             </button>

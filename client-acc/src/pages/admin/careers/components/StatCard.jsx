@@ -6,7 +6,7 @@ export default function StatCard({ icon: Icon, title, value, tone = "slate", chi
   return (
     <div className={`${cardClass} p-4 space-y-2`}>
       <p className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">{Icon && <Icon size={14} />} {title}</p>
-      <p className={`text-2xl font-extrabold ${toneClass}`}>{value}</p>
+      <p className={`text-2xl font-semibold ${toneClass}`}>{value}</p>
       {children && <div className="text-xs text-slate-600 space-y-1">{children}</div>}
     </div>
   );

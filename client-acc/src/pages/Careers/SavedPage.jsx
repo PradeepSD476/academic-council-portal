@@ -45,10 +45,10 @@ export default function SavedPage() {
   const patch = useCallback((id, changes) => setItems((list) => list.map((p) => (p.id === id ? { ...p, ...changes } : p))), []);
   const [dismissed, setDismissed] = useState(() => new Set());
 
-  if (status.loading) return <div className="h-64 rounded-2xl bg-slate-100 animate-pulse" aria-hidden="true" />;
+  if (status.loading) return <div className="mx-auto h-64 max-w-4xl animate-pulse rounded-xl bg-slate-100" aria-hidden="true" />;
   if (!status.enabled || error === "DISABLED") {
     return (
-      <div className="space-y-6">
+      <div className="mx-auto max-w-4xl space-y-5">
         <PageTitle title="Saved" subtitle={SUBTITLE} />
         <EmptyState icon={Bookmark} title="Jobs & Internships isn't open yet." detail="The Academic Council will announce it when it is ready." />
       </div>
@@ -69,7 +69,7 @@ export default function SavedPage() {
   if (error) {
     body = <EmptyState icon={SearchX} title="Saved postings could not be loaded." detail={error} action="Try again" onAction={() => setReload((n) => n + 1)} />;
   } else if (!items) {
-    body = <div className="space-y-3" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="h-32 rounded-2xl bg-slate-100 animate-pulse" />)}</div>;
+    body = <div className="space-y-3" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="h-44 animate-pulse rounded-xl border border-slate-200 bg-white" />)}</div>;
   } else if (items.length === 0) {
     body = <EmptyState icon={Bookmark} title="Nothing saved yet." detail="Use the bookmark on any opening to keep it here, or set your application status on its page." action="Browse openings" onAction={() => navigate("/dashboard/career-vault/jobs")} />;
   } else if (visible.length === 0) {
@@ -89,7 +89,7 @@ export default function SavedPage() {
     .filter((n) => n.at);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-4xl space-y-5">
       <PageTitle title="Saved" subtitle={SUBTITLE} />
       <CareerVaultTabs />
       {nudges.length > 0 && (
@@ -103,18 +103,18 @@ export default function SavedPage() {
       )}
       {items?.length > 0 && <SavedDeadlines items={items} />}
       {items?.length > 0 && (
-        <div role="group" aria-label="Filter saved postings" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Filter saved postings" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
           {FILTERS.map((f) => (
             <button
               key={f.value || "all"}
               type="button"
               aria-pressed={filter.value === f.value}
               onClick={() => pick(f.value)}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] ${filter.value === f.value
-                ? "bg-white border-slate-200 shadow-xs text-slate-950 font-bold"
-                : "border-transparent text-slate-600 hover:bg-white/80 hover:text-slate-950"}`}
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] ${filter.value === f.value
+                ? "bg-slate-900 text-white"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"}`}
             >
-              {f.label} <span className="text-slate-400">{counts[f.value]}</span>
+              {f.label} <span className={filter.value === f.value ? "text-slate-300" : "text-slate-400"}>{counts[f.value]}</span>
             </button>
           ))}
         </div>

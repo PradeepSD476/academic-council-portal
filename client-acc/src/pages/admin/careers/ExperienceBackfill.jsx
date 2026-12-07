@@ -93,7 +93,7 @@ export default function ExperienceBackfill() {
           {VIEWS.map((v) => (
             <button key={v.key} type="button" role="tab" aria-selected={view === v.key}
               onClick={() => { setView(v.key); setPage(1); refresh(); }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${view === v.key ? "bg-white text-slate-950 font-bold border border-slate-200 shadow-xs" : "text-slate-600 hover:bg-white/80"}`}>
+              className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${view === v.key ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
               {v.label}{counts ? ` (${counts[v.key]})` : ""}
             </button>
           ))}
@@ -106,7 +106,7 @@ export default function ExperienceBackfill() {
       </div>
 
       {view === "unlinked" && rows.length > 0 && (
-        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 p-3 rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 p-3 rounded-xl border border-slate-200 bg-white shadow-xs">
           <button type="button" className={outlineButton} disabled={!linkable.length}
             onClick={() => setSelected(new Set(linkable.map((e) => e.id)))}>
             Select all with a company ({linkable.length})

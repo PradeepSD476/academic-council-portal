@@ -12,6 +12,7 @@ import { experienceCompanyId } from '../services/careers/companies/experienceCom
 import { reportData } from '../services/careers/companies/seniorReports.js';
 import { sendError } from '../services/careers/errors.js';
 import { isCareerAdmin } from '../middlewares/careers/requireCareerAdmin.js';
+import { resolveUserPhotos } from '../services/profile/photos.js';
 
 // Public endpoint: returns posts by status (default: PUBLISHED) with server-side pagination
 export const getAllPosts = async (req, res) => {
@@ -69,7 +70,7 @@ export const getAllPosts = async (req, res) => {
                 },
                 include: {
                     uploadedBy: {
-                        select: { id: true, displayName: true }
+                        select: { id: true, displayName: true, photoURL: true }
                     },
                     company: { select: { id: true, name: true, slug: true } },
                     likes: {
@@ -113,7 +114,8 @@ export const getAllPosts = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Data fetched Successfully",
-            data: await withOpenRoles(resultWithUrls, { user: req.user }),
+            // Authors' stored photo keys become viewable URLs (null when there is none).
+            data: await resolveUserPhotos(await withOpenRoles(resultWithUrls, { user: req.user })),
             pagination: {
                 total,
                 page,
@@ -513,7 +515,7 @@ export const getComments = async (req, res) => {
                 },
                 include: {
                     user: {
-                        select: { id: true, displayName: true }
+                        select: { id: true, displayName: true, photoURL: true }
                     }
                 }
             })
@@ -521,7 +523,7 @@ export const getComments = async (req, res) => {
             return res.status(200).json({
                 success: true,
                 message: "Replies fetched successfully",
-                data: replies,
+                data: await resolveUserPhotos(replies),
             })
 
         }
@@ -538,7 +540,7 @@ export const getComments = async (req, res) => {
             },
             include: {
                 user: {
-                    select: { id: true, displayName: true }
+                    select: { id: true, displayName: true, photoURL: true }
                 },
                 _count: {
                     select: { replies: true }
@@ -549,7 +551,7 @@ export const getComments = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Comments fetched successfully.",
-            data: comments,
+            data: await resolveUserPhotos(comments),
         })
     } catch (error) {
         console.log(error);

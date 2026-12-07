@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const inputClass = "w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-[var(--color-primary)] placeholder-slate-400 bg-sky-50/50 focus:outline-none focus:border-[var(--color-secondary)] transition";
+const inputClass = "w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 placeholder-slate-400 outline-none focus:border-[var(--color-secondary)] focus:ring-1 focus:ring-[var(--color-secondary)]";
 
 // A text input whose value lives in the URL: typing is local, and the value is committed after a
 // pause, on Enter or on blur. If the URL value changes elsewhere (e.g. "Clear filters"), it resyncs.

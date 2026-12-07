@@ -1,99 +1,63 @@
 import { useState } from "react";
-import { CircleCheck, ChevronLeft, ChevronRight, ChevronUp, EyeOff, Lock, Pin, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck, EyeOff, Lock, Pin, X } from "lucide-react";
+import UserAvatar from "../../components/profile/UserAvatar";
 import { DOUBT_ADMIN_ROLES, timeAgo } from "./constants";
 
+// "Asha · CSE · 2023 · asked 3 hr ago", with a Moderator tag for council members.
 export function AuthorLine({ author, date, verb = "asked" }) {
   const isMod = DOUBT_ADMIN_ROLES.includes(author?.role);
   const batch = [author?.branchName, author?.admissionYear].filter(Boolean).join(" · ");
   return (
-    <p className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-      <span className="font-bold text-slate-700">{author?.displayName || "Unknown"}</span>
-      {isMod && (
-        <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-indigo-700 font-bold text-[9px] uppercase tracking-wider">
-          Moderator
-        </span>
-      )}
-      {batch && !isMod && <span className="text-slate-400">{batch}</span>}
-      <span className="text-slate-400">
-        {verb} {timeAgo(date)}
-      </span>
+    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
+      <span className="font-medium text-slate-700">{author?.displayName || "Unknown"}</span>
+      {isMod && <span className="rounded bg-indigo-50 px-1.5 py-px text-[10px] font-semibold text-indigo-700">Moderator</span>}
+      {batch && !isMod && <><span aria-hidden="true">·</span><span>{batch}</span></>}
+      <span aria-hidden="true">·</span>
+      <span>{verb} {timeAgo(date)}</span>
     </p>
   );
 }
 
-const BADGE = "inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider";
+export function AuthorAvatar({ author, className = "h-8 w-8 text-xs" }) {
+  return <UserAvatar user={{ displayName: author?.displayName || "Unknown", photoURL: author?.photoURL }} className={`rounded-full ${className}`} />;
+}
+
+const TAG = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium";
 
 export function StatusBadge({ status }) {
   return status === "RESOLVED" ? (
-    <span className={`${BADGE} bg-emerald-50 border-emerald-200 text-emerald-700`}>
-      <CircleCheck size={11} /> Resolved
-    </span>
+    <span className={`${TAG} bg-emerald-50 text-emerald-700`}><CircleCheck size={11} aria-hidden="true" /> Resolved</span>
   ) : (
-    <span className={`${BADGE} bg-amber-50 border-amber-200 text-amber-700`}>Open</span>
+    <span className={`${TAG} bg-amber-50 text-amber-700`}>Open</span>
   );
 }
 
+// Status, category and moderation tags for a doubt.
 export function DoubtBadges({ doubt }) {
   return (
     <>
       <StatusBadge status={doubt.status} />
-      <span className={`${BADGE} bg-slate-50 border-slate-200 text-slate-600`}>{doubt.category}</span>
-      {doubt.isPinned && (
-        <span className={`${BADGE} bg-blue-50 border-blue-200 text-blue-700`}>
-          <Pin size={11} /> Pinned
-        </span>
-      )}
-      {doubt.isLocked && (
-        <span className={`${BADGE} bg-slate-100 border-slate-300 text-slate-700`}>
-          <Lock size={11} /> Locked
-        </span>
-      )}
-      {doubt.isHidden && (
-        <span className={`${BADGE} bg-rose-50 border-rose-200 text-rose-700`}>
-          <EyeOff size={11} /> Hidden
-        </span>
-      )}
+      <span className={`${TAG} bg-slate-100 text-slate-600`}>{doubt.category}</span>
+      {doubt.isPinned && <span className={`${TAG} bg-blue-50 text-blue-700`}><Pin size={11} aria-hidden="true" /> Pinned</span>}
+      {doubt.isLocked && <span className={`${TAG} bg-slate-100 text-slate-700`}><Lock size={11} aria-hidden="true" /> Locked</span>}
+      {doubt.isHidden && <span className={`${TAG} bg-rose-50 text-rose-700`}><EyeOff size={11} aria-hidden="true" /> Hidden</span>}
     </>
-  );
-}
-
-export function VoteButton({ count, active, onClick, disabled, label = "Upvote" }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-pressed={active}
-      aria-label={`${label} (${count})`}
-      title={active ? "Remove upvote" : label}
-      className={`flex flex-col items-center justify-center self-start w-11 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer shrink-0 disabled:cursor-not-allowed disabled:opacity-60 ${
-        active
-          ? "bg-[var(--color-secondary)] border-[var(--color-secondary)] text-white"
-          : "bg-white border-slate-200 text-slate-600 hover:border-[var(--color-secondary)] hover:text-[var(--color-secondary)]"
-      }`}
-    >
-      <ChevronUp size={16} />
-      {count}
-    </button>
   );
 }
 
 export function Pager({ page, totalPages, onChange }) {
   if (totalPages <= 1) return null;
-  const button =
-    "flex items-center gap-1 px-3 py-1.5 text-xs font-semibold border border-slate-200 rounded-lg bg-white text-slate-600 hover:bg-slate-50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed";
+  const button = "flex items-center gap-1 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed";
   return (
-    <div className="flex items-center justify-center gap-3 pt-2">
+    <nav aria-label="Pages" className="flex items-center justify-between pt-2 text-[13px] text-slate-500">
       <button type="button" className={button} disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        <ChevronLeft size={14} /> Previous
+        <ChevronLeft size={14} aria-hidden="true" /> Previous
       </button>
-      <span className="text-xs font-semibold text-slate-500">
-        Page {page} of {totalPages}
-      </span>
+      <span>Page {page} of {totalPages}</span>
       <button type="button" className={button} disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
-        Next <ChevronRight size={14} />
+        Next <ChevronRight size={14} aria-hidden="true" />
       </button>
-    </div>
+    </nav>
   );
 }
 
@@ -113,19 +77,22 @@ export function ReportDialog({ target, onClose, onSubmit }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl p-5 space-y-3"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-title"
+        className="w-full max-w-md space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Report this {target.type}</h3>
-            <p className="text-xs text-slate-500 mt-0.5">Moderators will review it. Your name is not shown to the author.</p>
+            <h3 id="report-title" className="text-[15px] font-semibold text-slate-900">Report this {target.type}</h3>
+            <p className="mt-0.5 text-[13px] text-slate-500">Moderators will review it. Your name is not shown to the author.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-slate-700 cursor-pointer">
-            <X size={16} />
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer">
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <textarea
@@ -134,17 +101,18 @@ export function ReportDialog({ target, onClose, onSubmit }) {
           onChange={(e) => setReason(e.target.value)}
           rows={4}
           maxLength={500}
+          aria-label="Reason"
           placeholder="What is wrong with it? (spam, abusive, wrong information, …)"
-          className="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] bg-sky-50/50"
+          className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-[var(--color-secondary)] focus:ring-1 focus:ring-[var(--color-secondary)]"
         />
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer">
+          <button type="button" onClick={onClose} className="rounded-md border border-slate-200 bg-white px-4 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
             Cancel
           </button>
           <button
             type="submit"
             disabled={busy || reason.trim().length < 5}
-            className="px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-md bg-rose-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-rose-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {busy ? "Sending…" : "Send report"}
           </button>

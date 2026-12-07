@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, BarChart3, BookOpenCheck, BriefcaseBusiness, CirclePlus, FlaskConical, Trash2, FileText, User, UsersRound, Image as ImageIcon, Link as LinkIcon, BookOpen, Globe, MapPin, Mail, Phone, Linkedin, GraduationCap, Info, Clock, MessageCircle, Eye, Download, AlertCircle, Activity, ChevronRight, Database, Calendar, CheckCircle2, Check, X, Building2, Tag, Plus, Loader2 } from 'lucide-react';
+import { ArrowLeft, BarChart3, BookOpenCheck, BriefcaseBusiness, FlaskConical, Trash2, FileText, User, UsersRound, Image as ImageIcon, Link as LinkIcon, BookOpen, Globe, MapPin, Mail, Phone, Linkedin, GraduationCap, Info, Clock, MessageCircle, Eye, Download, AlertCircle, Activity, ChevronRight, Database, Calendar, CheckCircle2, Check, X, Building2, Tag, Plus, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { researchVaultApi } from '../../api/researchVaultApi';
 import { getFilePath } from '../../lib/getFilePath';
@@ -44,9 +44,9 @@ function FacultyProfileView({ person, onBack }) {
 
       <article className="academic-card rounded-3xl border border-slate-200 bg-white/95 p-6 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-start gap-4">
-          <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full ${photo ? 'bg-slate-100' : 'bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)]'} text-xl font-bold text-white`}>
+          <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full ${photo ? 'bg-slate-100' : 'bg-slate-200 text-slate-600'} text-xl font-bold text-white`}>
             {photo ? (
-              <img src={photo} alt={person.name} className="h-full w-full rounded-full object-cover" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; e.target.parentElement.classList.add('bg-gradient-to-br', 'from-[var(--color-primary)]', 'to-[var(--color-secondary)]'); e.target.parentElement.classList.remove('bg-slate-100'); }} />
+              <img src={photo} alt={person.name} className="h-full w-full rounded-full object-cover" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; e.target.parentElement.classList.add('bg-slate-200', 'text-slate-600'); e.target.parentElement.classList.remove('bg-slate-100'); }} />
             ) : null}
             <span style={{ display: photo ? 'none' : 'flex' }}>
               {person.name ? person.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('') : 'FA'}
@@ -71,14 +71,14 @@ function FacultyProfileView({ person, onBack }) {
 
         {person.biography && (
           <div className="mt-4 border-t border-slate-100 pt-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">About</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">About</p>
             <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-slate-700">{person.biography}</p>
           </div>
         )}
 
         {person.publications && (
           <div className="mt-4 border-t border-slate-100 pt-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Publications & Academic Work</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Publications & Academic Work</p>
             <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-slate-700">{person.publications}</p>
           </div>
         )}
@@ -101,11 +101,11 @@ function FacultyForm({ areas, create, onClose }) {
   const [photoPreview, setPhotoPreview] = useState('');
   
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 sm:p-6" onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 sm:p-6" onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
       <div className="w-full max-w-3xl max-h-full flex flex-col rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/50 px-6 py-4 shrink-0">
           <div>
-            <h3 className="text-base font-bold text-slate-900">Add Faculty</h3>
+            <h3 className="text-[15px] font-semibold text-slate-900">Add Faculty</h3>
             <p className="text-xs text-slate-500 mt-1">Create a new faculty profile in the directory.</p>
           </div>
           <button type="button" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
@@ -129,7 +129,7 @@ function FacultyForm({ areas, create, onClose }) {
           >
           {/* Basic Information */}
           <div className="p-6">
-            <div className="mb-5 flex items-center gap-2 text-blue-600">
+            <div className="mb-5 flex items-center gap-2 text-slate-400">
               <User size={18} />
               <h4 className="font-bold">Basic Information</h4>
             </div>
@@ -137,22 +137,22 @@ function FacultyForm({ areas, create, onClose }) {
             <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Faculty Name <span className="text-rose-500">*</span></label>
-                <input name="name" required placeholder="e.g. Dr. Jane Doe" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                <input name="name" required placeholder="e.g. Dr. Jane Doe" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
               </div>
               
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Profile Slug <span className="text-rose-500">*</span></label>
-                <input name="slug" required placeholder="e.g. jane-doe" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                <input name="slug" required placeholder="e.g. jane-doe" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
               </div>
               
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Designation</label>
-                <input name="designation" placeholder="e.g. Assistant Professor" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                <input name="designation" placeholder="e.g. Assistant Professor" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
               </div>
               
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Department</label>
-                <input name="department" placeholder="e.g. Computer Science" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                <input name="department" placeholder="e.g. Computer Science" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
               </div>
               
               <div className="space-y-1.5">
@@ -161,7 +161,7 @@ function FacultyForm({ areas, create, onClose }) {
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Mail size={16} />
                   </div>
-                  <input name="email" type="email" placeholder="jane.doe@university.edu" className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="email" type="email" placeholder="jane.doe@university.edu" className="w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
               </div>
               
@@ -171,7 +171,7 @@ function FacultyForm({ areas, create, onClose }) {
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Phone size={16} />
                   </div>
-                  <input name="phone" type="tel" placeholder="+1 (555) 000-0000" className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="phone" type="tel" placeholder="+1 (555) 000-0000" className="w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
               </div>
 
@@ -181,13 +181,13 @@ function FacultyForm({ areas, create, onClose }) {
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <MapPin size={16} />
                   </div>
-                  <input name="officeLocation" placeholder="e.g. Room 404, CS Building" className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="officeLocation" placeholder="e.g. Room 404, CS Building" className="w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Research Area</label>
-                <select name="researchAreaId" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400">
+                <select name="researchAreaId" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300">
                   <option value="">Select an area (optional)</option>
                   {areas.map((area) => (
                     <option key={area.id} value={area.id}>{area.name}</option>
@@ -199,7 +199,7 @@ function FacultyForm({ areas, create, onClose }) {
 
           {/* Profile Photo Area */}
           <div className="p-6 bg-slate-50/50">
-            <div className="mb-5 flex items-center gap-2 text-blue-600">
+            <div className="mb-5 flex items-center gap-2 text-slate-400">
               <ImageIcon size={18} />
               <h4 className="font-bold">Faculty Photo</h4>
             </div>
@@ -215,7 +215,7 @@ function FacultyForm({ areas, create, onClose }) {
               </div>
               <div className="flex-1 w-full space-y-1.5 pt-2">
                 <label className="text-xs font-semibold text-slate-700">Photo URL</label>
-                <input name="photoURL" type="url" placeholder="https://example.com/photo.jpg" value={photoPreview} onChange={(e) => setPhotoPreview(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                <input name="photoURL" type="url" placeholder="https://example.com/photo.jpg" value={photoPreview} onChange={(e) => setPhotoPreview(e.target.value)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 <p className="text-[11px] text-slate-500">Enter a publicly accessible image URL for the faculty profile.</p>
               </div>
             </div>
@@ -223,7 +223,7 @@ function FacultyForm({ areas, create, onClose }) {
 
           {/* Professional Profiles */}
           <div className="p-6">
-            <div className="mb-5 flex items-center gap-2 text-blue-600">
+            <div className="mb-5 flex items-center gap-2 text-slate-400">
               <LinkIcon size={18} />
               <h4 className="font-bold">Professional Profiles</h4>
             </div>
@@ -235,7 +235,7 @@ function FacultyForm({ areas, create, onClose }) {
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Globe size={16} />
                   </div>
-                  <input name="website" type="url" placeholder="https://..." className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="website" type="url" placeholder="https://..." className="w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
               </div>
 
@@ -245,7 +245,7 @@ function FacultyForm({ areas, create, onClose }) {
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <GraduationCap size={16} />
                   </div>
-                  <input name="googleScholarUrl" type="url" placeholder="https://scholar.google.com/..." className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="googleScholarUrl" type="url" placeholder="https://scholar.google.com/..." className="w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
               </div>
 
@@ -255,7 +255,7 @@ function FacultyForm({ areas, create, onClose }) {
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Linkedin size={16} />
                   </div>
-                  <input name="linkedinUrl" type="url" placeholder="https://linkedin.com/in/..." className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="linkedinUrl" type="url" placeholder="https://linkedin.com/in/..." className="w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
               </div>
 
@@ -265,7 +265,7 @@ function FacultyForm({ areas, create, onClose }) {
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Globe size={16} />
                   </div>
-                  <input name="personalWebsiteUrl" type="url" placeholder="https://..." className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="personalWebsiteUrl" type="url" placeholder="https://..." className="w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
               </div>
             </div>
@@ -273,7 +273,7 @@ function FacultyForm({ areas, create, onClose }) {
 
           {/* Academic Work */}
           <div className="p-6">
-            <div className="mb-5 flex items-center gap-2 text-blue-600">
+            <div className="mb-5 flex items-center gap-2 text-slate-400">
               <BookOpen size={18} />
               <h4 className="font-bold">Academic Work</h4>
             </div>
@@ -282,13 +282,13 @@ function FacultyForm({ areas, create, onClose }) {
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Biography</label>
                 <p className="text-[11px] text-slate-500 mb-2">Tell visitors about the faculty member's background, research interests and academic work.</p>
-                <textarea name="biography" placeholder="Enter biography here..." rows={4} className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400 resize-y" />
+                <textarea name="biography" placeholder="Enter biography here..." rows={4} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300 resize-y" />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Publications</label>
                 <p className="text-[11px] text-slate-500 mb-2">Add publications, research papers or notable academic work (plain text).</p>
-                <textarea name="publications" placeholder="List key publications..." rows={4} className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400 resize-y" />
+                <textarea name="publications" placeholder="List key publications..." rows={4} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300 resize-y" />
               </div>
             </div>
           </div>
@@ -298,8 +298,8 @@ function FacultyForm({ areas, create, onClose }) {
             <button type="reset" className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors">
               Cancel
             </button>
-            <button type="submit" className="inline-flex w-fit items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
-              <CirclePlus size={16} /> 
+            <button type="submit" className="inline-flex w-fit items-center gap-2 rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:opacity-90">
+              <Plus size={15} /> 
               Add Faculty
             </button>
           </div>
@@ -322,10 +322,10 @@ function ResourceProfileView({ resource, onBack }) {
         <ArrowLeft size={16} /> Back to Resource Library
       </button>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         {/* Header */}
         <div className="border-b border-slate-100 bg-slate-50/50 p-6 sm:p-8">
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">{resource.title}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{resource.title}</h2>
           
           <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-slate-700 border border-slate-200">
@@ -415,11 +415,11 @@ function ResourceProfileView({ resource, onBack }) {
 
 function ResourceForm({ areas, create, onClose }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 sm:p-6" onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 sm:p-6" onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
       <div className="w-full max-w-3xl max-h-full flex flex-col rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/50 px-6 py-4 shrink-0">
           <div>
-            <h3 className="text-base font-bold text-slate-900">Add Resource</h3>
+            <h3 className="text-[15px] font-semibold text-slate-900">Add Resource</h3>
             <p className="text-xs text-slate-500 mt-1">Create a new resource for the Research Vault.</p>
           </div>
           <button type="button" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
@@ -439,7 +439,7 @@ function ResourceForm({ areas, create, onClose }) {
           >
             {/* Basic Information */}
             <div className="p-6">
-              <div className="mb-5 flex items-center gap-2 text-blue-600">
+              <div className="mb-5 flex items-center gap-2 text-slate-400">
                 <BookOpen size={18} />
                 <h4 className="font-bold">Basic Information</h4>
               </div>
@@ -447,12 +447,12 @@ function ResourceForm({ areas, create, onClose }) {
               <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Resource Title <span className="text-rose-500">*</span></label>
-                  <input name="title" required placeholder="e.g. How to write a Research Paper" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="title" required placeholder="e.g. How to write a Research Paper" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
                 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Resource Type</label>
-                  <select name="resourceType" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400">
+                  <select name="resourceType" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300">
                     <option value="GUIDE">Guide</option>
                     <option value="DATASET">Dataset</option>
                     <option value="SOP_WRITING">SOP writing</option>
@@ -463,7 +463,7 @@ function ResourceForm({ areas, create, onClose }) {
 
                 <div className="space-y-1.5 sm:col-span-2">
                   <label className="text-xs font-semibold text-slate-700">Research Area</label>
-                  <select name="researchAreaId" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400">
+                  <select name="researchAreaId" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300">
                     <option value="">Select an area (optional)</option>
                     {areas.map((area) => (
                       <option key={area.id || area.name} value={area.id || area.name}>{area.name}</option>
@@ -475,7 +475,7 @@ function ResourceForm({ areas, create, onClose }) {
 
             {/* Resource Content */}
             <div className="p-6 bg-slate-50/50">
-              <div className="mb-5 flex items-center gap-2 text-blue-600">
+              <div className="mb-5 flex items-center gap-2 text-slate-400">
                 <LinkIcon size={18} />
                 <h4 className="font-bold">Resource Content</h4>
               </div>
@@ -488,13 +488,13 @@ function ResourceForm({ areas, create, onClose }) {
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                       <Globe size={16} />
                     </div>
-                    <input name="url" type="url" placeholder="https://..." className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                    <input name="url" type="url" placeholder="https://..." className="w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Upload File</label>
-                  <input name="file" type="file" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-1 file:text-sm file:font-semibold file:text-blue-600 hover:file:bg-blue-100 cursor-pointer" />
+                  <input name="file" type="file" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-1 file:text-sm file:font-semibold file:text-blue-600 hover:file:bg-blue-100 cursor-pointer" />
                 </div>
               </div>
             </div>
@@ -504,7 +504,7 @@ function ResourceForm({ areas, create, onClose }) {
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Description</label>
                 <p className="text-[11px] text-slate-500 mb-2">Provide a short description of this resource.</p>
-                <textarea name="description" rows={3} placeholder="Enter description here..." className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400 resize-y" />
+                <textarea name="description" rows={3} placeholder="Enter description here..." className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300 resize-y" />
               </div>
             </div>
 
@@ -513,8 +513,8 @@ function ResourceForm({ areas, create, onClose }) {
               <button type="reset" className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors">
                 Cancel
               </button>
-              <button type="submit" className="inline-flex w-fit items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700">
-                <CirclePlus size={16} /> 
+              <button type="submit" className="inline-flex w-fit items-center gap-2 rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:opacity-90">
+                <Plus size={15} /> 
                 Add Resource
               </button>
             </div>
@@ -538,10 +538,10 @@ function PositionProfileView({ position, onBack }) {
         <ArrowLeft size={16} /> Back to Available Opportunities
       </button>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         {/* Header */}
         <div className="border-b border-slate-100 bg-slate-50/50 p-6 sm:p-8">
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">{position.title}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{position.title}</h2>
           
           <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-slate-700 border border-slate-200">
@@ -550,7 +550,7 @@ function PositionProfileView({ position, onBack }) {
             </span>
             
             <span className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold ${isOpen ? 'bg-blue-50 border-blue-100 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
-              <div className={`h-2 w-2 rounded-full ${isOpen ? 'bg-blue-600' : 'bg-slate-400'}`}></div>
+              <div className={`h-2 w-2 rounded-full ${isOpen ? 'bg-emerald-500' : 'bg-slate-400'}`}></div>
               {isOpen ? 'Open' : 'Closed'}
             </span>
 
@@ -564,7 +564,7 @@ function PositionProfileView({ position, onBack }) {
           <div className="mt-6 flex flex-col gap-3">
             {position.faculty?.name && (
               <div>
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Linked Faculty</h4>
+                <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Linked Faculty</h4>
                 <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
                   <User size={16} className="text-slate-400" /> {position.faculty.name}
                 </div>
@@ -572,7 +572,7 @@ function PositionProfileView({ position, onBack }) {
             )}
             {(position.faculty?.department || position.department) && (
               <div>
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Department</h4>
+                <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Department</h4>
                 <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
                   <Building2 size={16} className="text-slate-400" /> {position.faculty?.department || position.department}
                 </div>
@@ -580,7 +580,7 @@ function PositionProfileView({ position, onBack }) {
             )}
             {position.researchAreas && position.researchAreas.length > 0 && (
               <div>
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Research Area</h4>
+                <h4 className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Research Area</h4>
                 <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-800">
                   <FlaskConical size={16} className="text-slate-400" /> 
                   {position.researchAreas.map(ra => typeof ra === 'string' ? ra : ra?.researchArea?.name || ra?.name || '').filter(Boolean).join(', ')}
@@ -593,7 +593,7 @@ function PositionProfileView({ position, onBack }) {
         <div className="p-6 sm:p-8 space-y-8">
           {position.description && (
             <section>
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Description</h3>
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Description</h3>
               <div className="prose prose-sm prose-slate max-w-none text-slate-600 whitespace-pre-wrap leading-relaxed">
                 {position.description}
               </div>
@@ -602,7 +602,7 @@ function PositionProfileView({ position, onBack }) {
 
           {position.eligibility && (
             <section>
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Eligibility</h3>
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Eligibility</h3>
               <div className="prose prose-sm prose-slate max-w-none text-slate-600 whitespace-pre-wrap leading-relaxed">
                 {position.eligibility}
               </div>
@@ -611,7 +611,7 @@ function PositionProfileView({ position, onBack }) {
 
           {position.requirements && (
             <section>
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Requirements / Skills</h3>
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Requirements / Skills</h3>
               <div className="prose prose-sm prose-slate max-w-none text-slate-600 whitespace-pre-wrap leading-relaxed">
                 {position.requirements}
               </div>
@@ -620,7 +620,7 @@ function PositionProfileView({ position, onBack }) {
 
           {(position.howToApply || position.applicationInstructions) && (
             <section>
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">How to Apply / Instructions</h3>
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">How to Apply / Instructions</h3>
               <div className="prose prose-sm prose-slate max-w-none text-slate-600 whitespace-pre-wrap leading-relaxed">
                 {position.howToApply || position.applicationInstructions}
               </div>
@@ -629,12 +629,12 @@ function PositionProfileView({ position, onBack }) {
 
           {position.applicationUrl && (
             <section>
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Application Link</h3>
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Application Link</h3>
               <a 
                 href={position.applicationUrl} 
                 target="_blank" 
                 rel="noreferrer" 
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
+                className="inline-flex items-center gap-2 rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:opacity-90 transition-colors"
               >
                 <LinkIcon size={16} /> Open Application Form
               </a>
@@ -658,14 +658,14 @@ function AreaProfileView({ area, onBack }) {
         <ArrowLeft size={16} /> Back to Research Area Directory
       </button>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 bg-slate-50/50 p-6 sm:p-8">
           <div className="flex items-center gap-4 mb-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
               <FlaskConical size={24} />
             </div>
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">{area.name}</h2>
+              <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{area.name}</h2>
               {area.slug && (
                 <p className="mt-1 flex items-center gap-2 text-sm font-medium text-slate-500 font-mono">
                   Slug: <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-600 border border-slate-200">{area.slug}</span>
@@ -677,7 +677,7 @@ function AreaProfileView({ area, onBack }) {
 
         {area.description && (
           <div className="p-6 sm:p-8">
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Description</h3>
+            <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Description</h3>
             <div className="prose prose-sm prose-slate max-w-none text-slate-600 whitespace-pre-wrap leading-relaxed">
               {area.description}
             </div>
@@ -690,11 +690,11 @@ function AreaProfileView({ area, onBack }) {
 
 function AreaForm({ create, onClose }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 sm:p-6" onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 sm:p-6" onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
       <div className="w-full max-w-2xl max-h-full flex flex-col rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/50 px-6 py-4 shrink-0">
           <div>
-            <h3 className="text-base font-bold text-slate-900">Add Research Area</h3>
+            <h3 className="text-[15px] font-semibold text-slate-900">Add Research Area</h3>
             <p className="text-xs text-slate-500 mt-1">Create a research category for organizing faculty, resources and academic opportunities.</p>
           </div>
           <button type="button" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
@@ -713,7 +713,7 @@ function AreaForm({ create, onClose }) {
             className="divide-y divide-slate-100 flex flex-col min-h-full"
           >
             <div className="p-6">
-              <div className="mb-5 flex items-center gap-2 text-blue-600">
+              <div className="mb-5 flex items-center gap-2 text-slate-400">
                 <FlaskConical size={18} />
                 <div>
                   <h4 className="font-bold">Basic Information</h4>
@@ -724,18 +724,18 @@ function AreaForm({ create, onClose }) {
               <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Research Area Name <span className="text-rose-500">*</span></label>
-                  <input name="name" required placeholder="e.g. Artificial Intelligence" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="name" required placeholder="e.g. Artificial Intelligence" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
                 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Slug</label>
-                  <input name="slug" placeholder="e.g. artificial-intelligence" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="slug" placeholder="e.g. artificial-intelligence" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                   <p className="text-[11px] text-slate-500">Leave blank to generate automatically.</p>
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-2">
                   <label className="text-xs font-semibold text-slate-700">Description</label>
-                  <textarea name="description" rows={3} placeholder="Provide a short explanation of this research area..." className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400 resize-y" />
+                  <textarea name="description" rows={3} placeholder="Provide a short explanation of this research area..." className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300 resize-y" />
                 </div>
               </div>
             </div>
@@ -744,8 +744,8 @@ function AreaForm({ create, onClose }) {
               <button type="reset" className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors">
                 Cancel
               </button>
-              <button type="submit" className="inline-flex w-fit items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700">
-                <CirclePlus size={16} /> 
+              <button type="submit" className="inline-flex w-fit items-center gap-2 rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:opacity-90">
+                <Plus size={15} /> 
                 Add Research Area
               </button>
             </div>
@@ -772,11 +772,11 @@ function PositionForm({ faculty, areas, create, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 sm:p-6" onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 sm:p-6" onClick={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
       <div className="w-full max-w-3xl max-h-full flex flex-col rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/50 px-6 py-4 shrink-0">
           <div>
-            <h3 className="text-base font-bold text-slate-900">Add Open Position</h3>
+            <h3 className="text-[15px] font-semibold text-slate-900">Add Open Position</h3>
             <p className="text-xs text-slate-500 mt-1">Create a new research opportunity or academic position.</p>
           </div>
           <button type="button" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
@@ -793,7 +793,7 @@ function PositionForm({ faculty, areas, create, onClose }) {
           >
             {/* Position Details */}
             <div className="p-6">
-              <div className="mb-5 flex items-center gap-2 text-blue-600">
+              <div className="mb-5 flex items-center gap-2 text-slate-400">
                 <BriefcaseBusiness size={18} />
                 <div>
                   <h4 className="font-bold">Position Details</h4>
@@ -804,12 +804,12 @@ function PositionForm({ faculty, areas, create, onClose }) {
               <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Position Title <span className="text-rose-500">*</span></label>
-                  <input name="title" required placeholder="e.g. Summer Intern - Machine Learning" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="title" required placeholder="e.g. Summer Intern - Machine Learning" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
                 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Position Type</label>
-                  <select name="positionType" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400">
+                  <select name="positionType" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300">
                     <option value="SUMMER_RESEARCH">Summer research</option>
                     <option value="THESIS">Thesis slot</option>
                     <option value="READING_PROJECT">Reading project</option>
@@ -820,7 +820,7 @@ function PositionForm({ faculty, areas, create, onClose }) {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Linked Faculty</label>
-                  <select name="facultyId" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400">
+                  <select name="facultyId" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300">
                     <option value="">No linked faculty</option>
                     {faculty.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
                   </select>
@@ -828,7 +828,7 @@ function PositionForm({ faculty, areas, create, onClose }) {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Research Area</label>
-                  <select name="researchAreaId" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400">
+                  <select name="researchAreaId" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300">
                     <option value="">Select an area (optional)</option>
                     {areas.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}
                   </select>
@@ -840,13 +840,13 @@ function PositionForm({ faculty, areas, create, onClose }) {
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                       <Calendar size={16} />
                     </div>
-                    <input name="deadline" type="date" className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                    <input name="deadline" type="date" className="w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Status</label>
-                  <select name="status" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400">
+                  <select name="status" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300">
                     <option value="OPEN">Open (Active)</option>
                     <option value="CLOSED">Closed (Early close)</option>
                   </select>
@@ -856,7 +856,7 @@ function PositionForm({ faculty, areas, create, onClose }) {
 
             {/* Application Information */}
             <div className="p-6 bg-slate-50/50">
-              <div className="mb-5 flex items-center gap-2 text-blue-600">
+              <div className="mb-5 flex items-center gap-2 text-slate-400">
                 <FileText size={18} />
                 <div>
                   <h4 className="font-bold">Application Information</h4>
@@ -871,35 +871,35 @@ function PositionForm({ faculty, areas, create, onClose }) {
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                       <LinkIcon size={16} />
                     </div>
-                    <input name="applicationUrl" type="url" placeholder="https://..." className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                    <input name="applicationUrl" type="url" placeholder="https://..." className="w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">How to Apply</label>
-                  <input name="howToApply" placeholder="Short instructions or email" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                  <input name="howToApply" placeholder="Short instructions or email" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Description</label>
-                  <textarea name="description" rows={3} placeholder="Provide a brief description of the role..." className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400 resize-y" />
+                  <textarea name="description" rows={3} placeholder="Provide a brief description of the role..." className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300 resize-y" />
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-slate-700">Eligibility</label>
-                  <textarea name="eligibility" rows={3} placeholder="e.g. 2nd/3rd year undergraduates..." className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400 resize-y" />
+                  <textarea name="eligibility" rows={3} placeholder="e.g. 2nd/3rd year undergraduates..." className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300 resize-y" />
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-2">
                   <label className="text-xs font-semibold text-slate-700">Requirements / Skills</label>
                   <p className="text-[11px] text-slate-500 mb-2">List required skills or qualifications, one per line (using '-').</p>
-                  <textarea name="requirements" rows={3} placeholder="- Python&#10;- Machine Learning&#10;- Strong work ethic" className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400 resize-y" />
+                  <textarea name="requirements" rows={3} placeholder="- Python&#10;- Machine Learning&#10;- Strong work ethic" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300 resize-y" />
                 </div>
 
                 <div className="space-y-1.5 sm:col-span-2">
                   <label className="text-xs font-semibold text-slate-700">Application Instructions</label>
                   <p className="text-[11px] text-slate-500 mb-2">Provide detailed instructions for applicants.</p>
-                  <textarea name="applicationInstructions" rows={4} placeholder="Enter full instructions here..." className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400 resize-y" />
+                  <textarea name="applicationInstructions" rows={4} placeholder="Enter full instructions here..." className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300 resize-y" />
                 </div>
               </div>
             </div>
@@ -909,7 +909,7 @@ function PositionForm({ faculty, areas, create, onClose }) {
               <button type="reset" disabled={submitting} className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors disabled:opacity-50">
                 Cancel
               </button>
-              <button type="submit" disabled={submitting} className="inline-flex w-fit items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="submit" disabled={submitting} className="inline-flex w-fit items-center gap-2 rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">
                 {submitting ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
@@ -917,7 +917,7 @@ function PositionForm({ faculty, areas, create, onClose }) {
                   </>
                 ) : (
                   <>
-                    <CirclePlus size={16} /> 
+                    <Plus size={15} /> 
                     Add Position
                   </>
                 )}
@@ -1201,62 +1201,54 @@ export default function ResearchVaultAdmin() {
           <header className="mb-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-[3px] h-6 bg-[var(--color-secondary)] rounded-full shadow-[0_0_8px_var(--color-secondary)]" />
-                  <h1 className="text-2xl md:text-3xl font-extrabold text-[var(--color-primary)] tracking-tight flex items-center gap-2.5">
-                    <FlaskConical className="text-[var(--color-secondary)]" size={24} /> Research Vault Admin
-                  </h1>
-                </div>
-                <p className="text-slate-500 text-sm ml-4">
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Research Vault Admin</h1>
+                <p className="mt-1 text-[13px] text-slate-500">
                   Review contributions and maintain the research directory.
                 </p>
               </div>
 
               {tab === 'faculty' && (
-                <button onClick={() => setIsFacultyModalOpen(true)} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 shrink-0">
-                  <CirclePlus size={16} /> Add Faculty
+                <button onClick={() => setIsFacultyModalOpen(true)} className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 shrink-0 cursor-pointer">
+                  <Plus size={15} /> Add faculty
                 </button>
               )}
               {tab === 'resources' && (
-                <button onClick={() => setIsResourceModalOpen(true)} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 shrink-0">
-                  <CirclePlus size={16} /> Add Resource
+                <button onClick={() => setIsResourceModalOpen(true)} className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 shrink-0 cursor-pointer">
+                  <Plus size={15} /> Add resource
                 </button>
               )}
               {tab === 'positions' && (
-                <button onClick={() => setIsPositionModalOpen(true)} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 shrink-0">
-                  <CirclePlus size={16} /> Add Open Position
+                <button onClick={() => setIsPositionModalOpen(true)} className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 shrink-0 cursor-pointer">
+                  <Plus size={15} /> Add open position
                 </button>
               )}
               {tab === 'areas' && (
-                <button onClick={() => setIsAreaModalOpen(true)} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 shrink-0">
-                  <Plus size={18} /> Add Research Area
+                <button onClick={() => setIsAreaModalOpen(true)} className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 shrink-0 cursor-pointer">
+                  <Plus size={15} /> Add research area
                 </button>
               )}
             </div>
           </header>
 
-          <nav className="vault-tabs flex items-center gap-2 overflow-x-auto px-1 pb-2 pt-1 scrollbar-none" aria-label="Research administration sections">
+          <nav className="vault-tabs flex items-center gap-6 overflow-x-auto border-b border-slate-200 scrollbar-none" aria-label="Research administration sections">
             {tabs.map(({ id, label, icon: Icon }) => (
               <button 
                 key={id} 
                 onClick={() => setTab(id)} 
-                className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-all duration-200 ${
-                  tab === id 
-                    ? '!bg-blue-600 !border-blue-600 !text-white shadow-md scale-[1.02]' 
-                    : 'border-slate-200 bg-white text-slate-500 shadow-sm hover:border-slate-300 hover:bg-slate-50 hover:text-blue-600'
+                aria-current={tab === id ? 'page' : undefined}
+                className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 pb-2.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                  tab === id ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-900'
                 }`}
-                style={tab === id ? { backgroundColor: '#2563EB', borderColor: '#2563EB', color: '#ffffff' } : {}}
               >
-                <span className="sr-only">{label}</span>
-                <Icon size={16} />
+                <Icon size={14} aria-hidden="true" />
                 <span>{label}</span>
                 {id === 'moderation' && queue.length > 0 && (
-                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${tab === id ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-900'}`}>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] bg-amber-100 text-amber-900`}>
                     {queue.length}
                   </span>
                 )}
                 {id === 'resource-queue' && resourceQueue.length > 0 && (
-                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${tab === id ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-900'}`}>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] bg-amber-100 text-amber-900`}>
                     {resourceQueue.length}
                   </span>
                 )}
@@ -1286,7 +1278,7 @@ export default function ResearchVaultAdmin() {
                 <div 
                   key={label} 
                   onClick={targetTab ? () => setTab(targetTab) : undefined} 
-                  className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md ${targetTab ? 'cursor-pointer hover:border-blue-300 hover:ring-1 hover:ring-blue-100' : ''}`}
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white p-5 transition-all duration-200 hover:border-slate-300 hover:shadow-md ${targetTab ? 'cursor-pointer hover:border-slate-300' : ''}`}
                 >
                   <div className="flex items-start justify-between">
                     <p className="text-xs font-semibold text-slate-600">{label}</p>
@@ -1295,12 +1287,9 @@ export default function ResearchVaultAdmin() {
                     </div>
                   </div>
                   <div className="mt-2">
-                    <p className="text-2xl font-bold text-slate-900">{value}</p>
+                    <p className="text-2xl font-semibold text-slate-900">{value}</p>
                     <p className="mt-1 text-[11px] font-medium text-slate-400">{desc}</p>
                   </div>
-                  {targetTab && (
-                    <div className="absolute inset-x-0 bottom-0 h-1 w-full bg-blue-600 opacity-0 transition-opacity group-hover:opacity-100" />
-                  )}
                 </div>
               ))}
             </div>
@@ -1328,7 +1317,7 @@ export default function ResearchVaultAdmin() {
                             )}
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">{person.name}</p>
+                            <p className="text-sm font-bold text-slate-900 group-hover:text-[var(--color-secondary)] transition-colors">{person.name}</p>
                             <p className="text-xs text-slate-500">{person.department || 'No department specified'}</p>
                           </div>
                         </div>
@@ -1360,7 +1349,7 @@ export default function ResearchVaultAdmin() {
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                             <FileText size={16} />
                           </div>
-                          <p className="truncate text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                          <p className="truncate text-sm font-bold text-slate-900 group-hover:text-[var(--color-secondary)] transition-colors">
                             {resource.title}
                           </p>
                         </div>
@@ -1384,7 +1373,7 @@ export default function ResearchVaultAdmin() {
             </div>
 
             {/* Activity by Research Area */}
-            <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
               <div className="border-b border-slate-100 bg-slate-50/50 px-5 py-4">
                 <h3 className="font-bold text-slate-900">Activity by Research Area</h3>
                 <p className="mt-0.5 text-xs text-slate-500">Understand content distribution across research areas.</p>
@@ -1433,7 +1422,7 @@ export default function ResearchVaultAdmin() {
           <section className="animate-in fade-in duration-300">
             <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <h2 className="text-[22px] font-bold text-slate-900 tracking-tight">Experience Moderation</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-slate-900">Experience Moderation</h2>
                 <p className="mt-1 text-sm text-slate-500">Review and approve student research experiences before they go live.</p>
               </div>
               {queue.length > 0 && (
@@ -1452,13 +1441,13 @@ export default function ResearchVaultAdmin() {
                 <div className="rounded-full bg-emerald-50 p-4 mb-4">
                   <CheckCircle2 size={32} className="text-emerald-500" />
                 </div>
-                <h4 className="text-base font-bold text-slate-900">All caught up!</h4>
+                <h4 className="text-[15px] font-semibold text-slate-900">All caught up!</h4>
                 <p className="mt-1 text-sm text-slate-500">The experience moderation queue is completely clear.</p>
               </div>
             ) : (
               <div className="flex flex-col gap-4">
                 {queue.map((entry) => (
-                  <article key={entry.id} className="group flex flex-col xl:flex-row gap-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-blue-200 hover:shadow-md">
+                  <article key={entry.id} className="group flex flex-col xl:flex-row gap-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-slate-300 hover:shadow-md">
                     <div onClick={() => navigate(`/admin/research-vault/experiences/${entry.id}`)} className="flex-1 min-w-0 cursor-pointer">
                       <div className="flex items-center gap-3 mb-3">
                         <span className="inline-flex items-center rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
@@ -1473,7 +1462,7 @@ export default function ResearchVaultAdmin() {
                         </span>
                       </div>
                       
-                      <h3 className="text-lg font-bold text-slate-900">{entry.title}</h3>
+                      <h3 className="text-[15px] font-semibold text-slate-900">{entry.title}</h3>
                       
                       {entry.summary && <p className="mt-2 text-sm font-semibold text-slate-700">{entry.summary}</p>}
                       <div className="mt-2 text-sm leading-relaxed text-slate-600 line-clamp-3 hover:line-clamp-none transition-all whitespace-pre-wrap">{entry.description}</div>
@@ -1494,7 +1483,7 @@ export default function ResearchVaultAdmin() {
                     </div>
                     
                     <div className="flex flex-col gap-2 shrink-0 xl:w-48 xl:pl-6 xl:border-l border-slate-100 justify-center">
-                      <button onClick={() => moderate(entry, 'APPROVED')} className="flex items-center justify-center gap-2 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-700 shadow-sm">
+                      <button onClick={() => moderate(entry, 'APPROVED')} className="flex items-center justify-center gap-2 w-full rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:opacity-90">
                         <Check size={16} /> Approve
                       </button>
                       <button onClick={() => moderate(entry, 'REJECTED')} className="flex items-center justify-center gap-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-rose-600 transition-colors hover:bg-rose-50 hover:border-rose-200 shadow-sm">
@@ -1512,7 +1501,7 @@ export default function ResearchVaultAdmin() {
           <section className="animate-in fade-in duration-300">
             <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <h2 className="text-[22px] font-bold text-slate-900 tracking-tight">Resource Moderation</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-slate-900">Resource Moderation</h2>
                 <p className="mt-1 text-sm text-slate-500">Review and approve resources suggested by the community.</p>
               </div>
               {resourceQueue.length > 0 && (
@@ -1531,13 +1520,13 @@ export default function ResearchVaultAdmin() {
                 <div className="rounded-full bg-emerald-50 p-4 mb-4">
                   <CheckCircle2 size={32} className="text-emerald-500" />
                 </div>
-                <h4 className="text-base font-bold text-slate-900">All caught up!</h4>
+                <h4 className="text-[15px] font-semibold text-slate-900">All caught up!</h4>
                 <p className="mt-1 text-sm text-slate-500">The resource moderation queue is completely clear.</p>
               </div>
             ) : (
               <div className="flex flex-col gap-4">
                 {resourceQueue.map((entry) => (
-                  <article key={entry.id} className="group flex flex-col xl:flex-row gap-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-blue-200 hover:shadow-md">
+                  <article key={entry.id} className="group flex flex-col xl:flex-row gap-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-slate-300 hover:shadow-md">
                     <div 
                       className="flex-1 min-w-0 cursor-pointer"
                       onClick={() => {
@@ -1561,7 +1550,7 @@ export default function ResearchVaultAdmin() {
                         </span>
                       </div>
                       
-                      <h3 className="text-lg font-bold text-slate-900">{entry.title}</h3>
+                      <h3 className="text-[15px] font-semibold text-slate-900">{entry.title}</h3>
                       <div className="mt-2 text-sm leading-relaxed text-slate-600 line-clamp-3 hover:line-clamp-none transition-all whitespace-pre-wrap">{entry.description}</div>
                       
                       <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-4 p-3 bg-slate-50 rounded-lg border border-slate-200 shadow-sm">
@@ -1572,12 +1561,12 @@ export default function ResearchVaultAdmin() {
                         {(entry.url || entry.filePath) && <div className="hidden sm:block w-px h-5 bg-slate-200"></div>}
                         
                         {entry.url && (
-                          <a href={entry.url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline truncate">
+                          <a href={entry.url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-[var(--color-secondary)] hover:underline truncate">
                             <LinkIcon size={14} /> {entry.url}
                           </a>
                         )}
                         {entry.filePath && (
-                          <a href={entry.fileURL || `${researchVaultApi.getResourceDownloadUrl(entry.id)}?admin_view=1`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline">
+                          <a href={entry.fileURL || `${researchVaultApi.getResourceDownloadUrl(entry.id)}?admin_view=1`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-[var(--color-secondary)] hover:underline">
                             <Download size={14} /> View attached file
                           </a>
                         )}
@@ -1603,7 +1592,7 @@ export default function ResearchVaultAdmin() {
                     </div>
                     
                     <div className="flex flex-col gap-2 shrink-0 xl:w-48 xl:pl-6 xl:border-l border-slate-100 justify-center">
-                      <button onClick={() => moderateResource(entry, 'APPROVED')} className="flex items-center justify-center gap-2 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-700 shadow-sm">
+                      <button onClick={() => moderateResource(entry, 'APPROVED')} className="flex items-center justify-center gap-2 w-full rounded-md bg-[var(--color-secondary)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:opacity-90">
                         <Check size={16} /> Approve
                       </button>
                       <button onClick={() => moderateResource(entry, 'REJECTED')} className="flex items-center justify-center gap-2 w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-rose-600 transition-colors hover:bg-rose-50 hover:border-rose-200 shadow-sm">
@@ -1625,7 +1614,7 @@ export default function ResearchVaultAdmin() {
               <>
                 <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <h2 className="text-[22px] font-bold text-slate-900 tracking-tight">Faculty Directory</h2>
+                    <h2 className="text-lg font-semibold tracking-tight text-slate-900">Faculty Directory</h2>
                     <div className="mt-1.5">
                       <p className="text-[15px] leading-relaxed text-slate-500">Manage and organize faculty profiles, research information and professional links.</p>
                     </div>
@@ -1636,7 +1625,7 @@ export default function ResearchVaultAdmin() {
                   <div className="mb-6 flex items-center justify-between">
                     <div>
                       <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <UsersRound size={20} className="text-blue-600" />
+                        <UsersRound size={20} className="text-slate-400" />
                         Faculty Members
                       </h3>
                       <p className="text-sm text-slate-500 mt-1">Manage existing faculty profiles and directory listings.</p>
@@ -1645,20 +1634,20 @@ export default function ResearchVaultAdmin() {
 
                   {faculty.length === 0 ? (
                     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 py-16 px-4 text-center">
-                      <div className="rounded-full bg-blue-50 p-4 mb-4">
-                        <User size={32} className="text-blue-600" />
+                      <div className="rounded-full bg-slate-100 p-4 mb-4">
+                        <User size={32} className="text-slate-400" />
                       </div>
-                      <h4 className="text-base font-bold text-slate-900">No faculty members yet</h4>
+                      <h4 className="text-[15px] font-semibold text-slate-900">No faculty members yet</h4>
                       <p className="mt-1 text-sm text-slate-500 max-w-sm">Add your first faculty member using the Add Faculty button to start building the directory.</p>
                     </div>
                   ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
                       {faculty.map((person) => (
-                        <article key={person.id} onClick={() => setSelectedFaculty(person)} className="group relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-blue-200 hover:shadow-md cursor-pointer">
+                        <article key={person.id} onClick={() => setSelectedFaculty(person)} className="group relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-all hover:border-slate-300 hover:shadow-md cursor-pointer">
                           <div className="flex items-start gap-4">
-                            <div className={`h-12 w-12 shrink-0 overflow-hidden rounded-full flex items-center justify-center ${person.photoURL ? 'bg-slate-100 border border-slate-200' : 'bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-white'}`}>
+                            <div className={`h-12 w-12 shrink-0 overflow-hidden rounded-full flex items-center justify-center ${person.photoURL ? 'bg-slate-100 border border-slate-200' : 'bg-slate-200 text-slate-600 text-white'}`}>
                           {person.photoURL ? (
-                            <img src={person.photoURL} alt={person.name} className="h-full w-full object-cover" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; e.target.parentElement.className = 'h-12 w-12 shrink-0 overflow-hidden rounded-full flex items-center justify-center bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-white'; }} />
+                            <img src={person.photoURL} alt={person.name} className="h-full w-full object-cover" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; e.target.parentElement.className = 'h-12 w-12 shrink-0 overflow-hidden rounded-full flex items-center justify-center bg-slate-200 text-slate-600 text-white'; }} />
                           ) : null}
                           <span className="text-sm font-bold uppercase" style={{ display: person.photoURL ? 'none' : 'flex' }}>
                             {person.name ? person.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('') : 'FA'}
@@ -1709,7 +1698,7 @@ export default function ResearchVaultAdmin() {
               <>
             <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-[22px] font-bold text-slate-900 tracking-tight">Resource Library</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-slate-900">Resource Library</h2>
                 <p className="mt-1 text-sm text-slate-500">Manage research materials, guides, datasets and other academic resources.</p>
               </div>
             </div>
@@ -1718,10 +1707,10 @@ export default function ResearchVaultAdmin() {
             <div className="mt-8">
               {resources.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 py-16 px-4 text-center">
-                  <div className="rounded-full bg-blue-50 p-4 mb-4">
-                    <BookOpen size={32} className="text-blue-600" />
+                  <div className="rounded-full bg-slate-100 p-4 mb-4">
+                    <BookOpen size={32} className="text-slate-400" />
                   </div>
-                  <h4 className="text-base font-bold text-slate-900">No resources yet</h4>
+                  <h4 className="text-[15px] font-semibold text-slate-900">No resources yet</h4>
                   <p className="mt-1 text-sm text-slate-500 max-w-sm">Add your first research resource to build the Research Vault.</p>
                 </div>
               ) : (
@@ -1730,14 +1719,14 @@ export default function ResearchVaultAdmin() {
                     <article 
                       key={resource.id} 
                       onClick={() => setSelectedResource(resource)}
-                      className="group relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-blue-200 hover:shadow-md cursor-pointer"
+                      className="group relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-all hover:border-slate-300 hover:shadow-md cursor-pointer"
                     >
                       <div className="flex items-start gap-4">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 group-hover:bg-blue-100 transition-colors">
                           {(resource.resourceType || resource.type) === 'DATASET' ? <Activity size={18} /> : (resource.resourceType || resource.type) === 'GUIDE' ? <BookOpen size={18} /> : <FileText size={18} />}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h4 className="font-bold text-slate-900 line-clamp-1 group-hover:text-blue-700 transition-colors" title={resource.title}>{resource.title}</h4>
+                          <h4 className="font-bold text-slate-900 line-clamp-1 group-hover:text-[var(--color-secondary)] transition-colors" title={resource.title}>{resource.title}</h4>
                           <div className="mt-1 flex flex-wrap gap-2">
                             <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
                               {(resource.resourceType || resource.type || 'GUIDE').replace(/_/g, ' ')}
@@ -1800,7 +1789,7 @@ export default function ResearchVaultAdmin() {
               <>
             <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-[22px] font-bold text-slate-900 tracking-tight">Available Opportunities</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-slate-900">Available Opportunities</h2>
                 <p className="mt-1 text-sm text-slate-500">Manage current research opportunities and academic positions.</p>
               </div>
             </div>
@@ -1819,10 +1808,10 @@ export default function ResearchVaultAdmin() {
             <div className="mt-8">
               {positions.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 py-16 px-4 text-center">
-                  <div className="rounded-full bg-blue-50 p-4 mb-4">
-                    <BriefcaseBusiness size={32} className="text-blue-600" />
+                  <div className="rounded-full bg-slate-100 p-4 mb-4">
+                    <BriefcaseBusiness size={32} className="text-slate-400" />
                   </div>
-                  <h4 className="text-base font-bold text-slate-900">No open positions</h4>
+                  <h4 className="text-[15px] font-semibold text-slate-900">No open positions</h4>
                   <p className="mt-1 text-sm text-slate-500 max-w-sm">Create your first research opportunity to start accepting applications.</p>
                 </div>
               ) : (
@@ -1839,7 +1828,7 @@ export default function ResearchVaultAdmin() {
                       <article 
                         key={position.id} 
                         onClick={() => setSelectedPosition(position)}
-                        className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-blue-200 hover:shadow-md cursor-pointer"
+                        className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-slate-300 hover:shadow-md cursor-pointer"
                       >
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start gap-4">
@@ -1847,14 +1836,14 @@ export default function ResearchVaultAdmin() {
                               <BriefcaseBusiness size={24} />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <h4 className="text-[17px] font-bold text-slate-900 truncate group-hover:text-blue-700 transition-colors" title={position.title}>{position.title}</h4>
+                              <h4 className="text-[17px] font-bold text-slate-900 truncate group-hover:text-[var(--color-secondary)] transition-colors" title={position.title}>{position.title}</h4>
                               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                                 <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
                                   {position.positionType?.replace(/_/g, ' ')}
                                 </span>
                                 
                                 <div className={`flex items-center gap-1.5 text-xs font-semibold ${openStatus ? 'text-blue-600' : 'text-slate-500'}`}>
-                                  <div className={`h-2 w-2 rounded-full ${openStatus ? 'bg-blue-600' : 'bg-slate-400'}`}></div>
+                                  <div className={`h-2 w-2 rounded-full ${openStatus ? 'bg-emerald-500' : 'bg-slate-400'}`}></div>
                                   {openStatus ? 'Open' : 'Closed'}
                                 </div>
 
@@ -1910,7 +1899,7 @@ export default function ResearchVaultAdmin() {
                                   updateRecord('position', position.id, { status: 'OPEN' });
                                 }
                               }} 
-                              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors focus:ring-2 focus:ring-slate-200 focus:outline-none"
+                              className="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors focus:ring-2 focus:ring-slate-200 focus:outline-none"
                             >
                               {position.status === 'OPEN' ? 'Close Position' : 'Reopen'}
                             </button>
@@ -1956,7 +1945,7 @@ export default function ResearchVaultAdmin() {
                   <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <h3 className="text-[22px] font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                        <FlaskConical size={24} className="text-blue-600" />
+                        <FlaskConical size={24} className="text-slate-400" />
                         Research Area Directory
                       </h3>
                       <p className="mt-1 text-sm text-slate-500">Manage the research taxonomy used across the Research Vault.</p>
@@ -1970,10 +1959,10 @@ export default function ResearchVaultAdmin() {
 
                   {areas.length === 0 ? (
                     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 py-16 px-4 text-center">
-                      <div className="rounded-full bg-blue-50 p-4 mb-4">
-                        <FlaskConical size={32} className="text-blue-600" />
+                      <div className="rounded-full bg-slate-100 p-4 mb-4">
+                        <FlaskConical size={32} className="text-slate-400" />
                       </div>
-                      <h4 className="text-base font-bold text-slate-900">No research areas yet</h4>
+                      <h4 className="text-[15px] font-semibold text-slate-900">No research areas yet</h4>
                       <p className="mt-1 text-sm text-slate-500 max-w-sm">Create your first research area to organize Research Vault content.</p>
                     </div>
                   ) : (
@@ -1982,7 +1971,7 @@ export default function ResearchVaultAdmin() {
                         <article 
                           key={area.id} 
                           onClick={() => setSelectedArea(area)}
-                          className="group relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-blue-200 hover:shadow-md cursor-pointer"
+                          className="group relative flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-all hover:border-slate-300 hover:shadow-md cursor-pointer"
                         >
                           <div className="flex items-start gap-4">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 group-hover:bg-blue-100 transition-colors">
@@ -1991,7 +1980,7 @@ export default function ResearchVaultAdmin() {
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                  <h4 className="text-base font-bold text-slate-900 truncate group-hover:text-blue-700 transition-colors" title={area.name}>{area.name}</h4>
+                                  <h4 className="text-base font-bold text-slate-900 truncate group-hover:text-[var(--color-secondary)] transition-colors" title={area.name}>{area.name}</h4>
                                   {area.slug && (
                                     <p className="mt-0.5 text-[11px] font-medium text-slate-400 font-mono truncate" title={area.slug}>
                                       {area.slug}
@@ -2038,7 +2027,7 @@ export default function ResearchVaultAdmin() {
           <section className="animate-in fade-in duration-300">
             <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-[22px] font-bold text-slate-900 tracking-tight">Custom Area Requests</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-slate-900">Custom Area Requests</h2>
                 <p className="mt-1 text-sm text-slate-500">Review and manage research areas requested by users for Research Vault resources.</p>
               </div>
               
@@ -2052,10 +2041,10 @@ export default function ResearchVaultAdmin() {
 
             {customAreasQueue.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 py-16 px-4 text-center mt-10">
-                <div className="rounded-full bg-blue-50 p-4 mb-4">
-                  <FlaskConical size={32} className="text-blue-600" />
+                <div className="rounded-full bg-slate-100 p-4 mb-4">
+                  <FlaskConical size={32} className="text-slate-400" />
                 </div>
-                <h4 className="text-base font-bold text-slate-900">No custom area requests</h4>
+                <h4 className="text-[15px] font-semibold text-slate-900">No custom area requests</h4>
                 <p className="mt-1 text-sm text-slate-500 max-w-sm">There are no pending requests to review right now.</p>
               </div>
             ) : (
@@ -2124,7 +2113,7 @@ function CustomAreaRow({ entry, areas, refresh }) {
   };
 
   return (
-    <article className="group relative rounded-xl border border-slate-200 bg-white p-0 shadow-sm transition-all hover:border-blue-200 hover:shadow-md overflow-hidden">
+    <article className="group relative rounded-xl border border-slate-200 bg-white p-0 shadow-sm transition-all hover:border-slate-300 hover:shadow-md overflow-hidden">
       <div className="flex flex-col lg:flex-row">
         
         {/* Left Side: Request Information */}
@@ -2148,7 +2137,7 @@ function CustomAreaRow({ entry, areas, refresh }) {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Requested For Resource</span>
                 <div className="flex items-start gap-2">
                   <FileText size={16} className="text-blue-600 mt-0.5 shrink-0" />
-                  <a href={entry.resource?.url || '#'} target="_blank" rel="noreferrer" className="text-sm font-semibold text-slate-700 hover:text-blue-600 hover:underline break-words line-clamp-2">
+                  <a href={entry.resource?.url || '#'} target="_blank" rel="noreferrer" className="text-sm font-semibold text-slate-700 hover:text-[var(--color-secondary)] hover:underline break-words line-clamp-2">
                     {entry.resource?.title || 'Unknown Resource'}
                   </a>
                 </div>
@@ -2168,7 +2157,7 @@ function CustomAreaRow({ entry, areas, refresh }) {
               
               <div className="space-y-1.5">
                 <label className="text-[11px] font-semibold text-slate-700">Creation Type</label>
-                <select name="action" value={action} onChange={(e) => setAction(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400">
+                <select name="action" value={action} onChange={(e) => setAction(e.target.value)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300">
                   <option value="CREATE">Create new research area</option>
                   <option value="MAP">Map to existing area</option>
                 </select>
@@ -2178,11 +2167,11 @@ function CustomAreaRow({ entry, areas, refresh }) {
                 <div className="grid gap-3 sm:grid-cols-2 animate-in fade-in zoom-in-95 duration-200">
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-slate-700">Area Name <span className="text-rose-500">*</span></label>
-                    <input name="name" required placeholder="Name" defaultValue={entry.name} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                    <input name="name" required placeholder="Name" defaultValue={entry.name} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-slate-700">Slug</label>
-                    <input name="slug" placeholder="Auto-generated" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400" />
+                    <input name="slug" placeholder="Auto-generated" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300" />
                   </div>
                 </div>
               )}
@@ -2190,7 +2179,7 @@ function CustomAreaRow({ entry, areas, refresh }) {
               {action === 'MAP' && (
                 <div className="space-y-1.5 animate-in fade-in zoom-in-95 duration-200">
                   <label className="text-[11px] font-semibold text-slate-700">Select Existing Area <span className="text-rose-500">*</span></label>
-                  <select name="researchAreaId" required className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 hover:border-slate-400">
+                  <select name="researchAreaId" required className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm transition-colors focus:border-[var(--color-secondary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-secondary)] hover:border-slate-300">
                     <option value="">Choose an existing area...</option>
                     {areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
                   </select>
@@ -2203,7 +2192,7 @@ function CustomAreaRow({ entry, areas, refresh }) {
                 type="button" 
                 onClick={handleReject} 
                 disabled={isSubmitting || isRejecting}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 disabled:opacity-50"
+                className="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-rose-600 transition-colors hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 disabled:opacity-50"
               >
                 {isRejecting ? 'Rejecting...' : 'Reject'}
               </button>
@@ -2211,7 +2200,7 @@ function CustomAreaRow({ entry, areas, refresh }) {
               <button 
                 type="submit" 
                 disabled={isSubmitting || isRejecting}
-                className="rounded-lg bg-blue-600 px-5 py-2 text-xs font-bold text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-70 flex items-center gap-2"
+                className="rounded-md bg-[var(--color-secondary)] px-5 py-2 text-[13px] font-semibold text-white transition-colors hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary)]/20 disabled:opacity-70 flex items-center gap-2"
               >
                 {isSubmitting ? 'Approving...' : 'Approve Request'}
               </button>

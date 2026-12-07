@@ -1,352 +1,176 @@
-import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Check, Landmark, Save } from "lucide-react";
+import { PageHeader, cardClass, inputClass, outlineButton, primaryButton } from "../../admin/careers/components/ui";
+import { BRANCHES, CATEGORIES, SOCIAL_CATEGORIES } from "../financeVault";
 
-const BRANCHES = ["CSE", "ECE", "EE", "ME", "CE", "AI", "MNC", "MME", "CBE", "EP", "ES", "ALL"];
-const SUBCATEGORIES = ["SC", "ST", "OBC", "EWS", "PwD", "General"];
-
-const ScholarshipForm = ({ formData, setFormData, onSubmit, loading, buttonText, backTo = "/admin/finance-vault" }) => {
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-
-    if (type === "checkbox" && (name === "applicableBranch" || name === "subCategory")) {
-      let arr = [...(formData[name] || [])];
-      arr = checked ? [...arr, value] : arr.filter(x => x !== value);
-      setFormData({ ...formData, [name]: arr });
-      return;
-    }
-    if (type === "checkbox") {
-      setFormData({ ...formData, [name]: checked });
-      return;
-    }
-    setFormData({ ...formData, [name]: value });
+// The add / edit form for a Finance Vault opportunity, in four sections: what it is, details,
+// who can apply, and links and dates. Visibility and Save sit in a bar at the bottom.
+export default function ScholarshipForm({ formData, setFormData, onSubmit, loading, buttonText, backTo = "/admin/finance-vault" }) {
+  const editing = buttonText !== "Add Opportunity";
+  const set = (name) => (e) => setFormData({ ...formData, [name]: e.target.value });
+  const toggleIn = (name, value) => {
+    const list = Array.isArray(formData[name]) ? formData[name] : [];
+    setFormData({ ...formData, [name]: list.includes(value) ? list.filter((x) => x !== value) : [...list, value] });
   };
+  const allBranches = (formData.applicableBranch ?? []).length === 0 || formData.applicableBranch.includes("ALL");
 
   return (
-    <div className="space-y-6">
-      <div className="max-w-4xl mx-auto">
-        
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div className="flex items-center gap-3">
-            <Link
-              to={backTo}
-              className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-[var(--color-primary)] hover:bg-white/10 transition cursor-pointer"
-            >
-              <ArrowLeft size={14} /> Back
-            </Link>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <div className="w-[3px] h-5 bg-[var(--color-secondary)] rounded-full shadow-[0_0_8px_var(--color-secondary)]" />
-                <h1 className="text-xl md:text-2xl font-extrabold text-[var(--color-primary)] tracking-tight leading-none">
-                  {buttonText === "Add Opportunity" ? "Add Financial Opportunity" : "Edit Financial Opportunity"}
-                </h1>
-              </div>
-              <p className="text-xs text-slate-500 mt-1 ml-3.5">
-                Configure details, eligibility criteria, and links for this listing.
-              </p>
-            </div>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <PageHeader icon={Landmark} title={editing ? "Edit opportunity" : "Add opportunity"} subtitle="Students see these details on the Finance Vault page.">
+        <Link to={backTo} className={outlineButton}><ArrowLeft size={14} aria-hidden="true" /> Back</Link>
+      </PageHeader>
+
+      <form onSubmit={onSubmit} className="space-y-5">
+        <FormSection title="Basics">
+          <Field label="Title" required htmlFor="fv-title">
+            <input id="fv-title" required value={formData.title} onChange={set("title")} placeholder="e.g. Merit-cum-Means Scholarship" className={inputClass} />
+          </Field>
+          <Field label="Description" required htmlFor="fv-desc" hint="What it covers and anything students should know. Blank lines start new paragraphs.">
+            <textarea id="fv-desc" rows={5} required value={formData.description} onChange={set("description")} placeholder="Coverage, highlights, selection process…" className={`${inputClass} resize-y`} />
+          </Field>
+        </FormSection>
+
+        <FormSection title="Details">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Category" htmlFor="fv-cat">
+              <select id="fv-cat" value={formData.category} onChange={set("category")} className={`${inputClass} cursor-pointer`}>
+                {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+              </select>
+            </Field>
+            <Field label="Provider" htmlFor="fv-provider">
+              <input id="fv-provider" value={formData.provider} onChange={set("provider")} placeholder="e.g. Ministry of Education" className={inputClass} />
+            </Field>
+            <Field label="Benefit" htmlFor="fv-amount">
+              <input id="fv-amount" value={formData.amount} onChange={set("amount")} placeholder="e.g. ₹50,000 a year, or 100% tuition" className={inputClass} />
+            </Field>
+            <Field label="Academic year" htmlFor="fv-year">
+              <input id="fv-year" value={formData.academicYear} onChange={set("academicYear")} placeholder="e.g. 1st year, or all undergraduates" className={inputClass} />
+            </Field>
           </div>
-        </div>
+        </FormSection>
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-6">
-
-          {/* Section 1: Basic Info */}
-          <div className="bg-white/95 backdrop-blur-xl shadow-xs border border-slate-200 rounded-2xl p-6 shadow-md space-y-4">
-            <h3 className="text-xs font-bold text-[var(--color-secondary)] uppercase tracking-wider border-b border-slate-200 pb-2.5">Basic Information</h3>
-            
-            <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Opportunity Title <Required /></label>
+        <FormSection title="Who can apply">
+          <Field label="Eligibility" htmlFor="fv-elig">
+            <textarea id="fv-elig" rows={3} value={formData.eligibilityCriteria} onChange={set("eligibilityCriteria")} placeholder="e.g. CPI 6.5 or above, full-time student…" className={`${inputClass} resize-y`} />
+          </Field>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Field label="Family income limit" htmlFor="fv-income">
+              <input id="fv-income" value={formData.incomeEligibility} onChange={set("incomeEligibility")} placeholder="e.g. Up to ₹8 LPA" className={inputClass} />
+            </Field>
+            <Field label="Gender" htmlFor="fv-gender">
+              <select id="fv-gender" value={formData.genderEligibility} onChange={set("genderEligibility")} className={`${inputClass} cursor-pointer`}>
+                <option value="ALL">All students</option>
+                <option value="MALE">Male students</option>
+                <option value="FEMALE">Female students</option>
+              </select>
+            </Field>
+            <Field label="States / domicile" htmlFor="fv-state" hint="Separate with commas.">
               <input
-                type="text"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                required
-                placeholder="e.g. Merit-cum-Means National Scholarship Scheme"
-                className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition"
+                id="fv-state"
+                value={Array.isArray(formData.state) ? formData.state.join(", ") : formData.state || ""}
+                onChange={(e) => setFormData({ ...formData, state: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })}
+                placeholder="e.g. Bihar, Uttar Pradesh"
+                className={inputClass}
               />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Description &amp; Highlights <Required /></label>
-              <textarea
-                rows={4}
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                required
-                placeholder="Comprehensive details, coverage percentage, and key highlights..."
-                className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition resize-y"
-              />
-            </div>
+            </Field>
           </div>
-
-          {/* Section 2: Details */}
-          <div className="bg-white/95 backdrop-blur-xl shadow-xs border border-slate-200 rounded-2xl p-6 shadow-md space-y-4">
-            <h3 className="text-xs font-bold text-[var(--color-secondary)] uppercase tracking-wider border-b border-slate-200 pb-2.5">Opportunity Details</h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Category</label>
-                <select
-                  name="category"
-                  value={formData.category}
-                  onChange={handleChange}
-                  className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] focus:outline-none focus:border-[var(--color-secondary)] transition cursor-pointer"
-                >
-                  <option value="SCHOLARSHIP" className="bg-sky-100 text-[var(--color-primary)]">Scholarship</option>
-                  <option value="FEE_WAIVER" className="bg-sky-100 text-[var(--color-primary)]">Fee Waiver</option>
-                  <option value="EDUCATION_LOAN" className="bg-sky-100 text-[var(--color-primary)]">Education Loan</option>
-                  <option value="FINANCIAL_ASSISTANCE" className="bg-sky-100 text-[var(--color-primary)]">Financial Assistance</option>
-                  <option value="GRANT" className="bg-sky-100 text-[var(--color-primary)]">Grant</option>
-                  <option value="FEE_REIMBURSEMENT" className="bg-sky-100 text-[var(--color-primary)]">Fee Reimbursement</option>
-                  <option value="OTHER" className="bg-sky-100 text-[var(--color-primary)]">Other</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Provider / Organization</label>
-                <input
-                  type="text"
-                  name="provider"
-                  value={formData.provider}
-                  onChange={handleChange}
-                  placeholder="e.g. Ministry of Education / Corporate Trust"
-                  className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Award Amount / Coverage</label>
-                <input
-                  type="text"
-                  name="amount"
-                  value={formData.amount}
-                  onChange={handleChange}
-                  placeholder="e.g. ₹50,000 / Year or 100% Tuition Waiver"
-                  className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Target Academic Year</label>
-                <input
-                  type="text"
-                  name="academicYear"
-                  value={formData.academicYear}
-                  onChange={handleChange}
-                  placeholder="e.g. 1st Year / All Undergraduates"
-                  className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition"
-                />
-              </div>
+          <Field label="Branches" hint={allBranches ? "Open to all branches. Pick branches to restrict it." : undefined}>
+            <div className="flex flex-wrap gap-1.5">
+              {BRANCHES.map((b) => (
+                <Toggle key={b} on={(formData.applicableBranch ?? []).includes(b)} onClick={() => {
+                  const list = (formData.applicableBranch ?? []).filter((x) => x !== "ALL");
+                  setFormData({ ...formData, applicableBranch: list.includes(b) ? list.filter((x) => x !== b) : [...list, b] });
+                }}>{b}</Toggle>
+              ))}
             </div>
+          </Field>
+          <Field label="Social categories" hint="Leave empty if it's open to every category.">
+            <div className="flex flex-wrap gap-1.5">
+              {SOCIAL_CATEGORIES.map((c) => (
+                <Toggle key={c} on={(formData.subCategory ?? []).includes(c)} onClick={() => toggleIn("subCategory", c)}>{c}</Toggle>
+              ))}
+            </div>
+          </Field>
+        </FormSection>
+
+        <FormSection title="Links and dates">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Deadline" htmlFor="fv-deadline" hint="Leave empty for rolling applications.">
+              <input id="fv-deadline" type="date" value={formData.deadline} onChange={set("deadline")} className={inputClass} />
+            </Field>
+            <Field label="Application link" htmlFor="fv-apply">
+              <input id="fv-apply" type="url" value={formData.applicationUrl} onChange={set("applicationUrl")} placeholder="https://scholarships.gov.in/…" className={inputClass} />
+            </Field>
           </div>
+          <Field label="Official website" htmlFor="fv-site">
+            <input id="fv-site" type="url" value={formData.officialWebsite} onChange={set("officialWebsite")} placeholder="https://" className={inputClass} />
+          </Field>
+          <Field label="Documents required" htmlFor="fv-docs" hint="One per line works best.">
+            <textarea id="fv-docs" rows={3} value={formData.requiredDocuments} onChange={set("requiredDocuments")} placeholder={"Income certificate\nMarksheets\nBonafide certificate"} className={`${inputClass} resize-y`} />
+          </Field>
+        </FormSection>
 
-          {/* Section 3: Eligibility */}
-          <div className="bg-white/95 backdrop-blur-xl shadow-xs border border-slate-200 rounded-2xl p-6 shadow-md space-y-4">
-            <h3 className="text-xs font-bold text-[var(--color-secondary)] uppercase tracking-wider border-b border-slate-200 pb-2.5">Eligibility Criteria</h3>
-
-            <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">General Eligibility Notes</label>
-              <textarea
-                rows={3}
-                name="eligibilityCriteria"
-                value={formData.eligibilityCriteria}
-                onChange={handleChange}
-                placeholder="e.g. Minimum CPI requirement >= 6.5, full-time student..."
-                className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition resize-y"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Annual Family Income Limit</label>
-                <input
-                  type="text"
-                  name="incomeEligibility"
-                  value={formData.incomeEligibility}
-                  onChange={handleChange}
-                  placeholder="e.g. ≤ 8 LPA or Below 5 Lakhs"
-                  className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Gender Eligibility</label>
-                <select
-                  name="genderEligibility"
-                  value={formData.genderEligibility}
-                  onChange={handleChange}
-                  className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] focus:outline-none focus:border-[var(--color-secondary)] transition cursor-pointer"
-                >
-                  <option value="ALL" className="bg-sky-100 text-[var(--color-primary)]">All Genders</option>
-                  <option value="MALE" className="bg-sky-100 text-[var(--color-primary)]">Male Only</option>
-                  <option value="FEMALE" className="bg-sky-100 text-[var(--color-primary)]">Female Only</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">State(s) / Domicile</label>
-                <input
-                  type="text"
-                  name="state"
-                  value={Array.isArray(formData.state) ? formData.state.join(", ") : (formData.state || "")}
-                  onChange={(e) => setFormData({ ...formData, state: e.target.value.split(",").map(s => s.trim()).filter(Boolean) })}
-                  placeholder="e.g. All India, Bihar, UP"
-                  className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition"
-                />
-              </div>
-            </div>
-
-            {/* Applicable Branches */}
-            <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Applicable Branches</label>
-              <div className="flex flex-wrap gap-2">
-                {BRANCHES.map(branch => {
-                  const checked = Array.isArray(formData.applicableBranch) && formData.applicableBranch.includes(branch);
-                  return (
-                    <label
-                      key={branch}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer select-none transition-all ${
-                        checked
-                          ? "bg-sky-50 text-[var(--color-primary)] border-[var(--color-secondary)]/30 shadow-sm"
-                          : "bg-white/90 text-slate-500 border-slate-200 hover:bg-white/5 hover:text-[var(--color-primary)]"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        name="applicableBranch"
-                        value={branch}
-                        checked={checked}
-                        onChange={handleChange}
-                        className="hidden"
-                      />
-                      {checked && <span>✓</span>}
-                      {branch}
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Sub Categories */}
-            <div className="mt-4">
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Social / Category Reservations</label>
-              <div className="flex flex-wrap gap-2">
-                {SUBCATEGORIES.map(cat => {
-                  const checked = Array.isArray(formData.subCategory) && formData.subCategory.includes(cat);
-                  return (
-                    <label
-                      key={cat}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer select-none transition-all ${
-                        checked
-                          ? "bg-purple-950/60 text-purple-300 border-purple-800/60 shadow-[0_0_8px_rgba(168,85,247,0.2)]"
-                          : "bg-white/90 text-slate-500 border-slate-200 hover:bg-white/5 hover:text-[var(--color-primary)]"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        name="subCategory"
-                        value={cat}
-                        checked={checked}
-                        onChange={handleChange}
-                        className="hidden"
-                      />
-                      {checked && <span>✓</span>}
-                      {cat}
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Section 4: Links & Dates */}
-          <div className="bg-white/95 backdrop-blur-xl shadow-xs border border-slate-200 rounded-2xl p-6 shadow-md space-y-4">
-            <h3 className="text-xs font-bold text-[var(--color-secondary)] uppercase tracking-wider border-b border-slate-200 pb-2.5">Links &amp; Deadlines</h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Application Deadline</label>
-                <input
-                  type="date"
-                  name="deadline"
-                  value={formData.deadline}
-                  onChange={handleChange}
-                  className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] focus:outline-none focus:border-[var(--color-secondary)] transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Direct Application URL</label>
-                <input
-                  type="url"
-                  name="applicationUrl"
-                  value={formData.applicationUrl}
-                  onChange={handleChange}
-                  placeholder="https://scholarships.gov.in/..."
-                  className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Official Website / Portal</label>
-              <input
-                type="url"
-                name="officialWebsite"
-                value={formData.officialWebsite}
-                onChange={handleChange}
-                placeholder="https://portal.example.edu"
-                className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Required Documents Checklist</label>
-              <textarea
-                rows={3}
-                name="requiredDocuments"
-                value={formData.requiredDocuments}
-                onChange={handleChange}
-                placeholder="e.g. Income Certificate, Marksheets, Bonafide Student Certificate, Bank Passbook..."
-                className="w-full bg-white/90 border border-slate-200 rounded-xl p-3 text-sm text-[var(--color-primary)] placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] transition resize-y"
-              />
-            </div>
-          </div>
-
-          {/* Section 5: Status + Save */}
-          <div className="bg-white/95 backdrop-blur-xl shadow-xs border border-slate-200 rounded-2xl p-5 shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
-            <label className="inline-flex items-center gap-3 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                name="isActive"
-                checked={formData.isActive}
-                onChange={handleChange}
-                className="w-4 h-4 rounded accent-[var(--color-secondary)] cursor-pointer"
-              />
-              <span className="text-xs font-bold text-[var(--color-primary)]">
-                {formData.isActive ? "Active — Visible on Student Finance Vault" : "Inactive — Draft / Hidden from Students"}
-              </span>
-            </label>
-
+        <div className={`${cardClass} sticky bottom-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between`}>
+          <label className="flex cursor-pointer items-center gap-3">
             <button
-              type="submit"
-              disabled={loading}
-              className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-[var(--color-secondary)] hover:opacity-90 text-white px-6 py-2.5 rounded-xl text-xs font-bold shadow-[0_8px_20px_var(--color-secondary-glow)] disabled:opacity-50 transition cursor-pointer"
+              type="button"
+              role="switch"
+              aria-checked={formData.isActive}
+              onClick={() => setFormData({ ...formData, isActive: !formData.isActive })}
+              className={`relative h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer ${formData.isActive ? "bg-emerald-500" : "bg-slate-300"}`}
             >
-              <Save size={14} />
-              <span>{loading ? "Saving..." : buttonText}</span>
+              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${formData.isActive ? "left-[18px]" : "left-0.5"}`} />
+            </button>
+            <span>
+              <span className="block text-sm font-semibold text-[var(--color-primary)]">{formData.isActive ? "Active" : "Inactive"}</span>
+              <span className="block text-xs text-slate-500">{formData.isActive ? "Students can see and apply." : "Hidden from students for now."}</span>
+            </span>
+          </label>
+          <div className="flex gap-2">
+            <Link to={backTo} className={outlineButton}>Cancel</Link>
+            <button type="submit" disabled={loading} className={primaryButton}>
+              <Save size={14} aria-hidden="true" /> {loading ? "Saving…" : editing ? "Save changes" : "Add opportunity"}
             </button>
           </div>
-
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
   );
-};
+}
 
-const Required = () => <span className="text-[var(--color-secondary)] ml-0.5 font-bold">*</span>;
+function FormSection({ title, children }) {
+  return (
+    <section className={`${cardClass} space-y-4 p-5 sm:p-6`}>
+      <h2 className="border-b border-slate-100 pb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500">{title}</h2>
+      {children}
+    </section>
+  );
+}
 
-export default ScholarshipForm;
+function Field({ label, htmlFor, required = false, hint, children }) {
+  const Label = htmlFor ? "label" : "p";
+  return (
+    <div>
+      <Label {...(htmlFor ? { htmlFor } : {})} className="mb-1.5 block text-xs font-semibold text-slate-700">
+        {label} {required && <span className="text-rose-500">*</span>}
+      </Label>
+      {children}
+      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+    </div>
+  );
+}
+
+function Toggle({ on, onClick, children }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+        on ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+      }`}
+    >
+      {on && <Check size={12} aria-hidden="true" />} {children}
+    </button>
+  );
+}

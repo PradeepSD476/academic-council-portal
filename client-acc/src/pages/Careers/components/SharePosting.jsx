@@ -4,7 +4,8 @@ import toast from "react-hot-toast";
 import { Check, Link2, MessageCircle } from "lucide-react";
 import { postingUrl, shareText, whatsappHref } from "../lib/share";
 
-const button = "academic-btn-outline inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer";
+// Icon buttons in the job page's action row; the label is the tooltip and the accessible name.
+const button = "flex h-9 w-9 items-center justify-center rounded-md text-[var(--color-secondary)] hover:bg-sky-50 cursor-pointer";
 
 export default function SharePosting({ posting }) {
   const [copied, setCopied] = useState(false);
@@ -24,11 +25,11 @@ export default function SharePosting({ posting }) {
 
   return (
     <>
-      <button type="button" onClick={copy} className={button}>
-        {copied ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />} {copied ? "Copied" : "Copy link"}
+      <button type="button" onClick={copy} className={button} title={copied ? "Copied" : "Copy link"} aria-label={copied ? "Link copied" : "Copy link"}>
+        {copied ? <Check size={17} aria-hidden="true" /> : <Link2 size={17} aria-hidden="true" />}
       </button>
-      <a href={whatsappHref(shareText(posting, url))} target="_blank" rel="noopener noreferrer" className={button}>
-        <MessageCircle size={14} aria-hidden="true" /> Share on WhatsApp
+      <a href={whatsappHref(shareText(posting, url))} target="_blank" rel="noopener noreferrer" className={button} title="Share on WhatsApp" aria-label="Share on WhatsApp">
+        <MessageCircle size={17} aria-hidden="true" />
       </a>
     </>
   );

@@ -1,6 +1,7 @@
 import prisma from '../config/db.js';
 import { getPublicUrl } from '../utils/signedUrl.js';
 import sendDoubtAnswerNotification from '../utils/mail/sendDoubtAnswerNotification.js';
+import { resolveUserPhotos } from '../services/profile/photos.js';
 
 // ---------------------------------------------------------------------------
 // ACC Wiki: doubt-resolution forum
@@ -27,7 +28,7 @@ const REASON_MAX = 500;
 
 const isDoubtAdmin = (user) => DOUBT_ADMIN_ROLES.includes(user?.role);
 
-const authorSelect = { id: true, displayName: true, branchName: true, admissionYear: true, role: true };
+const authorSelect = { id: true, displayName: true, photoURL: true, branchName: true, admissionYear: true, role: true };
 
 const fail = (res, status, message, error) =>
     res.status(status).json({ success: false, ...(error ? { error } : {}), message });
@@ -175,7 +176,7 @@ export const getDoubts = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: 'Data fetched Successfully',
-            data,
+            data: await resolveUserPhotos(data), // authors' photo keys -> viewable URLs
             pagination: { total, page, limit, totalPages: Math.max(Math.ceil(total / limit), 1) },
         });
     } catch (error) {
@@ -233,7 +234,7 @@ export const getDoubt = async (req, res) => {
             ),
         };
 
-        return res.status(200).json({ success: true, message: 'Data fetched Successfully', data });
+        return res.status(200).json({ success: true, message: 'Data fetched Successfully', data: await resolveUserPhotos(data) });
     } catch (error) {
         return serverError(res, error);
     }
@@ -595,7 +596,7 @@ export const getReports = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            data,
+            data: await resolveUserPhotos(data),
             pagination: { total, page, limit, totalPages: Math.max(Math.ceil(total / limit), 1) },
         });
     } catch (err) {

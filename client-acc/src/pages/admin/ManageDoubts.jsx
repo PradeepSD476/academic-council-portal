@@ -6,12 +6,14 @@ import { apiError, doubtApi } from "../../api/doubtApi";
 import { useDebounce } from "../../hooks/useDebounce";
 import { AuthorLine, DoubtBadges, Pager } from "../DoubtForum/shared";
 import { timeAgo } from "../DoubtForum/constants";
+import { Modal, PageHeader, dangerButton, inputClass, outlineButton, tabClass, tabOff, tabOn } from "./careers/components/ui";
 
 const PAGE_SIZE = 10;
 
 const BTN =
-  "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer transition";
-const BTN_DANGER = `${BTN} hover:!bg-rose-50 hover:!text-rose-700 hover:!border-rose-200`;
+  "inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors";
+const BTN_DANGER = `${BTN} hover:!border-rose-200 hover:!bg-rose-50 hover:!text-rose-700`;
+const TAG = "rounded-full px-2 py-0.5 text-[11px] font-medium";
 
 const REPORT_TABS = [
   { value: "PENDING", label: "Needs review" },
@@ -46,24 +48,18 @@ export default function ManageDoubts() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <div className="flex items-center gap-3 mb-1 max-md:ml-8">
-          <div className="w-[3px] h-6 bg-[var(--color-secondary)] rounded-full" />
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[var(--color-primary)] tracking-tight">Doubt Forum</h1>
-        </div>
-        <p className="text-slate-500 text-sm ml-4">Review reports and keep discussions tidy.</p>
-      </div>
+      <PageHeader title="Doubt Forum" subtitle="Review reports and keep discussions tidy." />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {tiles.map((tile) => (
-          <div key={tile.label} className={`p-4 rounded-2xl border bg-white shadow-xs ${tile.alert ? "border-rose-200" : "border-slate-200"}`}>
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{tile.label}</p>
-            <p className={`text-2xl font-extrabold mt-1 ${tile.alert ? "text-rose-600" : "text-slate-900"}`}>{tile.value ?? "–"}</p>
+          <div key={tile.label} className={`rounded-xl border bg-white p-4 ${tile.alert ? "border-rose-200" : "border-slate-200"}`}>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{tile.label}</p>
+            <p className={`mt-1 text-2xl font-semibold ${tile.alert ? "text-rose-600" : "text-slate-900"}`}>{tile.value ?? "–"}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 w-fit">
+      <div className="flex gap-6 border-b border-slate-200" role="tablist">
         {[
           { value: "reports", label: `Reports${stats?.pendingReports ? ` (${stats.pendingReports})` : ""}` },
           { value: "discussions", label: "All discussions" },
@@ -71,10 +67,11 @@ export default function ManageDoubts() {
           <button
             key={tab.value}
             type="button"
+            role="tab"
             onClick={() => setView(tab.value)}
-            aria-pressed={view === tab.value}
-            className={`px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition border ${
-              view === tab.value ? "bg-white text-slate-950 border-slate-200 shadow-2xs" : "text-slate-500 hover:text-slate-900 border-transparent"
+            aria-selected={view === tab.value}
+            className={`-mb-px border-b-2 pb-2.5 text-[13px] font-medium transition-colors cursor-pointer ${
+              view === tab.value ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             {tab.label}
@@ -136,9 +133,7 @@ function ReportsPanel({ onChanged }) {
               setPage(1);
             }}
             aria-pressed={status === tab.value}
-            className={`px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer transition ${
-              status === tab.value ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-            }`}
+            className={`${tabClass} ${status === tab.value ? tabOn : tabOff}`}
           >
             {tab.label}
           </button>
@@ -146,34 +141,34 @@ function ReportsPanel({ onChanged }) {
       </div>
 
       {loading ? (
-        <div className="h-28 rounded-2xl border border-slate-200 bg-white animate-pulse" />
+        <div className="h-28 rounded-xl border border-slate-200 bg-white animate-pulse" />
       ) : reports.length === 0 ? (
-        <div className="p-8 rounded-2xl border border-dashed border-slate-300 bg-white text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
           {status === "PENDING" ? "Nothing to review. All clear." : "No reports here."}
         </div>
       ) : (
         <ul className="space-y-3">
           {reports.map((report) => (
-            <li key={report.id} className="p-4 rounded-2xl border border-slate-200 bg-white shadow-xs space-y-3">
+            <li key={report.id} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
               <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="px-2 py-0.5 rounded-md border bg-slate-50 border-slate-200 text-slate-700 font-bold uppercase tracking-wider text-[10px]">
+                <span className={`${TAG} bg-slate-100 text-slate-700`}>
                   {report.targetType === "DOUBT" ? "Doubt" : "Answer"}
                 </span>
                 {report.targetHidden && (
-                  <span className="px-2 py-0.5 rounded-md border bg-rose-50 border-rose-200 text-rose-700 font-bold uppercase tracking-wider text-[10px]">Hidden</span>
+                  <span className={`${TAG} bg-rose-50 text-rose-700`}>Hidden</span>
                 )}
                 <span className="text-slate-500">
-                  reported by <b className="text-slate-700">{report.reporter?.displayName || "Unknown"}</b> · {timeAgo(report.createdAt)}
+                  reported by <span className="font-medium text-slate-700">{report.reporter?.displayName || "Unknown"}</span> · {timeAgo(report.createdAt)}
                 </span>
               </div>
 
               <p className="text-sm text-slate-800">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mr-2">Reason</span>
+                <span className="mr-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Reason</span>
                 {report.reason}
               </p>
 
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <p className="text-xs font-bold text-slate-900">{report.threadTitle}</p>
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <p className="text-xs font-medium text-slate-900">{report.threadTitle}</p>
                 <p className="text-xs text-slate-600 mt-1">{report.targetExcerpt || "(no text)"}</p>
                 <p className="text-[11px] text-slate-400 mt-1.5">posted by {report.targetAuthor?.displayName || "Unknown"}</p>
               </div>
@@ -212,6 +207,7 @@ function DiscussionsPanel({ onChanged }) {
   const [doubts, setDoubts] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -241,8 +237,9 @@ function DiscussionsPanel({ onChanged }) {
     }
   };
 
-  const remove = (doubt) => {
-    if (!window.confirm(`Permanently delete "${doubt.title}" and all its answers?`)) return;
+  const remove = () => {
+    const doubt = deleting;
+    setDeleting(null);
     run(() => doubtApi.deleteDoubt(doubt.id));
   };
 
@@ -259,27 +256,27 @@ function DiscussionsPanel({ onChanged }) {
           }}
           placeholder="Search discussions…"
           aria-label="Search discussions"
-          className="w-full border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[var(--color-secondary)] bg-white"
+          className={`${inputClass} pl-9`}
         />
       </div>
 
       {loading ? (
-        <div className="h-28 rounded-2xl border border-slate-200 bg-white animate-pulse" />
+        <div className="h-28 rounded-xl border border-slate-200 bg-white animate-pulse" />
       ) : doubts.length === 0 ? (
-        <div className="p-8 rounded-2xl border border-dashed border-slate-300 bg-white text-center text-sm text-slate-500">No discussions found.</div>
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No discussions found.</div>
       ) : (
         <ul className="space-y-3">
           {doubts.map((doubt) => (
-            <li key={doubt.id} className={`p-4 rounded-2xl border border-slate-200 shadow-xs space-y-2.5 ${doubt.isHidden ? "bg-slate-50" : "bg-white"}`}>
+            <li key={doubt.id} className={`space-y-2.5 rounded-xl border border-slate-200 p-4 ${doubt.isHidden ? "bg-slate-50" : "bg-white"}`}>
               <div className="flex flex-wrap items-center gap-1.5">
                 <DoubtBadges doubt={doubt} />
                 {doubt.pendingReports > 0 && (
-                  <span className="px-2 py-0.5 rounded-md border bg-rose-50 border-rose-200 text-rose-700 font-bold uppercase tracking-wider text-[10px]">
+                  <span className={`${TAG} bg-rose-50 text-rose-700`}>
                     {doubt.pendingReports} {doubt.pendingReports === 1 ? "report" : "reports"}
                   </span>
                 )}
               </div>
-              <Link to={`/dashboard/doubts/${doubt.id}`} className="block text-sm font-bold text-slate-900 hover:text-[var(--color-secondary)]">
+              <Link to={`/dashboard/doubts/${doubt.id}`} className="block text-[15px] font-semibold text-slate-900 hover:text-[var(--color-secondary)]">
                 {doubt.title}
               </Link>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -298,7 +295,7 @@ function DiscussionsPanel({ onChanged }) {
                 <button type="button" className={BTN} onClick={() => run(() => doubtApi.moderateDoubt(doubt.id, { isHidden: !doubt.isHidden }))}>
                   {doubt.isHidden ? <Eye size={13} /> : <EyeOff size={13} />} {doubt.isHidden ? "Unhide" : "Hide"}
                 </button>
-                <button type="button" className={BTN_DANGER} onClick={() => remove(doubt)}>
+                <button type="button" className={BTN_DANGER} onClick={() => setDeleting(doubt)}>
                   <Trash2 size={13} /> Delete
                 </button>
               </div>
@@ -308,6 +305,19 @@ function DiscussionsPanel({ onChanged }) {
       )}
 
       <Pager page={page} totalPages={totalPages} onChange={setPage} />
+
+      {deleting && (
+        <Modal
+          title="Delete this discussion?"
+          onClose={() => setDeleting(null)}
+          footer={<>
+            <button type="button" onClick={() => setDeleting(null)} className={outlineButton}>Cancel</button>
+            <button type="button" onClick={remove} className={dangerButton}><Trash2 size={14} aria-hidden="true" /> Delete</button>
+          </>}
+        >
+          <p className="text-sm text-slate-600">"<span className="font-medium text-slate-900">{deleting.title}</span>" and all its answers will be deleted for good.</p>
+        </Modal>
+      )}
     </div>
   );
 }

@@ -35,13 +35,14 @@ import ManageResources from "./pages/admin/ManageResources.jsx";
 import ManageAnnouncement from "./pages/admin/ManageAnnouncement.jsx";
 import { Toaster } from "react-hot-toast";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-import ChooseResource from "./pages/student/ChooseResource.jsx";
-import CourseResources from "./pages/student/courseResources.jsx";
+import CoursePage from "./pages/student/courses/CoursePage.jsx";
 import SignIn from "./pages/Login/page.jsx";
 import SignUp from "./pages/Signup/page.jsx";
 import DevTeam from "./pages/Developers/page.jsx";
 import AdminTeam from "./pages/adminSection/page.jsx";
-import CareerVault from "./pages/CareerVaultuser/index.jsx";
+import ExperiencesPage from "./pages/CareerVault/ExperiencesPage.jsx";
+import ExperiencePage from "./pages/CareerVault/ExperiencePage.jsx";
+import ShareExperiencePage from "./pages/CareerVault/ShareExperiencePage.jsx";
 import JobsPage from "./pages/Careers/JobsPage.jsx";
 import JobDetailPage from "./pages/Careers/JobDetailPage.jsx";
 import CompaniesPage from "./pages/Careers/CompaniesPage.jsx";
@@ -56,7 +57,8 @@ import ScholarshipDetails from "./pages/FinanceVault/ScholarshipDetails.jsx";
 import FinanceDashboard from "./pages/FinanceVault/admin/Dashboard.jsx";
 import AddScholarship from "./pages/FinanceVault/admin/AddScholarship.jsx";
 import EditScholarship from "./pages/FinanceVault/admin/EditScholarship.jsx";
-import LevelUp from "./pages/student/LevelUp.jsx";
+import RoadmapsPage from "./pages/LevelUp/RoadmapsPage.jsx";
+import ChapterPage from "./pages/LevelUp/ChapterPage.jsx";
 import ManageRoadmap from "./pages/admin/ManageRoadmap.jsx";
 import CareersCompanies from "./pages/admin/careers/Companies.jsx";
 import CareersReviewQueue from "./pages/admin/careers/ReviewQueue.jsx";
@@ -77,7 +79,8 @@ import DoubtForum from "./pages/DoubtForum/index.jsx";
 import AskDoubt from "./pages/DoubtForum/AskDoubt.jsx";
 import DoubtThread from "./pages/DoubtForum/DoubtThread.jsx";
 import ManageDoubts from "./pages/admin/ManageDoubts.jsx";
-import MyProfile from "./pages/Profile/index.jsx";
+import ProfileSettings from "./pages/Settings/ProfileSettings.jsx";
+import NotificationsSettings from "./pages/Settings/NotificationsSettings.jsx";
 import ProfilePrompt from "./components/profile/ProfilePrompt.jsx";
 
 
@@ -99,6 +102,15 @@ const NotFoundPage = () => (
   </div>
 );
 
+// Settings pages, mounted under both /dashboard and /admin so admins keep their current view.
+const settingsRoutes = (
+  <Route path="settings">
+    <Route index element={<Navigate to="profile" replace />} />
+    <Route path="profile" element={<ProfileSettings />} />
+    <Route path="notifications" element={<NotificationsSettings />} />
+  </Route>
+);
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -114,7 +126,8 @@ const AppRoutes = () => {
       <Route path="/login" element={<SignIn />} />
       <Route path="/register" element={<SignUp />} />
       <Route path="/login-with-roll" element={<VerifyRoll />} />
-      <Route path="/profile" element={<ProtectedRoute><MyProfile /></ProtectedRoute>} />
+      {/* Profile now lives in dashboard settings; keep old /profile links working. */}
+      <Route path="/profile" element={<Navigate to="/dashboard/settings/profile" replace />} />
 
       {/* student  */}
       <Route
@@ -126,14 +139,14 @@ const AppRoutes = () => {
         }
       >
         <Route index element={<Navigate to="courses" replace />} />
-        <Route path="courses" element={<MyCourses />}>
-          <Route path=":id" element={<ChooseResource />}>
-            <Route path=":key" element={<CourseResources />} />
-          </Route>
-        </Route>
+        <Route path="courses" element={<MyCourses />} />
+        <Route path="courses/:id" element={<CoursePage />} />
+        <Route path="courses/:id/:key" element={<CoursePage />} />
      <Route path="announcements" element={<Announcements />} />
 
-<Route path="career-vault" element={<CareerVault />} />
+<Route path="career-vault" element={<ExperiencesPage />} />
+<Route path="career-vault/experiences/:id" element={<ExperiencePage />} />
+<Route path="career-vault/share" element={<ShareExperiencePage />} />
 <Route path="career-vault/jobs" element={<JobsPage />} />
 <Route path="career-vault/jobs/:id" element={<JobDetailPage />} />
 <Route path="career-vault/companies" element={<CompaniesPage />} />
@@ -153,8 +166,9 @@ const AppRoutes = () => {
   element={<ScholarshipDetails />}
 />
 
-<Route path="level-up" element={<LevelUp />} />
-<Route path="level-up/:roadmapSlug/:chapterSlug" element={<LevelUp />} />
+{settingsRoutes}
+<Route path="level-up" element={<RoadmapsPage />} />
+<Route path="level-up/:roadmapSlug/:chapterSlug" element={<ChapterPage />} />
 
         {/* ACC Wiki: doubt forum */}
         <Route path="doubts" element={<DoubtForum />} />
@@ -352,6 +366,7 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         />
+        {settingsRoutes}
       </Route>
       <Route path="*" element={<NotFoundPage />} />
      

@@ -4,9 +4,9 @@ import DraftInput from "./DraftInput";
 import CompanyPicker from "./CompanyPicker";
 import { TYPES, WORK_MODES, SORTS, SEASONS, DURATIONS, MY_STATUSES, hasAnyFilter } from "../lib/filters";
 
-const label = "block text-xs font-semibold text-slate-600 mb-1.5";
-const group = "text-[10px] font-bold uppercase tracking-wider text-slate-500";
-const select = "w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-[var(--color-primary)] bg-sky-50/50 focus:outline-none focus:border-[var(--color-secondary)] transition cursor-pointer";
+const label = "mb-1.5 block text-[13px] font-medium text-slate-700";
+const group = "text-[13px] font-medium text-slate-700";
+const select = "w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-900 placeholder-slate-400 outline-none focus:border-[var(--color-secondary)] focus:ring-1 focus:ring-[var(--color-secondary)] cursor-pointer";
 
 // search: URLSearchParams; onChange({ key: value }); meta: the list response's meta (for counts).
 export default function JobFilters({ search, onChange, meta, onClear }) {
@@ -22,9 +22,9 @@ export default function JobFilters({ search, onChange, meta, onClear }) {
   const payFilter = Boolean(get("minStipend") || get("minCtcLpa"));
 
   return (
-    <section aria-labelledby="filters-title" className="p-5 rounded-2xl border border-slate-200 bg-white/95 shadow-xs space-y-5">
+    <section aria-labelledby="filters-title" className="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex items-center justify-between">
-        <h2 id="filters-title" className="flex items-center gap-2 text-sm font-bold text-[var(--color-primary)]">
+        <h2 id="filters-title" className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <SlidersHorizontal size={16} className="text-[var(--color-secondary)]" aria-hidden="true" /> Filters
         </h2>
         {hasAnyFilter(search) && (
@@ -43,9 +43,9 @@ export default function JobFilters({ search, onChange, meta, onClear }) {
               type="button"
               aria-pressed={type === t.value}
               onClick={() => onChange({ type: t.value, ...(t.value === "INTERNSHIP" ? { minCtcLpa: "" } : t.value === "FULL_TIME" ? { minStipend: "", season: "", minDurationMonths: "" } : {}) })}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${type === t.value
-                ? "bg-[var(--color-secondary-light)] border-blue-200 text-[var(--color-secondary)]"
-                : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"}`}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${type === t.value
+                ? "bg-slate-900 text-white"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"}`}
             >
               {t.label}
             </button>

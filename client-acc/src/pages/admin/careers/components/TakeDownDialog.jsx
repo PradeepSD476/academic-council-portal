@@ -55,7 +55,7 @@ export default function TakeDownDialog({ posting, onClose, onDone }) {
       <fieldset className="mt-4 space-y-1.5">
         <legend className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reason</legend>
         {REASONS.map((r) => (
-          <label key={r.value} className={`flex items-start gap-2.5 px-3 py-2 rounded-xl border cursor-pointer ${reason === r.value ? "border-[var(--color-secondary)] bg-sky-50/60" : "border-slate-200 hover:bg-slate-50"}`}>
+          <label key={r.value} className={`flex items-start gap-2.5 px-3 py-2 rounded-xl border cursor-pointer ${reason === r.value ? "border-[var(--color-secondary)] bg-sky-50" : "border-slate-200 hover:bg-slate-50"}`}>
             <input type="radio" name="take-down-reason" value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} className="mt-0.5 accent-[var(--color-secondary)]" />
             <span>
               <span className="block text-sm font-semibold text-slate-800">{r.label}</span>

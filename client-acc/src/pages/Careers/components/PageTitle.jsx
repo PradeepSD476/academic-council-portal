@@ -1,13 +1,10 @@
-// The Career Vault page header with the accent bar (Design §3), plus an optional action on the right.
+// The Career Vault page header: title, grey subtitle and an optional action on the right.
 export default function PageTitle({ title, subtitle, action }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
       <div className="min-w-0">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-[3px] h-6 bg-[var(--color-secondary)] rounded-full shadow-[0_0_8px_var(--color-secondary)]" />
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[var(--color-primary)] tracking-tight break-words">{title}</h1>
-        </div>
-        {subtitle && <p className="text-slate-500 text-sm ml-4">{subtitle}</p>}
+        <h1 className="break-words text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
+        {subtitle && <p className="mt-1 text-[13px] text-slate-500">{subtitle}</p>}
       </div>
       {action}
     </div>
