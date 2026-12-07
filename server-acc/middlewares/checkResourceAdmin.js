@@ -1,9 +1,14 @@
 export const checkResourceAdmin = async (req, res, next) => {
     const user = req.user;
     try {
-        console.log("CHECKPOINT", user)
+        if (!user || !user.role) {
+            return res.status(401).json({
+                success: false,
+                error: "UNAUTHORISED",
+                message: "Not Authenticated, Login Required..."
+            });
+        }
         const role = user.role;
-        console.log("CHECKPOINT", role)
         const allowedRoles = ['RESOURCE_ADMIN', 'SUPER_ADMIN', 'FACULTY']
         if(allowedRoles.includes(role)){
             next();

@@ -13,16 +13,13 @@ import {
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import AuthContext from "../../context/auth/authContext";
 import UserAvatar from "../profile/UserAvatar";
+import { RESEARCH_ADMIN_ROLES, getRoleDefaultPath } from "../../config/roles";
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [dropdown, setDropdown] = useState(false);
   const { user, logout, isAuthenticated } = useContext(AuthContext);
-  const canManageResearch = [
-    "SUPER_ADMIN",
-    "FACULTY",
-    "RESEARCH_ADMIN",
-  ].includes(user?.role);
+  const canManageResearch = RESEARCH_ADMIN_ROLES.includes(user?.role);
   const dropdownRef = useRef(null);
 
   const location = useLocation();
@@ -42,11 +39,7 @@ function Navbar() {
     navigate("/login");
   };
 
-  const getDashboardPath = () => {
-    if (user?.role === "FACULTY") return "/admin/dashboard";
-    if (user?.role === "RESEARCH_ADMIN") return "/admin/research-vault";
-    return "/dashboard/courses";
-  };
+  const getDashboardPath = () => getRoleDefaultPath(user?.role);
 
   // Close dropdown when clicking outside
   useEffect(() => {

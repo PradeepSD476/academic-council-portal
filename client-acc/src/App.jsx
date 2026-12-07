@@ -1,6 +1,21 @@
-import React from "react";
+import React, { useContext } from "react";
 import VerifyRoll from "./pages/Login/VerifyRoll.jsx";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Navigate, Link } from "react-router-dom";
+import AuthContext from "./context/auth/authContext.jsx";
+import {
+  ALL_ROLES,
+  ADMIN_ROLES,
+  OVERVIEW_ADMIN_ROLES,
+  COURSE_ADMIN_ROLES,
+  USER_VIEW_ROLES,
+  ANNOUNCEMENT_ADMIN_ROLES,
+  CAREER_ADMIN_ROLES,
+  FINANCE_ADMIN_ROLES,
+  RESEARCH_ADMIN_ROLES,
+  ROADMAP_ADMIN_ROLES,
+  DOUBT_ADMIN_ROLES,
+  getRoleDefaultPath,
+} from "./config/roles.js";
 import Navbar from "./components/layout/navbar.jsx";
 import Footer from "./components/layout/footer.jsx";
 import AuroraBackground from "./components/layout/AuroraBackground.jsx";
@@ -66,6 +81,24 @@ import MyProfile from "./pages/Profile/index.jsx";
 import ProfilePrompt from "./components/profile/ProfilePrompt.jsx";
 
 
+const AdminIndexRedirect = () => {
+  const { user } = useContext(AuthContext);
+  return <Navigate to={getRoleDefaultPath(user?.role)} replace />;
+};
+
+const NotFoundPage = () => (
+  <div className="min-h-[60vh] flex flex-col items-center justify-center p-10 text-center gap-4">
+    <h1 className="text-3xl font-extrabold text-slate-900">404</h1>
+    <p className="text-slate-500 text-sm">The page you are looking for does not exist.</p>
+    <Link
+      to="/"
+      className="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+    >
+      Go Home
+    </Link>
+  </div>
+);
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -87,22 +120,12 @@ const AppRoutes = () => {
       <Route
         path="/dashboard"
         element={
-          <ProtectedRoute
-        roles={[
-          "STUDENT",
-              "SUPER_ADMIN",
-              "ANNOUNCEMENT_ADMIN",
-              "RESOURCE_ADMIN",
-              "FACULTY",
-              "CAREER_ADMIN",
-              "FINANCE_ADMIN",
-              "RESEARCH_ADMIN",
-              ]}
-          >
+          <ProtectedRoute roles={ALL_ROLES}>
             <DashboardLayout />
-           </ProtectedRoute>
+          </ProtectedRoute>
         }
       >
+        <Route index element={<Navigate to="courses" replace />} />
         <Route path="courses" element={<MyCourses />}>
           <Route path=":id" element={<ChooseResource />}>
             <Route path=":key" element={<CourseResources />} />
@@ -144,27 +167,17 @@ const AppRoutes = () => {
       <Route
         path="/admin"
         element={
-          <ProtectedRoute
-            roles={[
-              "SUPER_ADMIN",
-              "ANNOUNCEMENT_ADMIN",
-              "RESOURCE_ADMIN",
-              "FACULTY",
-                "CAREER_ADMIN",
-              "FINANCE_ADMIN",
-              "RESEARCH_ADMIN",
-
-            ]}
-          >
+          <ProtectedRoute roles={ADMIN_ROLES}>
             <DashboardLayout />
-            </ProtectedRoute>
+          </ProtectedRoute>
         }
       >
+        <Route index element={<AdminIndexRedirect />} />
 
         <Route
           path="research-vault"
           element={
-            <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY", "RESEARCH_ADMIN"]}>
+            <ProtectedRoute roles={RESEARCH_ADMIN_ROLES}>
               <ResearchVaultAdmin />
             </ProtectedRoute>
           }
@@ -172,7 +185,7 @@ const AppRoutes = () => {
         <Route
           path="research-vault/experiences/:experienceId"
           element={
-            <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY", "RESEARCH_ADMIN"]}>
+            <ProtectedRoute roles={RESEARCH_ADMIN_ROLES}>
               <ExperienceDetail />
             </ProtectedRoute>
           }
@@ -180,9 +193,7 @@ const AppRoutes = () => {
         <Route
           path="dashboard"
           element={
-            <ProtectedRoute
-              roles={["SUPER_ADMIN", "ANNOUNCEMENT_ADMIN", "RESOURCE_ADMIN", "FACULTY"]}
-            >
+            <ProtectedRoute roles={OVERVIEW_ADMIN_ROLES}>
               <AdminDashboard />
             </ProtectedRoute>
           }
@@ -190,9 +201,7 @@ const AppRoutes = () => {
         <Route
           path="manage-courses"
           element={
-            <ProtectedRoute
-              roles={["SUPER_ADMIN", "RESOURCE_ADMIN", "FACULTY"]}
-            >
+            <ProtectedRoute roles={COURSE_ADMIN_ROLES}>
               <ManageCourses />
              </ProtectedRoute>
           }
@@ -200,7 +209,7 @@ const AppRoutes = () => {
         <Route
           path="manage-users"
           element={
-            <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY"]}>
+            <ProtectedRoute roles={USER_VIEW_ROLES}>
               <ManageUsers />
              </ProtectedRoute>
           }
@@ -208,9 +217,7 @@ const AppRoutes = () => {
         <Route
           path="manage-resources"
           element={
-            <ProtectedRoute
-              roles={["SUPER_ADMIN", "RESOURCE_ADMIN", "FACULTY"]}
-            >
+            <ProtectedRoute roles={COURSE_ADMIN_ROLES}>
               <ManageResources />
              </ProtectedRoute>
           }
@@ -218,9 +225,7 @@ const AppRoutes = () => {
         <Route
           path="manage-announcements"
           element={
-            <ProtectedRoute
-              roles={["SUPER_ADMIN", "ANNOUNCEMENT_ADMIN", "FACULTY"]}
-            >
+            <ProtectedRoute roles={ANNOUNCEMENT_ADMIN_ROLES}>
               <ManageAnnouncement />
             </ProtectedRoute>
           }
@@ -228,9 +233,7 @@ const AppRoutes = () => {
         <Route
           path="manage-posts"
           element={
-            <ProtectedRoute
-              roles={["SUPER_ADMIN", "ANNOUNCEMENT_ADMIN", "FACULTY", "CAREER_ADMIN"]}
-            >
+            <ProtectedRoute roles={CAREER_ADMIN_ROLES}>
               <ManagePost />
             </ProtectedRoute>
           }
@@ -238,9 +241,7 @@ const AppRoutes = () => {
         <Route
           path="editor"
           element={
-            <ProtectedRoute
-              roles={["SUPER_ADMIN", "ANNOUNCEMENT_ADMIN", "FACULTY", "CAREER_ADMIN"]}
-            >
+            <ProtectedRoute roles={CAREER_ADMIN_ROLES}>
               <AdminPostEditor />
             </ProtectedRoute>
           }
@@ -248,9 +249,7 @@ const AppRoutes = () => {
          <Route
   path="finance-vault"
   element={
-    <ProtectedRoute
-      roles={["SUPER_ADMIN", "FINANCE_ADMIN"]}
-    >
+    <ProtectedRoute roles={FINANCE_ADMIN_ROLES}>
       <FinanceDashboard />
     </ProtectedRoute>
   }
@@ -259,9 +258,7 @@ const AppRoutes = () => {
 <Route
   path="finance-vault/add"
   element={
-    <ProtectedRoute
-      roles={["SUPER_ADMIN", "FINANCE_ADMIN"]}
-    >
+    <ProtectedRoute roles={FINANCE_ADMIN_ROLES}>
       <AddScholarship />
     </ProtectedRoute>
   }
@@ -270,9 +267,7 @@ const AppRoutes = () => {
 <Route
   path="finance-vault/edit/:id"
   element={
-    <ProtectedRoute
-      roles={["SUPER_ADMIN", "FINANCE_ADMIN"]}
-    >
+    <ProtectedRoute roles={FINANCE_ADMIN_ROLES}>
       <EditScholarship />
     </ProtectedRoute>
   }
@@ -280,7 +275,7 @@ const AppRoutes = () => {
 <Route
   path="level-up"
   element={
-    <ProtectedRoute roles={["SUPER_ADMIN", "ANNOUNCEMENT_ADMIN", "RESOURCE_ADMIN", "FACULTY", "CAREER_ADMIN", "FINANCE_ADMIN", "RESEARCH_ADMIN"]}>
+    <ProtectedRoute roles={ROADMAP_ADMIN_ROLES}>
       <ManageRoadmap />
     </ProtectedRoute>
   }
@@ -288,7 +283,7 @@ const AppRoutes = () => {
 <Route
   path="careers/companies"
   element={
-    <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY", "CAREER_ADMIN"]}>
+    <ProtectedRoute roles={CAREER_ADMIN_ROLES}>
       <CareersCompanies />
     </ProtectedRoute>
   }
@@ -296,7 +291,7 @@ const AppRoutes = () => {
 <Route
   path="careers/review"
   element={
-    <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY", "CAREER_ADMIN"]}>
+    <ProtectedRoute roles={CAREER_ADMIN_ROLES}>
       <CareersReviewQueue />
     </ProtectedRoute>
   }
@@ -304,7 +299,7 @@ const AppRoutes = () => {
 <Route
   path="careers/postings"
   element={
-    <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY", "CAREER_ADMIN"]}>
+    <ProtectedRoute roles={CAREER_ADMIN_ROLES}>
       <CareersAllPostings />
     </ProtectedRoute>
   }
@@ -312,7 +307,7 @@ const AppRoutes = () => {
 <Route
   path="careers/new"
   element={
-    <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY", "CAREER_ADMIN"]}>
+    <ProtectedRoute roles={CAREER_ADMIN_ROLES}>
       <CareersManualPosting />
     </ProtectedRoute>
   }
@@ -320,7 +315,7 @@ const AppRoutes = () => {
 <Route
   path="careers/sources"
   element={
-    <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY", "CAREER_ADMIN"]}>
+    <ProtectedRoute roles={CAREER_ADMIN_ROLES}>
       <CareersSources />
     </ProtectedRoute>
   }
@@ -328,7 +323,7 @@ const AppRoutes = () => {
 <Route
   path="careers/activity"
   element={
-    <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY", "CAREER_ADMIN"]}>
+    <ProtectedRoute roles={CAREER_ADMIN_ROLES}>
       <CareersActivityLog />
     </ProtectedRoute>
   }
@@ -336,7 +331,7 @@ const AppRoutes = () => {
 <Route
   path="careers/ops"
   element={
-    <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY", "CAREER_ADMIN"]}>
+    <ProtectedRoute roles={CAREER_ADMIN_ROLES}>
       <CareersOperations />
     </ProtectedRoute>
   }
@@ -344,7 +339,7 @@ const AppRoutes = () => {
 <Route
   path="careers/backfill"
   element={
-    <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY", "CAREER_ADMIN"]}>
+    <ProtectedRoute roles={CAREER_ADMIN_ROLES}>
       <CareersBackfill />
     </ProtectedRoute>
   }
@@ -352,12 +347,13 @@ const AppRoutes = () => {
         <Route
           path="manage-doubts"
           element={
-            <ProtectedRoute roles={["SUPER_ADMIN", "FACULTY"]}>
+            <ProtectedRoute roles={DOUBT_ADMIN_ROLES}>
               <ManageDoubts />
             </ProtectedRoute>
           }
         />
       </Route>
+      <Route path="*" element={<NotFoundPage />} />
      
     </Routes>
   );

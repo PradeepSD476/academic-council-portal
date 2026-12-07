@@ -211,26 +211,49 @@ export const deleteResource = async (req, res) => {
 }
 
 export const editResource = async (req, res) => {
-    const resourceId = req.params.id;
+    const resourceId = parseInt(req.params.id, 10);
     const updates = req.body;
-    if (!resourceId) {
+    if (!resourceId || Number.isNaN(resourceId) || resourceId < 1) {
         return res.status(400).json({
             success: false,
             error: "BadRequest",
             message: "Resource ID is required."
         })
     }
-    if (!updates) {
+    if (!updates || typeof updates !== 'object') {
         return res.status(400).json({
             success: false,
             error: "BadRequest",
             message: "No update fields provided."
         })
     }
+    const allowedUpdates = {};
+    if (Object.prototype.hasOwnProperty.call(updates, 'title')) allowedUpdates.title = updates.title;
+    if (Object.prototype.hasOwnProperty.call(updates, 'description')) allowedUpdates.description = updates.description;
+    if (Object.prototype.hasOwnProperty.call(updates, 'filePath')) allowedUpdates.filePath = updates.filePath;
+    if (Object.prototype.hasOwnProperty.call(updates, 'resourceType')) allowedUpdates.resourceType = updates.resourceType;
+    if (Object.prototype.hasOwnProperty.call(updates, 'courseId') && updates.courseId !== undefined) {
+        const parsedCourseId = parseInt(updates.courseId, 10);
+        if (Number.isNaN(parsedCourseId) || parsedCourseId < 1) {
+            return res.status(400).json({
+                success: false,
+                error: "BadRequest",
+                message: "Invalid courseId."
+            });
+        }
+        allowedUpdates.courseId = parsedCourseId;
+    }
+    if (Object.keys(allowedUpdates).length === 0) {
+        return res.status(400).json({
+            success: false,
+            error: "BadRequest",
+            message: "No valid update fields provided."
+        });
+    }
     try {
         const resource = await prisma.resource.findUnique({
             where: {
-                id: parseInt(resourceId),
+                id: resourceId,
             }
         })
         if (!resource) {
@@ -242,9 +265,9 @@ export const editResource = async (req, res) => {
         }
         const updateResource = await prisma.resource.update({
             where: {
-                id: parseInt(resourceId),
+                id: resourceId,
             },
-            data: updates
+            data: allowedUpdates
         })
         return res.status(201).json({
             success: true,

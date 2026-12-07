@@ -1,6 +1,7 @@
 import React, { useState, useContext, useEffect } from "react";
 import { Hash, ShieldCheck, ArrowRight, Sparkles } from "lucide-react";
 import AuthContext from "../../context/auth/authContext";
+import { getRoleDefaultPath } from "../../config/roles";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "react-hot-toast";
@@ -18,12 +19,8 @@ function VerifyRoll() {
       return;
     }
 
-    if (!loading && user?.rollNo) {
-      if (user?.role !== "FACULTY") {
-        navigate("/dashboard/courses");
-      } else {
-        navigate("/admin/dashboard");
-      }
+    if (!loading && user && (user?.rollNo || user?.role !== "STUDENT")) {
+      navigate(getRoleDefaultPath(user?.role));
     }
   }, [user, loading, navigate]);
 
@@ -59,7 +56,7 @@ function VerifyRoll() {
       }
 
       toast.success("Roll Verified Successfully!");
-      navigate("/dashboard/courses");
+      navigate(getRoleDefaultPath(user?.role));
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong!");

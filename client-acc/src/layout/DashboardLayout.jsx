@@ -25,27 +25,37 @@ import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useCareersStatus } from "../hooks/useCareersStatus";
 import ReviewCountBadge from "../pages/admin/careers/components/ReviewCountBadge";
 import NewJobsBadge from "../pages/Careers/components/NewJobsBadge";
+import {
+  OVERVIEW_ADMIN_ROLES,
+  COURSE_ADMIN_ROLES,
+  USER_VIEW_ROLES,
+  ANNOUNCEMENT_ADMIN_ROLES,
+  CAREER_ADMIN_ROLES,
+  FINANCE_ADMIN_ROLES,
+  RESEARCH_ADMIN_ROLES,
+  ROADMAP_ADMIN_ROLES,
+  DOUBT_ADMIN_ROLES,
+  isAdminRole,
+  getRoleDefaultPath,
+} from "../config/roles";
 
 export default function DashboardLayout() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isAdmin =
-    user?.role === "SUPER_ADMIN" ||
-    user?.role === "FACULTY" ||
-    user?.role === "ANNOUNCEMENT_ADMIN" ||
-    user?.role === "RESOURCE_ADMIN" ||
-    user?.role === "CAREER_ADMIN" ||
-    user?.role === "FINANCE_ADMIN" ||
-    user?.role === "RESEARCH_ADMIN";
-  const isCareerAdmin = user?.role === "CAREER_ADMIN";
-  const isFinanceAdmin = user?.role === "FINANCE_ADMIN";
-  const isResearchAdmin = user?.role === "RESEARCH_ADMIN";
-  const canManageResearch = ["SUPER_ADMIN", "FACULTY", "RESEARCH_ADMIN"].includes(user?.role);
-  const isSTUDENT = user?.role === "STUDENT";
-  const isFaculty = user?.role === "FACULTY";
-  const canManageCareers = ["SUPER_ADMIN", "FACULTY", "CAREER_ADMIN"].includes(user?.role);
+  const role = user?.role;
+  const isAdmin = isAdminRole(role);
+  const isSTUDENT = role === "STUDENT";
+  const canViewOverview = OVERVIEW_ADMIN_ROLES.includes(role);
+  const canManageCourses = COURSE_ADMIN_ROLES.includes(role);
+  const canViewUsers = USER_VIEW_ROLES.includes(role);
+  const canManageAnnouncements = ANNOUNCEMENT_ADMIN_ROLES.includes(role);
+  const canManageCareers = CAREER_ADMIN_ROLES.includes(role);
+  const canManageFinance = FINANCE_ADMIN_ROLES.includes(role);
+  const canManageResearch = RESEARCH_ADMIN_ROLES.includes(role);
+  const canManageRoadmap = ROADMAP_ADMIN_ROLES.includes(role);
+  const canManageDoubts = DOUBT_ADMIN_ROLES.includes(role);
   const careers = useCareersStatus(user?.id);
 
   const [open, setOpen] = useState(false);
@@ -54,11 +64,6 @@ export default function DashboardLayout() {
   useEffect(() => {
     if (window.innerWidth < 768) setOpen(false);
 
-    if (isFaculty) {
-      setViewRole("admin");
-      return;
-    }
-
     if (isAdmin) {
       if (location.pathname.startsWith("/admin")) {
         setViewRole("admin");
@@ -66,7 +71,7 @@ export default function DashboardLayout() {
         setViewRole("STUDENT");
       }
     }
-  }, [location.pathname, isAdmin, isFaculty, isCareerAdmin, isFinanceAdmin, isResearchAdmin]);
+  }, [location.pathname, isAdmin]);
 
   return (
     <div className="flex h-[calc(100vh-64px)] bg-[#F8FAFC] text-slate-800 relative overflow-hidden">
@@ -114,18 +119,12 @@ export default function DashboardLayout() {
 
         {/* User Card */}
         <div className="bg-gradient-to-br from-slate-50 via-white to-slate-50 rounded-xl mx-3.5 p-3.5 my-3 border border-slate-200/90 shadow-2xs relative">
-          {isAdmin && !isFaculty && (
+          {isAdmin && (
             <button
               onClick={() => {
                 const target =
                   viewRole === "STUDENT"
-                    ? isCareerAdmin
-                      ? "/admin/manage-posts"
-                      : isFinanceAdmin
-                        ? "/admin/finance-vault"
-                        : isResearchAdmin
-                          ? "/admin/research-vault"
-                        : "/admin/dashboard"
+                    ? getRoleDefaultPath(role)
                     : "/dashboard/courses";
                 setViewRole(viewRole === "STUDENT" ? "admin" : "STUDENT");
                 navigate(target);
@@ -148,11 +147,7 @@ export default function DashboardLayout() {
               <span className="inline-flex items-center gap-1 text-[9px] font-bold text-slate-700 mt-1 uppercase tracking-wider bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
                 <span>
-                  {isResearchAdmin
-                    ? viewRole === "admin"
-                      ? "Admin Mode"
-                      : "Student View"
-                    : isAdmin
+                  {isAdmin
                     ? viewRole === "admin"
                       ? "Admin Mode"
                       : "Student View"
@@ -233,102 +228,124 @@ export default function DashboardLayout() {
               </>
             )}
 
-          {isAdmin && !isCareerAdmin && !isFinanceAdmin && !isResearchAdmin && viewRole === "admin" && (
+          {isAdmin && viewRole === "admin" && (
             <>
               <p className="px-3 text-[10px] font-bold text-slate-400 uppercase my-2 tracking-wider">
-                Admin Panel
+                {role === "CAREER_ADMIN"
+                  ? "Career Admin"
+                  : role === "FINANCE_ADMIN"
+                    ? "Finance Admin"
+                    : role === "RESEARCH_ADMIN"
+                      ? "Research Admin"
+                      : "Admin Panel"}
               </p>
-              <SidebarItem
-                to="/admin/dashboard"
-                icon={<Layers size={16} />}
-                iconColor="text-indigo-600 bg-indigo-50 border-indigo-100"
-                label="Overview"
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/manage-courses"
-                icon={<BookOpen size={16} />}
-                iconColor="text-blue-600 bg-blue-50 border-blue-100"
-                label="Courses"
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/manage-users"
-                icon={<Users size={16} />}
-                iconColor="text-emerald-600 bg-emerald-50 border-emerald-100"
-                label="Users"
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/manage-resources"
-                icon={<Settings size={16} />}
-                iconColor="text-amber-600 bg-amber-50 border-amber-100"
-                label="Resources"
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/manage-announcements"
-                icon={<Bell size={16} />}
-                iconColor="text-rose-600 bg-rose-50 border-rose-100"
-                label="Announcements"
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/manage-posts"
-                icon={<Briefcase size={16} />}
-                iconColor="text-teal-600 bg-teal-50 border-teal-100"
-                label="Career Vault"
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/finance-vault"
-                icon={<Landmark size={16} />}
-                iconColor="text-purple-600 bg-purple-50 border-purple-100"
-                label="Finance Vault"
-                onClick={() => setOpen(false)}
-              />
-              {canManageResearch && <SidebarItem
-                to="/admin/research-vault"
-                icon={<FileSearch size={16} />}
-                iconColor="text-rose-700 bg-rose-50 border-rose-100"
-                label="Research Vault"
-                onClick={() => setOpen(false)}
-              />}
-              <SidebarItem
-                to="/admin/level-up"
-                icon={<TrendingUp size={16} />}
-                iconColor="text-blue-600 bg-blue-50 border-blue-100"
-                label="Level Up"
-                onClick={() => setOpen(false)}
-              />
-              {canManageCareers && (
+              {canViewOverview && (
                 <SidebarItem
-                  to="/admin/careers/review"
-                  icon={<ListChecks size={16} />}
-                  iconColor="text-teal-600 bg-teal-50 border-teal-100"
-                  label={<>Jobs Review<ReviewCountBadge /></>}
+                  to="/admin/dashboard"
+                  icon={<Layers size={16} />}
+                  iconColor="text-indigo-600 bg-indigo-50 border-indigo-100"
+                  label="Overview"
+                  onClick={() => setOpen(false)}
+                />
+              )}
+              {canManageCourses && (
+                <SidebarItem
+                  to="/admin/manage-courses"
+                  icon={<BookOpen size={16} />}
+                  iconColor="text-blue-600 bg-blue-50 border-blue-100"
+                  label="Courses"
+                  onClick={() => setOpen(false)}
+                />
+              )}
+              {canViewUsers && (
+                <SidebarItem
+                  to="/admin/manage-users"
+                  icon={<Users size={16} />}
+                  iconColor="text-emerald-600 bg-emerald-50 border-emerald-100"
+                  label="Users"
+                  onClick={() => setOpen(false)}
+                />
+              )}
+              {canManageCourses && (
+                <SidebarItem
+                  to="/admin/manage-resources"
+                  icon={<Settings size={16} />}
+                  iconColor="text-amber-600 bg-amber-50 border-amber-100"
+                  label="Resources"
+                  onClick={() => setOpen(false)}
+                />
+              )}
+              {canManageAnnouncements && (
+                <SidebarItem
+                  to="/admin/manage-announcements"
+                  icon={<Bell size={16} />}
+                  iconColor="text-rose-600 bg-rose-50 border-rose-100"
+                  label="Announcements"
                   onClick={() => setOpen(false)}
                 />
               )}
               {canManageCareers && (
                 <SidebarItem
-                  to="/admin/careers/companies"
-                  icon={<Building2 size={16} />}
+                  to="/admin/manage-posts"
+                  icon={<Briefcase size={16} />}
                   iconColor="text-teal-600 bg-teal-50 border-teal-100"
-                  label="Companies"
+                  label="Career Vault"
+                  onClick={() => setOpen(false)}
+                />
+              )}
+              {canManageFinance && (
+                <SidebarItem
+                  to="/admin/finance-vault"
+                  icon={<Landmark size={16} />}
+                  iconColor="text-purple-600 bg-purple-50 border-purple-100"
+                  label="Finance Vault"
+                  onClick={() => setOpen(false)}
+                />
+              )}
+              {canManageResearch && (
+                <SidebarItem
+                  to="/admin/research-vault"
+                  icon={<FileSearch size={16} />}
+                  iconColor="text-rose-700 bg-rose-50 border-rose-100"
+                  label="Research Vault"
+                  onClick={() => setOpen(false)}
+                />
+              )}
+              {canManageRoadmap && (
+                <SidebarItem
+                  to="/admin/level-up"
+                  icon={<TrendingUp size={16} />}
+                  iconColor="text-blue-600 bg-blue-50 border-blue-100"
+                  label="Level Up"
                   onClick={() => setOpen(false)}
                 />
               )}
               {canManageCareers && (
-                <SidebarItem
-                  to="/admin/careers/ops"
-                  icon={<Activity size={16} />}
-                  iconColor="text-teal-600 bg-teal-50 border-teal-100"
-                  label="Sources & Ops"
-                  onClick={() => setOpen(false)}
-                />
+                <>
+                  <SidebarItem
+                    to="/admin/careers/review"
+                    icon={<ListChecks size={16} />}
+                    iconColor="text-teal-600 bg-teal-50 border-teal-100"
+                    label={<>Jobs Review<ReviewCountBadge /></>}
+                    onClick={() => setOpen(false)}
+                  />
+                  <SidebarItem
+                    to="/admin/careers/companies"
+                    icon={<Building2 size={16} />}
+                    iconColor="text-teal-600 bg-teal-50 border-teal-100"
+                    label="Companies"
+                    onClick={() => setOpen(false)}
+                  />
+                  <SidebarItem
+                    to="/admin/careers/ops"
+                    icon={<Activity size={16} />}
+                    iconColor="text-teal-600 bg-teal-50 border-teal-100"
+                    label="Sources & Ops"
+                    onClick={() => setOpen(false)}
+                  />
+                </>
               )}
-              {(user?.role === "SUPER_ADMIN" || isFaculty) && (
+              {canManageDoubts && (
                 <SidebarItem
                   to="/admin/manage-doubts"
                   icon={<MessagesSquare size={16} />}
@@ -337,84 +354,6 @@ export default function DashboardLayout() {
                   onClick={() => setOpen(false)}
                 />
               )}
-            </>
-          )}
-
-          {isAdmin && isCareerAdmin && viewRole === "admin" && (
-            <>
-              <p className="px-3 text-[10px] font-bold text-slate-400 uppercase my-2 tracking-wider">
-                Career Admin
-              </p>
-              <SidebarItem
-                to="/admin/manage-posts"
-                icon={<Briefcase size={16} />}
-                iconColor="text-teal-600 bg-teal-50 border-teal-100"
-                label="Career Vault"
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/level-up"
-                icon={<TrendingUp size={16} />}
-                iconColor="text-blue-600 bg-blue-50 border-blue-100"
-                label="Level Up"
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/careers/review"
-                icon={<ListChecks size={16} />}
-                iconColor="text-teal-600 bg-teal-50 border-teal-100"
-                label={<>Jobs Review<ReviewCountBadge /></>}
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/careers/companies"
-                icon={<Building2 size={16} />}
-                iconColor="text-teal-600 bg-teal-50 border-teal-100"
-                label="Companies"
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/careers/ops"
-                icon={<Activity size={16} />}
-                iconColor="text-teal-600 bg-teal-50 border-teal-100"
-                label="Sources & Ops"
-                onClick={() => setOpen(false)}
-              />
-            </>
-          )}
-
-          {isAdmin && isFinanceAdmin && viewRole === "admin" && (
-            <>
-              <p className="px-3 text-[10px] font-bold text-slate-400 uppercase my-2 tracking-wider">
-                Finance Admin
-              </p>
-              <SidebarItem
-                to="/admin/finance-vault"
-                icon={<Landmark size={16} />}
-                iconColor="text-purple-600 bg-purple-50 border-purple-100"
-                label="Finance Vault"
-                onClick={() => setOpen(false)}
-              />
-              <SidebarItem
-                to="/admin/level-up"
-                icon={<TrendingUp size={16} />}
-                iconColor="text-blue-600 bg-blue-50 border-blue-100"
-                label="Level Up"
-                onClick={() => setOpen(false)}
-              />
-            </>
-          )}
-
-          {isResearchAdmin && viewRole === "admin" && (
-            <>
-              <p className="px-3 text-[10px] font-bold text-slate-400 uppercase my-2 tracking-wider">Research Admin</p>
-              <SidebarItem
-                to="/admin/research-vault"
-                icon={<FileSearch size={16} />}
-                iconColor="text-rose-700 bg-rose-50 border-rose-100"
-                label="Research Vault"
-                onClick={() => setOpen(false)}
-              />
             </>
           )}
         </nav>

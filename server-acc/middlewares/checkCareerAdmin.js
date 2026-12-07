@@ -1,5 +1,8 @@
 export const checkCareerAdmin = async (req, res, next) => {
     try {
+        if (!req.user || !req.user.role) {
+            return next(new Error("FORBIDDEN"));
+        }
 
         const allowedRoles = [
             'CAREER_ADMIN',

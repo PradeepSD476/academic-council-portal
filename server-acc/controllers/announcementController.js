@@ -139,16 +139,16 @@ export const deleteAnnouncement = async (req, res) => {
 }
 
 export const editAnnouncement = async (req, res) => {
-    const announcementId = req.params.id;
+    const announcementId = parseInt(req.params.id, 10);
     const updates = req.body;
-    if (!announcementId) {
+    if (!announcementId || Number.isNaN(announcementId) || announcementId < 1) {
         return res.status(400).json({
             success: false,
             error: "BadRequest",
             message: "Announcement ID is required."
         })
     }
-    if (!updates) {
+    if (!updates || typeof updates !== 'object') {
         return res.status(400).json({
             success: false,
             error: "BadRequest",
@@ -156,20 +156,36 @@ export const editAnnouncement = async (req, res) => {
         })
     }
     try {
-        //Added this part to check if updates has "type" attribute if not add GENERAl otherwise it remains same
-        const sanitizedUpdates = { ...updates };
-        if (Object.prototype.hasOwnProperty.call(sanitizedUpdates, "type")) {
-            sanitizedUpdates.type = typeof sanitizedUpdates.type === "string" && sanitizedUpdates.type.trim()
-                ? sanitizedUpdates.type.trim().toUpperCase()
+        const sanitizedUpdates = {};
+        if (Object.prototype.hasOwnProperty.call(updates, "title")) {
+            sanitizedUpdates.title = updates.title;
+        }
+        if (Object.prototype.hasOwnProperty.call(updates, "description")) {
+            sanitizedUpdates.description = updates.description;
+        }
+        if (Object.prototype.hasOwnProperty.call(updates, "isPinned")) {
+            sanitizedUpdates.isPinned = Boolean(updates.isPinned);
+        }
+        if (Object.prototype.hasOwnProperty.call(updates, "type")) {
+            sanitizedUpdates.type = typeof updates.type === "string" && updates.type.trim()
+                ? updates.type.trim().toUpperCase()
                 : "GENERAL";
         }
-        if (Object.prototype.hasOwnProperty.call(sanitizedUpdates, "filePath")) {
-            sanitizedUpdates.isFileAttached = !!sanitizedUpdates.filePath;
+        if (Object.prototype.hasOwnProperty.call(updates, "filePath")) {
+            sanitizedUpdates.filePath = updates.filePath || null;
+            sanitizedUpdates.isFileAttached = !!updates.filePath;
+        }
+        if (Object.keys(sanitizedUpdates).length === 0) {
+            return res.status(400).json({
+                success: false,
+                error: "BadRequest",
+                message: "No valid update fields provided."
+            });
         }
         
         const announcement = await prisma.announcement.findUnique({
             where: {
-                id: parseInt(announcementId),
+                id: announcementId,
             }
         })
         if (!announcement) {
@@ -181,7 +197,7 @@ export const editAnnouncement = async (req, res) => {
         }
         const updateAnnouncement = await prisma.announcement.update({
             where: {
-                id: parseInt(announcementId),
+                id: announcementId,
             },
             data: sanitizedUpdates
         })

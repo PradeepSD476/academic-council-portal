@@ -1,6 +1,13 @@
 export const checkAnnouncementAdmin = async (req, res, next) => {
     const user = req.user;
     try {
+        if (!user || !user.role) {
+            return res.status(401).json({
+                success: false,
+                error: "UNAUTHORISED",
+                message: "Not Authenticated, Login Required..."
+            });
+        }
         const role = user.role;
         const allowedRoles = ['ANNOUNCEMENT_ADMIN', 'SUPER_ADMIN', 'FACULTY']
         if(allowedRoles.includes(role)){

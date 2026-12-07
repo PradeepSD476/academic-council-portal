@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import AuthContext from "../../context/auth/authContext";
+import { canAccessAdminPath, getRoleDefaultPath } from "../../config/roles";
 import { Mail, Lock, GraduationCap, ArrowRight, Sparkles } from "lucide-react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -226,32 +227,19 @@ function SignIn() {
 
   useEffect(() => {
     if (user) {
-      if (!user.rollNo && user?.role !== 'FACULTY') navigate("/login-with-roll");
+      if (!user.rollNo && user?.role === "STUDENT") navigate("/login-with-roll");
       else {
         const from = location.state?.from?.pathname || location.state?.from;
-
-        const getRoleDefaultPath = (role) => {
-          if (role === "RESEARCH_ADMIN") return "/admin/research-vault";
-          if (role === "FINANCE_ADMIN") return "/admin/finance-vault";
-          if (role === "CAREER_ADMIN") return "/admin/manage-posts";
-          if (role === "FACULTY" || role === "SUPER_ADMIN" || role === "ANNOUNCEMENT_ADMIN" || role === "RESOURCE_ADMIN") {
-            return "/admin/dashboard";
-          }
-          return "/dashboard/courses";
-        };
+        const defaultPath = getRoleDefaultPath(user?.role);
 
         if (from) {
-          if ((from === "/admin" || from === "/admin/dashboard") && ["RESEARCH_ADMIN", "FINANCE_ADMIN", "CAREER_ADMIN"].includes(user?.role)) {
-            navigate(getRoleDefaultPath(user.role), { replace: true });
+          if (typeof from === "string" && from.startsWith("/admin") && (!canAccessAdminPath(user?.role, from) || from === "/admin" || from === "/admin/")) {
+            navigate(defaultPath, { replace: true });
           } else {
             navigate(from, { replace: true });
           }
-        } else if (["RESEARCH_ADMIN", "FINANCE_ADMIN", "CAREER_ADMIN"].includes(user?.role)) {
-          navigate(getRoleDefaultPath(user.role));
-        } else if (user?.role !== 'FACULTY') {
-          navigate("/dashboard/courses");
         } else {
-          navigate("/admin/dashboard");
+          navigate(defaultPath);
         }
       }
     }

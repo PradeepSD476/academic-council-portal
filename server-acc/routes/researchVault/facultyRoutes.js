@@ -14,9 +14,9 @@ import { checkResearchAdmin } from '../../middlewares/checkResearchAdmin.js';
 
 const router = express.Router();
 
-router.get('/', getFacultyProfiles);
-router.get('/openings/:id', getFacultyOpenings);
-router.get('/:id', getFacultyProfileById);
+router.get('/', optionalAuth, getFacultyProfiles);
+router.get('/openings/:id', optionalAuth, getFacultyOpenings);
+router.get('/:id', optionalAuth, getFacultyProfileById);
 router.post('/:id/view', optionalAuth, recordFacultyProfileView);
 router.post('/', checkAuth, checkResearchAdmin, createFacultyProfile);
 router.put('/:id', checkAuth, checkResearchAdmin, updateFacultyProfile);

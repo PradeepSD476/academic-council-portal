@@ -18,8 +18,10 @@ export const getFilePath = async ({ file, folder }) => {
             }),
             credentials: 'include'
         })
-        if(!response.ok){
-            console.error(response.error);
+        if (!response.ok) {
+            const errData = await response.json().catch(() => null);
+            toast.error(errData?.message || "Failed to prepare upload.");
+            console.error(errData || response.statusText);
             return;
         }
         const data = await response.json();

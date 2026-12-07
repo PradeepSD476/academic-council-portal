@@ -12,7 +12,6 @@ import userRoutes from './routes/user.js'
 import resourceRoutes from './routes/resource.js'
 import { ensureBucket } from './config/minio.js';
 import dashboardRoutes from './routes/dashboard.js'
-import { checkAuth } from './middlewares/checkAuth.js'
 import forumRoutes from './routes/forum.js'
 import financeVaultRoutes from './routes/financeVault.js'
 import roadmapRoutes from './routes/roadmap.js'
