@@ -77,7 +77,8 @@ import DoubtForum from "./pages/DoubtForum/index.jsx";
 import AskDoubt from "./pages/DoubtForum/AskDoubt.jsx";
 import DoubtThread from "./pages/DoubtForum/DoubtThread.jsx";
 import ManageDoubts from "./pages/admin/ManageDoubts.jsx";
-import MyProfile from "./pages/Profile/index.jsx";
+import ProfileSettings from "./pages/Settings/ProfileSettings.jsx";
+import NotificationsSettings from "./pages/Settings/NotificationsSettings.jsx";
 import ProfilePrompt from "./components/profile/ProfilePrompt.jsx";
 
 
@@ -99,6 +100,15 @@ const NotFoundPage = () => (
   </div>
 );
 
+// Settings pages, mounted under both /dashboard and /admin so admins keep their current view.
+const settingsRoutes = (
+  <Route path="settings">
+    <Route index element={<Navigate to="profile" replace />} />
+    <Route path="profile" element={<ProfileSettings />} />
+    <Route path="notifications" element={<NotificationsSettings />} />
+  </Route>
+);
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -114,7 +124,8 @@ const AppRoutes = () => {
       <Route path="/login" element={<SignIn />} />
       <Route path="/register" element={<SignUp />} />
       <Route path="/login-with-roll" element={<VerifyRoll />} />
-      <Route path="/profile" element={<ProtectedRoute><MyProfile /></ProtectedRoute>} />
+      {/* Profile now lives in dashboard settings; keep old /profile links working. */}
+      <Route path="/profile" element={<Navigate to="/dashboard/settings/profile" replace />} />
 
       {/* student  */}
       <Route
@@ -153,6 +164,7 @@ const AppRoutes = () => {
   element={<ScholarshipDetails />}
 />
 
+{settingsRoutes}
 <Route path="level-up" element={<LevelUp />} />
 <Route path="level-up/:roadmapSlug/:chapterSlug" element={<LevelUp />} />
 
@@ -352,6 +364,7 @@ const AppRoutes = () => {
             </ProtectedRoute>
           }
         />
+        {settingsRoutes}
       </Route>
       <Route path="*" element={<NotFoundPage />} />
      

@@ -6,7 +6,7 @@ import UserAvatar from "../../components/profile/UserAvatar";
 
 // The account button at the top of the sidebar and its menu: Settings, Switch view (admins) and
 // Log out. Keyboard: Enter/Space/ArrowDown opens, arrows move, Escape closes and returns focus.
-export default function SidebarUserMenu({ user, isAdmin, view, onSwitchView, onLogout, onNavigate }) {
+export default function SidebarUserMenu({ user, isAdmin, view, settingsPath, onSwitchView, onLogout, onNavigate }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
@@ -89,7 +89,7 @@ export default function SidebarUserMenu({ user, isAdmin, view, onSwitchView, onL
               </span>
             </div>
             <div className="my-1 h-px bg-slate-100" role="separator" />
-            <MenuItem icon={Settings} label="Settings" onSelect={run(() => { navigate("/profile"); onNavigate?.(); })} />
+            <MenuItem icon={Settings} label="Settings" onSelect={run(() => { navigate(settingsPath); onNavigate?.(); })} />
             {isAdmin && (
               <MenuItem
                 icon={Repeat}

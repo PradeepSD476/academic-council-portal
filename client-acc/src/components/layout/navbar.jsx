@@ -1,29 +1,22 @@
-import React, { useState, useContext, useEffect, useRef } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useState, useContext } from "react";
+import { Link, useLocation } from "react-router-dom";
 import {
   FiMenu,
   FiX,
-  FiLogOut,
   FiGrid,
-  FiChevronDown,
-  FiUser,
-  FiSettings,
   FiArrowRight,
 } from "react-icons/fi";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import AuthContext from "../../context/auth/authContext";
 import UserAvatar from "../profile/UserAvatar";
-import { RESEARCH_ADMIN_ROLES, getRoleDefaultPath } from "../../config/roles";
+import { getRoleDefaultPath } from "../../config/roles";
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [dropdown, setDropdown] = useState(false);
-  const { user, logout, isAuthenticated } = useContext(AuthContext);
-  const canManageResearch = RESEARCH_ADMIN_ROLES.includes(user?.role);
-  const dropdownRef = useRef(null);
-
+  const { user, isAuthenticated } = useContext(AuthContext);
   const location = useLocation();
-  const navigate = useNavigate();
+  const inDashboard = location.pathname.startsWith("/dashboard") || location.pathname.startsWith("/admin");
+  const dashboardPath = getRoleDefaultPath(user?.role);
 
   const menuItems = [
     { name: "Home", path: "/" },
@@ -32,30 +25,6 @@ function Navbar() {
     { name: "Academic Administrators", path: "/administrators" },
     { name: "FAQs", path: "/faq" },
   ];
-
-  const handleLogout = async () => {
-    await logout();
-    setDropdown(false);
-    navigate("/login");
-  };
-
-  const getDashboardPath = () => getRoleDefaultPath(user?.role);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setDropdown(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const displayName =
-    user?.displayName?.split(" ")[0] ||
-    user?.email?.split("@")[0] ||
-    "Student";
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-200/80 transition-all duration-200">
@@ -125,94 +94,16 @@ function Navbar() {
                   <span>Portal Login</span>
                   <FiArrowRight className="text-xs" />
                 </Link>
-              ) : (
-                <div className="relative" ref={dropdownRef}>
-                  {/* User Profile Pill Toggle */}
-                  <button
-                    onClick={() => setDropdown((prev) => !prev)}
-                    className="flex items-center gap-2 pl-2 pr-3 py-1.5 bg-white/90 border border-slate-200 text-slate-900 text-xs rounded-lg hover:border-slate-300 hover:bg-white transition-all cursor-pointer shadow-2xs"
-                    aria-haspopup="true"
-                    aria-expanded={dropdown}
-                  >
-                    <UserAvatar user={user} className="h-6 w-6 rounded-md text-[11px]" />
-                    <span className="font-semibold text-slate-800 text-xs truncate max-w-[120px]">
-                      {displayName}
-                    </span>
-                    <FiChevronDown
-                      className={`text-slate-400 text-xs transition-transform duration-150 ${dropdown ? "rotate-180" : "rotate-0"
-                        }`}
-                    />
-                  </button>
-
-                  <AnimatePresence>
-                    {dropdown && (
-                      <Motion.div
-                        initial={{ opacity: 0, y: 4, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute right-0 top-full mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden text-slate-800 z-50"
-                      >
-                        {/* User info */}
-                        <div className="px-3.5 py-3 bg-slate-50 border-b border-slate-100">
-                          <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">
-                            Signed In
-                          </p>
-                          <p className="text-xs font-bold text-slate-950 truncate mt-0.5">
-                            {user?.displayName || user?.email || "Student Scholar"}
-                          </p>
-                          {user?.role && (
-                            <span className="inline-block mt-1 px-1.5 py-0.5 bg-blue-50 text-blue-700 border border-blue-100 text-[10px] font-semibold rounded">
-                              {user.role.replace(/_/g, " ")}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Menu list */}
-                        <div className="p-1 space-y-0.5 text-xs">
-                          <button
-                            onClick={() => {
-                              navigate(getDashboardPath());
-                              setDropdown(false);
-                            }}
-                            className="flex items-center gap-2.5 w-full px-2.5 py-2 font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-100 rounded-md transition-colors text-left cursor-pointer"
-                          >
-                            <FiGrid className="text-sm text-blue-600" />
-                            <span>My Dashboard</span>
-                          </button>
-
-                          {canManageResearch && (
-                            <button
-                              onClick={() => {
-                                navigate("/admin/research-vault");
-                                setDropdown(false);
-                              }}
-                              className="flex items-center gap-2.5 w-full px-2.5 py-2 font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-100 rounded-md transition-colors text-left cursor-pointer"
-                            >
-                              <FiGrid className="text-sm text-rose-600" />
-                              <span>Research Vault</span>
-                            </button>
-                          )}
-
-                          <Link to="/profile" onClick={() => setDropdown(false)} className="flex items-center gap-2.5 w-full px-2.5 py-2 font-medium text-slate-700 hover:text-slate-950 hover:bg-slate-100 rounded-md transition-colors">
-                            <FiUser className="text-sm text-blue-600" />
-                            <span>My Profile</span>
-                          </Link>
-
-                          <div className="h-px bg-slate-100 my-1" />
-
-                          <button
-                            onClick={handleLogout}
-                            className="flex items-center gap-2.5 w-full px-2.5 py-2 font-medium text-rose-600 hover:bg-rose-50 rounded-md transition-colors text-left cursor-pointer"
-                          >
-                            <FiLogOut className="text-sm" />
-                            <span>Sign Out</span>
-                          </button>
-                        </div>
-                      </Motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+              ) : !inDashboard && (
+                // Account actions (settings, switch view, log out) live in the dashboard sidebar.
+                <Link
+                  to={dashboardPath}
+                  className="flex items-center gap-2 pl-2 pr-3 py-1.5 bg-white/90 border border-slate-200 text-slate-900 text-xs rounded-lg hover:border-slate-300 hover:bg-white transition-all cursor-pointer shadow-2xs"
+                >
+                  <UserAvatar user={user} className="h-6 w-6 rounded-md text-[11px]" />
+                  <span className="font-semibold text-slate-800 text-xs">Open dashboard</span>
+                  <FiArrowRight className="text-slate-400 text-xs" />
+                </Link>
               )}
             </div>
 
@@ -277,30 +168,16 @@ function Navbar() {
                     Login to Portal
                   </Link>
                 ) : (
-                  <div className="space-y-2">
-                    <button
-                      onClick={() => {
-                        navigate(getDashboardPath());
-                        setIsOpen(false);
-                      }}
+                  !inDashboard && (
+                    <Link
+                      to={dashboardPath}
+                      onClick={() => setIsOpen(false)}
                       className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold transition-colors cursor-pointer"
                     >
                       <FiGrid className="text-sm" />
-                      <span>Open Dashboard</span>
-                    </button>
-                    <Link to="/profile" onClick={() => setIsOpen(false)} className="academic-btn-outline flex w-full items-center justify-center gap-2">
-                      <FiUser className="text-sm" />My Profile
+                      <span>Open dashboard</span>
                     </Link>
-                    <button
-                      onClick={() => {
-                        handleLogout();
-                        setIsOpen(false);
-                      }}
-                      className="academic-btn-outline w-full text-rose-600 border-rose-200 hover:bg-rose-50"
-                    >
-                      Sign Out
-                    </button>
-                  </div>
+                  )
                 )}
               </li>
             </ul>

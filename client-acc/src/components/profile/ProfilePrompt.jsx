@@ -9,6 +9,7 @@ import AuthContext from '../../context/auth/authContext';
 // blocked; then the prompt is simply not remembered and can show again.
 const KEY = 'profilePrompt.seen';
 const HIDDEN_ON = ['/profile', '/login', '/register', '/login-with-roll', '/alerts/unsubscribe'];
+const isHidden = (pathname) => HIDDEN_ON.includes(pathname) || /^\/(dashboard|admin)\/settings(\/|$)/.test(pathname);
 
 const seen = (userId) => { try { return sessionStorage.getItem(KEY) === String(userId); } catch { return false; } };
 const markSeen = (userId) => { try { sessionStorage.setItem(KEY, String(userId)); } catch { /* not remembered; harmless */ } };
@@ -22,7 +23,7 @@ export default function ProfilePrompt() {
 
   useEffect(() => {
     if (loading || !user?.id || seen(user.id)) return;
-    if (HIDDEN_ON.includes(pathname)) return;
+    if (isHidden(pathname)) return;
     markSeen(user.id);
     setOpen(true);
   }, [loading, user?.id, pathname]);
@@ -59,7 +60,7 @@ export default function ProfilePrompt() {
         </ul>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" onClick={close} className="academic-btn-outline">Later</button>
-          <Link ref={primary} to="/profile" onClick={close} className="academic-btn-primary text-center">Go to profile</Link>
+          <Link ref={primary} to="/dashboard/settings/profile" onClick={close} className="academic-btn-primary text-center">Go to profile</Link>
         </div>
       </div>
     </div>,
