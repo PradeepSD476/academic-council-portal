@@ -23,20 +23,3 @@ const prettify = (key = "") => key.replace(/_/g, " ").toLowerCase().replace(/^\w
 export const isResourceType = (key) => Object.hasOwn(BY_KEY, key);
 export const getResourceLabel = (key) => BY_KEY[key]?.label || prettify(key);
 export const getResourceShortLabel = (key) => BY_KEY[key]?.short || prettify(key);
-
-// The file badge for a resource, from its stored path's extension.
-const KINDS = [
-  { kind: "PDF", ext: ["pdf"] },
-  { kind: "PPT", ext: ["ppt", "pptx", "key", "odp"] },
-  { kind: "DOC", ext: ["doc", "docx", "odt", "rtf", "txt", "md"] },
-  { kind: "XLS", ext: ["xls", "xlsx", "csv", "ods"] },
-  { kind: "ZIP", ext: ["zip", "rar", "7z", "tar", "gz"] },
-  { kind: "VIDEO", ext: ["mp4", "mkv", "webm", "mov", "avi"] },
-  { kind: "IMG", ext: ["png", "jpg", "jpeg", "webp", "gif", "svg"] },
-];
-
-export function fileKind(filePath = "") {
-  if (/^https?:\/\//i.test(filePath)) return "LINK";
-  const ext = filePath.split("?")[0].split(".").pop()?.toLowerCase();
-  return KINDS.find((entry) => entry.ext.includes(ext))?.kind || "FILE";
-}

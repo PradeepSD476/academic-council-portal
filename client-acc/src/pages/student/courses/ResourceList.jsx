@@ -1,18 +1,7 @@
 import { ArrowUpRight, FileText } from "lucide-react";
 import { daysAgo } from "../../Careers/lib/format";
-import { fileKind, getResourceShortLabel } from "../resourceTypes";
-
-const KIND_STYLES = {
-  PDF: "bg-rose-50 text-rose-700 border-rose-100",
-  PPT: "bg-orange-50 text-orange-700 border-orange-100",
-  DOC: "bg-blue-50 text-blue-700 border-blue-100",
-  XLS: "bg-emerald-50 text-emerald-700 border-emerald-100",
-  ZIP: "bg-amber-50 text-amber-700 border-amber-100",
-  VIDEO: "bg-violet-50 text-violet-700 border-violet-100",
-  IMG: "bg-pink-50 text-pink-700 border-pink-100",
-  LINK: "bg-sky-50 text-sky-700 border-sky-100",
-  FILE: "bg-slate-50 text-slate-600 border-slate-200",
-};
+import { getResourceShortLabel } from "../resourceTypes";
+import { FILE_KIND_STYLES, fileKind } from "../../../lib/fileKind";
 
 // A list of course files. Each row opens the file in a new tab. `showType` adds the category
 // label, for the "All" view.
@@ -32,7 +21,7 @@ function ResourceRow({ resource, showType }) {
   const kind = fileKind(resource.filePath);
   const content = (
     <>
-      <span className={`flex h-9 w-11 shrink-0 items-center justify-center rounded-md border text-[10px] font-bold tracking-wide ${KIND_STYLES[kind]}`}>
+      <span className={`flex h-9 w-11 shrink-0 items-center justify-center rounded-md border text-[10px] font-bold tracking-wide ${FILE_KIND_STYLES[kind]}`}>
         {kind}
       </span>
       <span className="min-w-0 flex-1">
