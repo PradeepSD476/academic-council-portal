@@ -2,6 +2,9 @@ import prisma from '../../config/db.js';
 import { success, paginated, error } from '../../utils/response.js';
 import { normalizeResearchAreas, resolveStoredAreaName } from '../../constants/researchAreas.js';
 import { resolveDepartmentAliases } from '../../constants/departments.js';
+import { RESEARCH_ADMIN_ROLES, hasRole } from '../../constants/roles.js';
+
+const isResearchAdminUser = (user) => hasRole(user, RESEARCH_ADMIN_ROLES);
 
 // Helper to generate a clean URL-friendly slug
 const generateSlug = (name) => {
@@ -23,9 +26,19 @@ export const getFacultyProfiles = async (req, res) => {
     const { search, department, area, areaId, isActive } = req.query;
 
     const where = {};
+    const isAdmin = isResearchAdminUser(req.user);
 
-    // By default, only show active profiles to students unless explicitly requested
-    if (isActive !== undefined) {
+    // Only research admins can inspect inactive faculty profiles
+    if (!isAdmin) {
+      if (isActive !== undefined && isActive !== 'true') {
+        return error(
+          res,
+          req.user ? 'Not authorized to view inactive faculty profiles' : 'Authentication required',
+          req.user ? 403 : 401
+        );
+      }
+      where.isActive = true;
+    } else if (isActive !== undefined) {
       where.isActive = isActive === 'true';
     } else {
       where.isActive = true;
@@ -109,7 +122,7 @@ export const getFacultyProfileById = async (req, res) => {
       },
     });
 
-    if (!faculty) {
+    if (!faculty || (!faculty.isActive && !isResearchAdminUser(req.user))) {
       return error(res, 'Faculty profile not found', 404);
     }
 
@@ -151,7 +164,7 @@ export const getFacultyOpenings = async (req, res) => {
       select: { id: true, name: true, department: true },
     });
 
-    if (!faculty) {
+    if (!faculty || (!faculty.isActive && !isResearchAdminUser(req.user))) {
       return error(res, 'Faculty profile not found', 404);
     }
 

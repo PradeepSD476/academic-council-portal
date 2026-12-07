@@ -11,16 +11,27 @@ import { withOpenRoles } from '../services/careers/companies/openRoles.js';
 import { experienceCompanyId } from '../services/careers/companies/experienceCompany.js';
 import { reportData } from '../services/careers/companies/seniorReports.js';
 import { sendError } from '../services/careers/errors.js';
+import { isCareerAdmin } from '../middlewares/careers/requireCareerAdmin.js';
 
 // Public endpoint: returns posts by status (default: PUBLISHED) with server-side pagination
 export const getAllPosts = async (req, res) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
-    const status = req.query.status || 'PUBLISHED';
+    const requestedStatus = req.query.status;
     const domain = req.query.domain;
     const search = (req.query.search || "").trim();
     const userId = req.user?.id;
+    const canViewAll = isCareerAdmin(req.user);
 
+    if (!canViewAll && requestedStatus && requestedStatus !== 'PUBLISHED') {
+        return res.status(403).json({
+            success: false,
+            error: "FORBIDDEN",
+            message: "Access Denied: Only career admins can view unpublished posts."
+        });
+    }
+
+    const status = canViewAll ? (requestedStatus || 'PUBLISHED') : 'PUBLISHED';
     const whereClause = status === 'ALL' ? {} : { status: status };
     if (domain && domain !== 'All') {
         if (domain === 'Uncategorized') {
@@ -151,6 +162,7 @@ export const getAllPosts = async (req, res) => {
 export const addpost = async (req, res) => {
     const { title, description, status, experienceType, domain, resumeUrl } = req.body;
     const user = req.user;
+    const admin = isCareerAdmin(user);
     if (!title || !description) {
         return res.status(400).json({
             success: false,
@@ -158,6 +170,14 @@ export const addpost = async (req, res) => {
             message: "Validation failed. Required fields are missing."
         })
     }
+    if (!admin && status && status !== 'DRAFT') {
+        return res.status(403).json({
+            success: false,
+            error: "FORBIDDEN",
+            message: "Only career admins can publish posts directly."
+        });
+    }
+    const resolvedStatus = admin ? (status === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT') : 'DRAFT';
     let companyId;
     try { companyId = await experienceCompanyId(req.body.companyId); } catch (err) { return sendError(res, err, 'addpost companyId'); }
     let report;
@@ -167,7 +187,7 @@ export const addpost = async (req, res) => {
             data: {
                 title: title,
                 description: description,
-                status: status,
+                status: resolvedStatus,
                 experienceType: experienceType,
                 domain: domain,
                 resumeUrl: resumeUrl || null,
@@ -242,10 +262,11 @@ export const deletePost = async (req, res) => {
 }
 
 export const editPost = async (req, res) => {
-    const postId = req.params.id;
+    const postId = parseInt(req.params.id, 10);
     const user = req.user;
+    const admin = isCareerAdmin(user);
     const { title, description, experienceType, status, domain, resumeUrl } = req.body;
-    if (!postId) {
+    if (!postId || Number.isNaN(postId)) {
         return res.status(400).json({
             success: false,
             error: "BadRequest",
@@ -259,7 +280,7 @@ export const editPost = async (req, res) => {
     try {
         const post = await prisma.experience.findUnique({
             where: {
-                id: parseInt(postId),
+                id: postId,
             },
             include: {
                     uploadedBy: {
@@ -274,11 +295,19 @@ export const editPost = async (req, res) => {
                 message: "post not found."
             })
         }
+        if (!admin && status !== undefined && status !== post.status) {
+            return res.status(403).json({
+                success: false,
+                error: "FORBIDDEN",
+                message: "Only career admins can change post publication status."
+            });
+        }
+        const resolvedStatus = admin && status !== undefined ? status : post.status;
         const dataToUpdate = {
             title,
             description,
             experienceType,
-            status,
+            status: resolvedStatus,
             domain,
             companyId,
             ...report
@@ -297,13 +326,13 @@ export const editPost = async (req, res) => {
 
         const updatedPost = await prisma.experience.update({
             where: {
-                id: parseInt(postId),
+                id: postId,
             },
             data: dataToUpdate
         })
 
         // Careers B-49: only when it goes live, so editing a published experience doesn't email everyone again.
-        if(status === "PUBLISHED" && post.status !== "PUBLISHED"){
+        if(resolvedStatus === "PUBLISHED" && post.status !== "PUBLISHED"){
             notifyOnNewPost({ displayName: post.uploadedBy?.displayName || 'Anonymous', experienceTitle: title, experienceType: experienceType, company: domain || 'N/A' })
         }
 
@@ -349,6 +378,13 @@ export const addComment = async (req, res) => {
                 error: "NotFound",
                 message: "post not found."
             })
+        }
+        if (post.status !== 'PUBLISHED' && !isCareerAdmin(user) && post.uploadedById !== user.id) {
+            return res.status(403).json({
+                success: false,
+                error: "FORBIDDEN",
+                message: "Not authorized to comment on an unpublished post."
+            });
         }
         if (!parentId) {
             await prisma.$transaction(async (tx) => {
@@ -459,6 +495,13 @@ export const getComments = async (req, res) => {
                 message: "Post not Found."
             })
         }
+        if (post.status !== 'PUBLISHED' && !isCareerAdmin(req.user) && post.uploadedById !== req.user?.id) {
+            return res.status(403).json({
+                success: false,
+                error: "FORBIDDEN",
+                message: "Not authorized to view comments on an unpublished post."
+            });
+        }
 
         if (parentId) {
             const replies = await prisma.comment.findMany({
@@ -542,7 +585,7 @@ export const deleteComment = async (req, res) => {
             })
         }
 
-        if (comment.userId !== userId) {
+        if (comment.userId !== userId && !isCareerAdmin(req.user)) {
             return res.status(403).json({
                 success: false,
                 error: "Forbidden",

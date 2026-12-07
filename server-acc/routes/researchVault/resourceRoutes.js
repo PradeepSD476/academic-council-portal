@@ -14,20 +14,7 @@ import {
   downloadResearchResourceHandler,
   getResearchResourceModerationQueue,
   setResearchResourceStatus,
-  getResearchExperiences,
-  getResearchExperienceById,
-  getMyResearchExperiences,
-  createResearchExperience,
-  updateResearchExperience,
-  deleteResearchExperience,
-  setResearchExperienceStatus,
-  getResearchModerationQueue,
 } from '../../controllers/researchVault/resourceController.js';
-import {
-  getExperienceComments,
-  createExperienceComment,
-  deleteExperienceComment,
-} from '../../controllers/researchVault/discussionController.js';
 import { checkAuth } from '../../middlewares/checkAuth.js';
 import { optionalAuth } from '../../middlewares/optionalAuth.js';
 import { checkResearchAdmin } from '../../middlewares/checkResearchAdmin.js';
@@ -41,7 +28,7 @@ router.delete('/mine/:id', checkAuth, deleteMyResearchResource);
 router.post('/submit', checkAuth, submitResearchResource);
 
 // ── Public Browse ─────────────────────────────────────────────────────────────
-router.get('/', getResearchResources);
+router.get('/', optionalAuth, getResearchResources);
 router.get('/:id', optionalAuth, getResearchResourceById);
 
 // ── Tracking & Download ───────────────────────────────────────────────────────
