@@ -57,7 +57,8 @@ import ScholarshipDetails from "./pages/FinanceVault/ScholarshipDetails.jsx";
 import FinanceDashboard from "./pages/FinanceVault/admin/Dashboard.jsx";
 import AddScholarship from "./pages/FinanceVault/admin/AddScholarship.jsx";
 import EditScholarship from "./pages/FinanceVault/admin/EditScholarship.jsx";
-import LevelUp from "./pages/student/LevelUp.jsx";
+import RoadmapsPage from "./pages/LevelUp/RoadmapsPage.jsx";
+import ChapterPage from "./pages/LevelUp/ChapterPage.jsx";
 import ManageRoadmap from "./pages/admin/ManageRoadmap.jsx";
 import CareersCompanies from "./pages/admin/careers/Companies.jsx";
 import CareersReviewQueue from "./pages/admin/careers/ReviewQueue.jsx";
@@ -166,8 +167,8 @@ const AppRoutes = () => {
 />
 
 {settingsRoutes}
-<Route path="level-up" element={<LevelUp />} />
-<Route path="level-up/:roadmapSlug/:chapterSlug" element={<LevelUp />} />
+<Route path="level-up" element={<RoadmapsPage />} />
+<Route path="level-up/:roadmapSlug/:chapterSlug" element={<ChapterPage />} />
 
         {/* ACC Wiki: doubt forum */}
         <Route path="doubts" element={<DoubtForum />} />
