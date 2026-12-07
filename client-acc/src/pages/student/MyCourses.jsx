@@ -1,5 +1,4 @@
 import { useContext, useEffect, useMemo, useState } from "react";
-import { Outlet, useParams } from "react-router-dom";
 import { BookOpen, Search } from "lucide-react";
 import AuthContext from "../../context/auth/authContext";
 import { profileApi } from "../../api/profileApi";
@@ -9,7 +8,6 @@ const matches = (course, query) =>
   [course.name, course.courseCode, course.instructor].some((field) => field?.toLowerCase().includes(query));
 
 export default function MyCourses() {
-  const { id } = useParams();
   const { user } = useContext(AuthContext);
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,9 +28,6 @@ export default function MyCourses() {
 
   const query = search.trim().toLowerCase();
   const visible = useMemo(() => (query ? courses.filter((course) => matches(course, query)) : courses), [courses, query]);
-
-  // A selected course renders its resources (nested routes) instead of the list.
-  if (id) return <Outlet />;
 
   const reload = () => { setError(""); setLoading(true); setRetry((value) => value + 1); };
 

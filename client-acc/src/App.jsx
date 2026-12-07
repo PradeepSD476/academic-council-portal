@@ -35,8 +35,7 @@ import ManageResources from "./pages/admin/ManageResources.jsx";
 import ManageAnnouncement from "./pages/admin/ManageAnnouncement.jsx";
 import { Toaster } from "react-hot-toast";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
-import ChooseResource from "./pages/student/ChooseResource.jsx";
-import CourseResources from "./pages/student/courseResources.jsx";
+import CoursePage from "./pages/student/courses/CoursePage.jsx";
 import SignIn from "./pages/Login/page.jsx";
 import SignUp from "./pages/Signup/page.jsx";
 import DevTeam from "./pages/Developers/page.jsx";
@@ -137,11 +136,9 @@ const AppRoutes = () => {
         }
       >
         <Route index element={<Navigate to="courses" replace />} />
-        <Route path="courses" element={<MyCourses />}>
-          <Route path=":id" element={<ChooseResource />}>
-            <Route path=":key" element={<CourseResources />} />
-          </Route>
-        </Route>
+        <Route path="courses" element={<MyCourses />} />
+        <Route path="courses/:id" element={<CoursePage />} />
+        <Route path="courses/:id/:key" element={<CoursePage />} />
      <Route path="announcements" element={<Announcements />} />
 
 <Route path="career-vault" element={<CareerVault />} />
