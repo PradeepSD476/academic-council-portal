@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 const TYPE_LABELS = { INTERNSHIP: "Internship", PLACEMENT: "Placement", STARTUP: "Startup" };
 
 // A published Career Vault experience, expandable. The description is rendered exactly the way
-// pages/CareerVaultuser/index.jsx renders it (same element, classes and HTML), as the project
+// pages/CareerVault/ExperiencePage.jsx renders it (the same stored HTML), as the project
 // rules require; it is the same published content Career Vault already shows.
 export default function ExperienceCard({ experience }) {
   const [open, setOpen] = useState(false);

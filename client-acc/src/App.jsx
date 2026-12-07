@@ -40,7 +40,9 @@ import SignIn from "./pages/Login/page.jsx";
 import SignUp from "./pages/Signup/page.jsx";
 import DevTeam from "./pages/Developers/page.jsx";
 import AdminTeam from "./pages/adminSection/page.jsx";
-import CareerVault from "./pages/CareerVaultuser/index.jsx";
+import ExperiencesPage from "./pages/CareerVault/ExperiencesPage.jsx";
+import ExperiencePage from "./pages/CareerVault/ExperiencePage.jsx";
+import ShareExperiencePage from "./pages/CareerVault/ShareExperiencePage.jsx";
 import JobsPage from "./pages/Careers/JobsPage.jsx";
 import JobDetailPage from "./pages/Careers/JobDetailPage.jsx";
 import CompaniesPage from "./pages/Careers/CompaniesPage.jsx";
@@ -141,7 +143,9 @@ const AppRoutes = () => {
         <Route path="courses/:id/:key" element={<CoursePage />} />
      <Route path="announcements" element={<Announcements />} />
 
-<Route path="career-vault" element={<CareerVault />} />
+<Route path="career-vault" element={<ExperiencesPage />} />
+<Route path="career-vault/experiences/:id" element={<ExperiencePage />} />
+<Route path="career-vault/share" element={<ShareExperiencePage />} />
 <Route path="career-vault/jobs" element={<JobsPage />} />
 <Route path="career-vault/jobs/:id" element={<JobDetailPage />} />
 <Route path="career-vault/companies" element={<CompaniesPage />} />
