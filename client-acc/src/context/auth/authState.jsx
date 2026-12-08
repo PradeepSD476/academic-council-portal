@@ -75,7 +75,7 @@ const AuthState = ({ children }) => {
     };
 
 
-    const register = async (displayName, email, password, confirmPassword, otp) => {
+    const register = async (displayName, email, password, confirmPassword, otp, accountType = "student") => {
         setLoading(true);
         const normalizedEmail = (email || "").trim().toLowerCase();
         try {
@@ -84,7 +84,7 @@ const AuthState = ({ children }) => {
                 {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ displayName, email: normalizedEmail, password, confirmPassword, otp }),
+                    body: JSON.stringify({ displayName, email: normalizedEmail, password, confirmPassword, otp, accountType }),
                     credentials: "include",
                 }
             );
@@ -96,7 +96,12 @@ const AuthState = ({ children }) => {
                 // specific messages for every failure case
                 throw new Error(data?.message || "Registration failed. Please try again.");
             } else {
-                toast.success("Account created! Please sign in.");
+                toast.success(
+                    data?.data?.pendingApproval
+                        ? "Faculty account created. You can sign in once a council admin approves it."
+                        : "Account created! Please sign in.",
+                    { duration: data?.data?.pendingApproval ? 6000 : 4000 }
+                );
             }
 
             navigate('/login');

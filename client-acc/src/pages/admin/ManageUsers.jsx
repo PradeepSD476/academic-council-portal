@@ -1,12 +1,13 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import axios from "axios";
-import { Loader2, Search, Shield, Users } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Check, Loader2, Search, Shield, Users } from "lucide-react";
 import toast from "react-hot-toast";
 import UserAvatar from "../../components/profile/UserAvatar";
 import PhotoViewer from "../../components/profile/PhotoViewer";
 import AuthContext from "../../context/auth/authContext";
-import { ALL_ROLES, ROLE_MANAGEMENT_ROLES } from "../../config/roles";
-import { PageHeader, Pager, Skeleton, cardClass, headClass, inputClass } from "./careers/components/ui";
+import { ALL_ROLES, PENDING_FACULTY, ROLE_MANAGEMENT_ROLES } from "../../config/roles";
+import { PageHeader, Pager, Skeleton, cardClass, headClass, inputClass, primaryButton } from "./careers/components/ui";
 
 const API = `${import.meta.env.VITE_API_URL}/v1/users`;
 const LIMIT = 10;
@@ -28,10 +29,12 @@ const ROLE_TONES = {
   FINANCE_ADMIN: "bg-teal-50 text-teal-700",
   RESEARCH_ADMIN: "bg-indigo-50 text-indigo-700",
   FACULTY: "bg-blue-50 text-blue-700",
+  PENDING_FACULTY: "bg-amber-50 text-amber-800",
   STUDENT: "bg-slate-100 text-slate-600",
 };
 
-const roleLabel = (role) => (role || "").toLowerCase().replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+const roleLabel = (role) =>
+  role === PENDING_FACULTY ? "Faculty (pending)" : (role || "").toLowerCase().replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
 // Users: search, filter by last activity, and change roles (for roles allowed to).
 export default function ManageUsers() {
@@ -46,12 +49,19 @@ export default function ManageUsers() {
   const [hasMore, setHasMore] = useState(true);
   const [search, setSearch] = useState("");
   const [activity, setActivity] = useState("all");
+  // ?role=PENDING_FACULTY (linked from the overview) opens the list on faculty waiting for approval.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const role = searchParams.get("role") || "";
+  const setRole = (value) => {
+    setPage(1);
+    setSearchParams(value ? { role: value } : {}, { replace: true });
+  };
 
   useEffect(() => {
     let alive = true;
     setLoading(true);
     const timer = setTimeout(() => {
-      axios.get(API, { params: { page, limit: LIMIT, search, activity }, withCredentials: true })
+      axios.get(API, { params: { page, limit: LIMIT, search, activity, role: role || undefined }, withCredentials: true })
         .then(({ data }) => {
           if (!alive || !data?.data) return;
           setUsers(data.data);
@@ -61,14 +71,14 @@ export default function ManageUsers() {
         .finally(() => { if (alive) setLoading(false); });
     }, search ? 300 : 0);
     return () => { alive = false; clearTimeout(timer); };
-  }, [page, search, activity]);
+  }, [page, search, activity, role]);
 
-  const changeRole = async (userId, role) => {
+  const changeRole = async (userId, newRole, approving = false) => {
     setUpdatingId(userId);
     try {
-      await axios.patch(`${API}/${userId}?newRole=${role}`, {}, { withCredentials: true });
-      setUsers((list) => list.map((u) => (u.id === userId ? { ...u, role } : u)));
-      toast.success("Role updated.");
+      await axios.patch(`${API}/${userId}?newRole=${newRole}`, {}, { withCredentials: true });
+      setUsers((list) => list.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
+      toast.success(approving ? "Faculty account approved." : "Role updated.");
     } catch (error) {
       toast.error(error.response?.data?.message || "Couldn't update the role.");
     } finally {
@@ -80,6 +90,13 @@ export default function ManageUsers() {
     if (updatingId === u.id) return <Loader2 size={16} className="animate-spin text-[var(--color-secondary)]" aria-label="Saving" />;
     if (u.id === me?.id) return <span className="text-xs text-slate-400">You</span>;
     if (!canEditRoles) return <span className="text-xs text-slate-400">View only</span>;
+    if (u.role === PENDING_FACULTY) {
+      return (
+        <button type="button" onClick={() => changeRole(u.id, "FACULTY", true)} className={`${primaryButton} px-3 py-1.5 text-xs`}>
+          <Check size={13} aria-hidden="true" /> Approve faculty
+        </button>
+      );
+    }
     return (
       <select value={u.role} onChange={(e) => changeRole(u.id, e.target.value)} aria-label={`Role for ${u.displayName || u.email}`} className={`${inputClass} w-auto cursor-pointer py-1.5 text-xs`}>
         {ALL_ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
@@ -104,6 +121,11 @@ export default function ManageUsers() {
             className={`${inputClass} pl-9`}
           />
         </div>
+        <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Role" className={`${inputClass} cursor-pointer sm:w-52`}>
+          <option value="">All roles</option>
+          <option value={PENDING_FACULTY}>Faculty waiting for approval</option>
+          {ALL_ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
+        </select>
         <select value={activity} onChange={(e) => { setActivity(e.target.value); setPage(1); }} aria-label="Last activity" className={`${inputClass} cursor-pointer sm:w-60`}>
           {ACTIVITY.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
         </select>
@@ -114,8 +136,8 @@ export default function ManageUsers() {
       ) : users.length === 0 ? (
         <div className={`${cardClass} p-10 text-center`}>
           <Users size={28} className="mx-auto text-slate-300" aria-hidden="true" />
-          <p className="mt-3 text-sm font-semibold text-slate-700">No users match this search.</p>
-          <p className="mt-1 text-xs text-slate-500">Try a different name, or another activity filter.</p>
+          <p className="mt-3 text-sm font-semibold text-slate-700">{role === PENDING_FACULTY && !search ? "No faculty accounts are waiting for approval." : "No users match this search."}</p>
+          {!(role === PENDING_FACULTY && !search) && <p className="mt-1 text-xs text-slate-500">Try a different name, role or activity filter.</p>}
         </div>
       ) : (
         <div className={`${cardClass} overflow-hidden`}>

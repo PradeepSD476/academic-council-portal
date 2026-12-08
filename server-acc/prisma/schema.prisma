@@ -312,6 +312,7 @@ enum Role {
   CAREER_ADMIN
   FINANCE_ADMIN
   RESEARCH_ADMIN
+  PENDING_FACULTY
 }
 
 enum VerificationType {

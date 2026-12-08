@@ -9,7 +9,7 @@ export const checkSuperAdmin = async (req, res, next) => {
             });
         }
         const role = user.role;
-        const allowedRoles = ['SUPER_ADMIN', 'FACULTY']
+        const allowedRoles = ['SUPER_ADMIN']
         if(allowedRoles.includes(role)){
             next();
         }

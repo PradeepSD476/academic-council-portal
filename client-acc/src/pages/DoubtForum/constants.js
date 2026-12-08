@@ -11,7 +11,7 @@ export const DOUBT_CATEGORIES = [
 ];
 
 // Roles that moderate the forum. Keep in sync with DOUBT_ADMIN_ROLES on the server.
-export const DOUBT_ADMIN_ROLES = ["SUPER_ADMIN", "FACULTY"];
+export { DOUBT_ADMIN_ROLES } from "../../config/roles";
 
 export const timeAgo = (value) => {
   if (!value) return "";

@@ -9,7 +9,7 @@ export const checkAnnouncementAdmin = async (req, res, next) => {
             });
         }
         const role = user.role;
-        const allowedRoles = ['ANNOUNCEMENT_ADMIN', 'SUPER_ADMIN', 'FACULTY']
+        const allowedRoles = ['ANNOUNCEMENT_ADMIN', 'SUPER_ADMIN']
         if(allowedRoles.includes(role)){
             next();
         }

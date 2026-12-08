@@ -19,7 +19,7 @@ export const DOUBT_CATEGORIES = [
 ];
 
 // Roles allowed to moderate the forum. Keep in sync with middlewares/checkDoubtAdmin.js
-export const DOUBT_ADMIN_ROLES = ['SUPER_ADMIN', 'FACULTY'];
+export const DOUBT_ADMIN_ROLES = ['SUPER_ADMIN'];
 
 const TITLE_MIN = 8;
 const TITLE_MAX = 150;

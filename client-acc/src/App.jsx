@@ -1,5 +1,6 @@
 import React, { useContext } from "react";
 import VerifyRoll from "./pages/Login/VerifyRoll.jsx";
+import PendingApproval from "./pages/Login/PendingApproval.jsx";
 import { BrowserRouter, Routes, Route, useLocation, Navigate, Link } from "react-router-dom";
 import AuthContext from "./context/auth/authContext.jsx";
 import {
@@ -126,6 +127,7 @@ const AppRoutes = () => {
       <Route path="/login" element={<SignIn />} />
       <Route path="/register" element={<SignUp />} />
       <Route path="/login-with-roll" element={<VerifyRoll />} />
+      <Route path="/pending-approval" element={<PendingApproval />} />
       {/* Profile now lives in dashboard settings; keep old /profile links working. */}
       <Route path="/profile" element={<Navigate to="/dashboard/settings/profile" replace />} />
 

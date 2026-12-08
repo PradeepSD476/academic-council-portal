@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import AuthContext from "../../context/auth/authContext";
-import { canAccessAdminPath, getRoleDefaultPath } from "../../config/roles";
+import { PENDING_APPROVAL_PATH, PENDING_FACULTY, canAccessAdminPath, getRoleDefaultPath } from "../../config/roles";
 import { Mail, Lock, GraduationCap, ArrowRight, Sparkles } from "lucide-react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -228,6 +228,7 @@ function SignIn() {
   useEffect(() => {
     if (user) {
       if (!user.rollNo && user?.role === "STUDENT") navigate("/login-with-roll");
+      else if (user.role === PENDING_FACULTY) navigate(PENDING_APPROVAL_PATH, { replace: true });
       else {
         const from = location.state?.from?.pathname || location.state?.from;
         const defaultPath = getRoleDefaultPath(user?.role);

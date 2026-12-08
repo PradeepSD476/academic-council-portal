@@ -1,6 +1,6 @@
 // Responds with 403 JSON directly. The existing checkCareerAdmin calls next(new Error(...)),
 // which becomes a 500 because the app has no error-handling middleware.
-export const CAREER_ADMIN_ROLES = ['CAREER_ADMIN', 'SUPER_ADMIN', 'FACULTY'];
+export const CAREER_ADMIN_ROLES = ['CAREER_ADMIN', 'SUPER_ADMIN'];
 
 export function isCareerAdmin(user) {
     return Boolean(user && CAREER_ADMIN_ROLES.includes(user.role));

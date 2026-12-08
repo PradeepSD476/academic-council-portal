@@ -6,8 +6,7 @@ export const checkResearchAdmin = async (req, res, next) => {
 
         const allowedRoles = [
             'RESEARCH_ADMIN',
-            'SUPER_ADMIN',
-            'FACULTY'
+            'SUPER_ADMIN'
         ];
 
         if (allowedRoles.includes(req.user.role)) {
