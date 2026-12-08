@@ -10,6 +10,7 @@ import {
   COURSE_ADMIN_ROLES,
   USER_VIEW_ROLES,
   ANNOUNCEMENT_ADMIN_ROLES,
+  DOCUMENTS_ADMIN_ROLES,
   CAREER_ADMIN_ROLES,
   FINANCE_ADMIN_ROLES,
   RESEARCH_ADMIN_ROLES,
@@ -29,11 +30,13 @@ import AuthState from "./context/auth/authState.jsx";
 import DashboardLayout from "./layout/DashboardLayout.jsx";
 import MyCourses from "./pages/student/MyCourses.jsx";
 import Announcements from "./pages/student/Announcements.jsx";
+import ImportantDocuments from "./pages/student/ImportantDocuments.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 import ManageCourses from "./pages/admin/ManageCourses.jsx";
 import ManageUsers from "./pages/admin/ManageUsers.jsx";
 import ManageResources from "./pages/admin/ManageResources.jsx";
 import ManageAnnouncement from "./pages/admin/ManageAnnouncement.jsx";
+import ManageDocuments from "./pages/admin/ManageDocuments.jsx";
 import { Toaster } from "react-hot-toast";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import CoursePage from "./pages/student/courses/CoursePage.jsx";
@@ -145,6 +148,7 @@ const AppRoutes = () => {
         <Route path="courses/:id" element={<CoursePage />} />
         <Route path="courses/:id/:key" element={<CoursePage />} />
      <Route path="announcements" element={<Announcements />} />
+        <Route path="documents" element={<ImportantDocuments />} />
 
 <Route path="career-vault" element={<ExperiencesPage />} />
 <Route path="career-vault/experiences/:id" element={<ExperiencePage />} />
@@ -243,6 +247,14 @@ const AppRoutes = () => {
           element={
             <ProtectedRoute roles={ANNOUNCEMENT_ADMIN_ROLES}>
               <ManageAnnouncement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="documents"
+          element={
+            <ProtectedRoute roles={DOCUMENTS_ADMIN_ROLES}>
+              <ManageDocuments />
             </ProtectedRoute>
           }
         />

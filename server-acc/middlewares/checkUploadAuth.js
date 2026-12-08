@@ -2,6 +2,7 @@ import {
   ALL_ROLES,
   ANNOUNCEMENT_ADMIN_ROLES,
   CAREER_ADMIN_ROLES,
+  DOCUMENTS_ADMIN_ROLES,
   ROADMAP_ADMIN_ROLES,
   hasRole,
 } from '../constants/roles.js';
@@ -107,6 +108,11 @@ const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', '
 export const UPLOAD_FOLDER_POLICIES = {
   announcements: {
     authorize: (user) => hasRole(user, ANNOUNCEMENT_ADMIN_ROLES),
+    allowedMimes: new Set([...IMAGE_MIME_TYPES, ...DOCUMENT_MIME_TYPES]),
+    allowedExts: ANNOUNCEMENT_ALLOWED_EXTENSIONS,
+  },
+  documents: {
+    authorize: (user) => hasRole(user, DOCUMENTS_ADMIN_ROLES),
     allowedMimes: new Set([...IMAGE_MIME_TYPES, ...DOCUMENT_MIME_TYPES]),
     allowedExts: ANNOUNCEMENT_ALLOWED_EXTENSIONS,
   },
