@@ -66,7 +66,7 @@ function VerifyRoll() {
   return (
     <AuthLayout
       image="/auth/login.webp"
-      imageAlt="IIT Patna campus"
+      imageAlt="Students studying in a library reading room"
       caption={{
         title: "One last step",
         text: "Your roll number sets up your branch, batch and courses on the student dashboard.",

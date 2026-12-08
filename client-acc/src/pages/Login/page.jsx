@@ -241,7 +241,7 @@ function SignIn() {
   return (
     <AuthLayout
       image="/auth/login.webp"
-      imageAlt="IIT Patna campus"
+      imageAlt="Students studying in a library reading room"
       caption={{
         title: "Everything academic, in one place",
         text: "Courses, resources, research, careers and the doubt forum for the IIT Patna community.",

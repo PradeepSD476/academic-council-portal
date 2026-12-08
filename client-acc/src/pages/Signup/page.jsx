@@ -67,7 +67,7 @@ function SignUp() {
   return (
     <AuthLayout
       image={isFaculty ? "/auth/faculty.webp" : "/auth/student.webp"}
-      imageAlt={isFaculty ? "A professor teaching a class" : "Students studying together"}
+      imageAlt={isFaculty ? "A teacher helping two students at a desk" : "Students writing at their desks in a classroom"}
       caption={
         isFaculty
           ? { title: "Share course material with your students", text: "Faculty accounts can manage courses and upload course files once a council admin approves them." }
