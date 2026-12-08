@@ -84,14 +84,14 @@ export default function ManagePost() {
         </div>
       ) : (
         <div className={`${cardClass} overflow-hidden`}>
-          <div className={`hidden grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_7rem_7.5rem_6rem_5rem] gap-4 border-b border-slate-100 bg-slate-50 px-5 py-2.5 lg:grid ${headClass}`}>
+          <div className={`hidden grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_6.5rem_12rem_6rem_5rem] gap-4 border-b border-slate-100 bg-slate-50 px-5 py-2.5 lg:grid ${headClass}`}>
             <span>Post</span><span>Author</span><span>Status</span><span>Resume</span><span>Engagement</span><span className="text-right">Actions</span>
           </div>
           <ul className={`divide-y divide-slate-100 transition-opacity ${loading ? "opacity-60" : ""}`}>
             {posts.map((post) => {
               const status = post.status || "DRAFT";
               return (
-                <li key={post.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_7rem_7.5rem_6rem_5rem]">
+                <li key={post.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_6.5rem_12rem_6rem_5rem]">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-slate-900">{post.title}</p>
                     <p className="truncate text-xs text-slate-500">
@@ -161,10 +161,10 @@ export default function ManagePost() {
 }
 
 function ResumeCell({ post, onEdit, onRemove }) {
-  const link = "text-xs font-medium hover:underline cursor-pointer";
+  const link = "whitespace-nowrap text-xs font-medium hover:underline cursor-pointer";
   if (!post.resumeUrl) return <button type="button" onClick={onEdit} className={`${link} text-[var(--color-secondary)]`}>Add resume</button>;
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span className="text-xs text-emerald-700">Attached</span>
       <button type="button" onClick={onEdit} className={`${link} text-slate-600`}>Replace</button>
       <button type="button" onClick={onRemove} className={`${link} text-rose-600`}>Remove</button>
