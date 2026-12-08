@@ -8,6 +8,7 @@ export const ALL_ROLES = [
   'CAREER_ADMIN',
   'FINANCE_ADMIN',
   'RESEARCH_ADMIN',
+  'DOCUMENTS_ADMIN',
 ];
 
 export const ADMIN_ROLES = [
@@ -46,6 +47,12 @@ export const RESEARCH_ADMIN_ROLES = [
 export const ROADMAP_ADMIN_ROLES = [
   'SUPER_ADMIN',
   'RESOURCE_ADMIN',
+];
+
+// Manage the Important Documents section (curricula, calendars, timetables, formats).
+export const DOCUMENTS_ADMIN_ROLES = [
+  'DOCUMENTS_ADMIN',
+  'SUPER_ADMIN',
 ];
 
 export const USER_VIEW_ROLES = [

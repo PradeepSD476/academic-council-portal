@@ -13,6 +13,7 @@ const DESCRIPTIONS = {
   "/admin/manage-users": "Look up accounts and change roles",
   "/admin/manage-resources": "Review and organise course files",
   "/admin/manage-announcements": "Post notices to students",
+  "/admin/documents": "Curricula, calendars, timetables and formats",
   "/admin/manage-posts": "Moderate shared interview experiences",
   "/admin/finance-vault": "Scholarships, waivers and loans",
   "/admin/research-vault": "Faculty, positions and submissions",

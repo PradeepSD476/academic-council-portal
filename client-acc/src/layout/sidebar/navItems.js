@@ -7,6 +7,7 @@ import {
   Briefcase,
   Building2,
   FileSearch,
+  FileText,
   FolderOpen,
   Landmark,
   Layers,
@@ -23,6 +24,7 @@ import {
   ANNOUNCEMENT_ADMIN_ROLES,
   CAREER_ADMIN_ROLES,
   COURSE_ADMIN_ROLES,
+  DOCUMENTS_ADMIN_ROLES,
   DOUBT_ADMIN_ROLES,
   FINANCE_ADMIN_ROLES,
   OVERVIEW_ADMIN_ROLES,
@@ -34,6 +36,7 @@ import {
 export const STUDENT_NAV = [
   { to: "/dashboard/courses", label: "My Courses", icon: Layers },
   { to: "/dashboard/announcements", label: "Announcements", icon: Bell },
+  { to: "/dashboard/documents", label: "Important Documents", icon: FileText },
   { to: "/dashboard/career-vault", label: "Career Vault", icon: Briefcase, end: true },
   { to: "/dashboard/career-vault/jobs", label: "Jobs & Internships", icon: Search, requires: "careers", badge: NewJobsBadge },
   { to: "/dashboard/finance-vault", label: "Finance Vault", icon: Landmark },
@@ -48,6 +51,7 @@ export const ADMIN_NAV = [
   { to: "/admin/manage-users", label: "Users", icon: Users, roles: USER_VIEW_ROLES },
   { to: "/admin/manage-resources", label: "Resources", icon: FolderOpen, roles: COURSE_ADMIN_ROLES },
   { to: "/admin/manage-announcements", label: "Announcements", icon: Bell, roles: ANNOUNCEMENT_ADMIN_ROLES },
+  { to: "/admin/documents", label: "Documents", icon: FileText, roles: DOCUMENTS_ADMIN_ROLES },
   { to: "/admin/manage-posts", label: "Career Vault", icon: Briefcase, roles: CAREER_ADMIN_ROLES },
   { to: "/admin/finance-vault", label: "Finance Vault", icon: Landmark, roles: FINANCE_ADMIN_ROLES },
   { to: "/admin/research-vault", label: "Research Vault", icon: FileSearch, roles: RESEARCH_ADMIN_ROLES },
@@ -60,6 +64,7 @@ export const ADMIN_NAV = [
 
 const ADMIN_SECTION_TITLES = {
   CAREER_ADMIN: "Career Admin",
+  DOCUMENTS_ADMIN: "Documents Admin",
   FINANCE_ADMIN: "Finance Admin",
   RESEARCH_ADMIN: "Research Admin",
 };

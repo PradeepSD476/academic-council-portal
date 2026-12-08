@@ -7,6 +7,7 @@ import authRoutes from './routes/auth.js';
 import courseRoutes from './routes/course.js'
 import signedURLRoutes from './routes/signedURL.js'
 import announcementRoutes from './routes/announcement.js'
+import documentRoutes from './routes/documents.js'
 import profileRoutes from './routes/profile.js'
 import userRoutes from './routes/user.js'
 import resourceRoutes from './routes/resource.js'
@@ -62,6 +63,7 @@ app.use('/api/v1', authRoutes);
 app.use('/api/v1', courseRoutes);
 app.use('/api/v1', signedURLRoutes);
 app.use('/api/v1', announcementRoutes);
+app.use('/api/v1', documentRoutes);
 app.use('/api/v1', profileRoutes);
 app.use('/api/v1', resourceRoutes);
 app.use('/api/v1', userRoutes);

@@ -69,6 +69,7 @@ model User {
   password            String         @default("xyz")
   lastseen            DateTime?
   postedAnnouncements Announcement[]
+  importantDocuments  ImportantDocument[]
   comments            Comment[]      @relation("CommentBy")
   experiences         Experience[]
   likes               Like[]
@@ -268,6 +269,36 @@ model Announcement {
   uploadedBy     User?    @relation(fields: [uploadedById], references: [id])
 }
 
+// Official documents students need often: curricula, calendars, holidays, timetables and
+// application formats. Programme / branch / batch tags are optional filters; empty means "everyone".
+enum DocumentCategory {
+  CURRICULUM
+  ACADEMIC_CALENDAR
+  HOLIDAYS
+  TIMETABLE
+  FORMATS
+  OTHER
+}
+
+model ImportantDocument {
+  id            Int              @id @default(autoincrement())
+  title         String
+  description   String?
+  category      DocumentCategory
+  filePath      String?
+  externalUrl   String?
+  program       Program?
+  branches      String[]         @default([])
+  admissionYear Int?
+  isPinned      Boolean          @default(false)
+  uploadedById  Int?
+  uploadedBy    User?            @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([category])
+}
+
 model FinanceVault {
   id          Int    @id @default(autoincrement())
   title       String
@@ -313,6 +344,7 @@ enum Role {
   FINANCE_ADMIN
   RESEARCH_ADMIN
   PENDING_FACULTY
+  DOCUMENTS_ADMIN
 }
 
 enum VerificationType {

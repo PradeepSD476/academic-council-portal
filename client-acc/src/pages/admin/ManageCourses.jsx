@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { BookOpen, Check, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { BRANCHES } from "../../config/academics";
 import { Modal, PageHeader, Pager, Skeleton, cardClass, dangerButton, headClass, iconButton, inputClass, labelClass, outlineButton, primaryButton } from "./careers/components/ui";
 
 const API = `${import.meta.env.VITE_API_URL}/v1/courses`;
 const LIMIT = 10;
-const BRANCHES = ["AI", "CS", "CB", "EE", "MT", "MC", "CE", "MM", "PH", "CM", "VL", "PC", "ST", "GT", "ES", "ME", "CT", "EC"];
 const EMPTY = { courseCode: "", name: "", description: "", credits: "", instructor: "", program: "BTECH", academicYear: "", allowedBranches: [] };
 
 const branchesOf = (course) =>

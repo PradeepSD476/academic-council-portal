@@ -7,6 +7,7 @@ export const ALL_ROLES = [
   "CAREER_ADMIN",
   "FINANCE_ADMIN",
   "RESEARCH_ADMIN",
+  "DOCUMENTS_ADMIN",
 ];
 
 // FACULTY can only open the overview, courses and course files.
@@ -18,6 +19,7 @@ export const ADMIN_ROLES = [
   "CAREER_ADMIN",
   "FINANCE_ADMIN",
   "RESEARCH_ADMIN",
+  "DOCUMENTS_ADMIN",
 ];
 
 export const OVERVIEW_ADMIN_ROLES = [
@@ -66,6 +68,12 @@ export const ROADMAP_ADMIN_ROLES = [
   "RESOURCE_ADMIN",
 ];
 
+// Manage the Important Documents section.
+export const DOCUMENTS_ADMIN_ROLES = [
+  "SUPER_ADMIN",
+  "DOCUMENTS_ADMIN",
+];
+
 export const DOUBT_ADMIN_ROLES = [
   "SUPER_ADMIN",
 ];
@@ -81,6 +89,7 @@ export const getRoleDefaultPath = (role) => {
   if (role === "RESEARCH_ADMIN") return "/admin/research-vault";
   if (role === "FINANCE_ADMIN") return "/admin/finance-vault";
   if (role === "CAREER_ADMIN") return "/admin/manage-posts";
+  if (role === "DOCUMENTS_ADMIN") return "/admin/documents";
   if (OVERVIEW_ADMIN_ROLES.includes(role)) return "/admin/dashboard";
   return "/dashboard/courses";
 };
@@ -98,6 +107,7 @@ const ADMIN_ROUTE_RULES = [
   { prefix: "/admin/research-vault", roles: RESEARCH_ADMIN_ROLES },
   { prefix: "/admin/level-up", roles: ROADMAP_ADMIN_ROLES },
   { prefix: "/admin/manage-doubts", roles: DOUBT_ADMIN_ROLES },
+  { prefix: "/admin/documents", roles: DOCUMENTS_ADMIN_ROLES },
 ];
 
 export const canAccessAdminPath = (role, pathname) => {

@@ -106,6 +106,7 @@ import { checkResearchAdmin } from '../../middlewares/checkResearchAdmin.js';
 import { checkRoadmapAdmin } from '../../middlewares/checkRoadmapAdmin.js';
 import { requireCareerAdmin } from '../../middlewares/careers/requireCareerAdmin.js';
 import { checkDoubtAdmin } from '../../middlewares/checkDoubtAdmin.js';
+import { checkDocumentsAdmin } from '../../middlewares/checkDocumentsAdmin.js';
 import { checkUploadAuth } from '../../middlewares/checkUploadAuth.js';
 import signedURL from '../../controllers/uploadController.js';
 import { changeRole } from '../../controllers/userController.js';
@@ -237,6 +238,7 @@ describe('Role middleware isolation & defensive null-user checks', () => {
     ['checkFinanceAdmin', checkFinanceAdmin],
     ['checkResearchAdmin', checkResearchAdmin],
     ['checkRoadmapAdmin', checkRoadmapAdmin],
+    ['checkDocumentsAdmin', checkDocumentsAdmin],
   ])('%s rejects missing req.user with 401 instead of 500', async (_name, mw) => {
     const { res } = await runChain([mw], {});
     expect(res.code).toBe(401);
@@ -261,6 +263,17 @@ describe('Role middleware isolation & defensive null-user checks', () => {
     }
     expect((await runChain([checkResearchAdmin], { user: { role: 'STUDENT' } })).res.code).toBe(403);
     expect((await runChain([checkResearchAdmin], { user: { role: 'RESEARCH_ADMIN' } })).res.code).toBe(200);
+    // Important Documents: only documents admins and super admins can change them.
+    for (const role of ['DOCUMENTS_ADMIN', 'SUPER_ADMIN']) {
+      expect((await runChain([checkDocumentsAdmin], { user: { role } })).res.code).toBe(200);
+    }
+    for (const role of ['STUDENT', 'FACULTY', 'ANNOUNCEMENT_ADMIN', 'RESOURCE_ADMIN', 'PENDING_FACULTY']) {
+      expect((await runChain([checkDocumentsAdmin], { user: { role } })).res.code).toBe(403);
+    }
+    // ...and a documents admin gets nothing else.
+    for (const mw of [checkAdmin, checkResourceAdmin, checkAnnouncementAdmin, checkResearchAdmin, requireCareerAdmin, checkDoubtAdmin, checkFinanceAdmin]) {
+      expect((await runChain([mw], { user: { role: 'DOCUMENTS_ADMIN' } })).res.code).toBe(403);
+    }
   });
 });
 
@@ -393,6 +406,24 @@ describe('Signed URL & MinIO upload authorization (routes/signedURL.js & checkUp
       body: { filename: 'paper.pdf', contentType: 'application/pdf', folder: 'resources' },
     });
     expect(stuResearch.res.code).toBe(200);
+  });
+
+  it('lets only documents admins and super admins upload to the documents folder', async () => {
+    const body = { filename: 'curriculum.pdf', contentType: 'application/pdf', folder: 'documents' };
+    for (const role of ['DOCUMENTS_ADMIN', 'SUPER_ADMIN']) {
+      const { res } = await runChain([checkUploadAuth, signedURL], { user: { id: 5, role }, body });
+      expect(res.code).toBe(200);
+      expect(res.body.filePath).toContain('documents/');
+    }
+    for (const role of ['STUDENT', 'FACULTY', 'ANNOUNCEMENT_ADMIN']) {
+      const { res } = await runChain([checkUploadAuth, signedURL], { user: { id: 6, role }, body });
+      expect(res.code).toBe(403);
+    }
+    const announcement = await runChain([checkUploadAuth, signedURL], {
+      user: { id: 5, role: 'DOCUMENTS_ADMIN' },
+      body: { filename: 'notice.pdf', contentType: 'application/pdf', folder: 'announcements' },
+    });
+    expect(announcement.res.code).toBe(403);
   });
 });
 
@@ -747,5 +778,15 @@ describe('Frontend role mapping alignment (client-acc/src/config/roles.js)', () 
     expect(canAccessAdminPath('PENDING_FACULTY', '/admin')).toBe(false);
     expect(getRoleDefaultPath('PENDING_FACULTY')).toBe('/pending-approval');
     expect(canAccessAdminPath('SUPER_ADMIN', '/admin/level-up')).toBe(true);
+    // Documents admins land on and can only open the Important Documents admin page.
+    expect(getRoleDefaultPath('DOCUMENTS_ADMIN')).toBe('/admin/documents');
+    expect(canAccessAdminPath('DOCUMENTS_ADMIN', '/admin/documents')).toBe(true);
+    expect(canAccessAdminPath('SUPER_ADMIN', '/admin/documents')).toBe(true);
+    for (const path of ['/admin/dashboard', '/admin/manage-users', '/admin/manage-announcements', '/admin/manage-courses']) {
+      expect(canAccessAdminPath('DOCUMENTS_ADMIN', path)).toBe(false);
+    }
+    for (const role of ['FACULTY', 'ANNOUNCEMENT_ADMIN', 'STUDENT']) {
+      expect(canAccessAdminPath(role, '/admin/documents')).toBe(false);
+    }
   });
 });
