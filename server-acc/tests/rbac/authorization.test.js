@@ -248,7 +248,17 @@ describe('Role middleware isolation & defensive null-user checks', () => {
     expect((await runChain([requireCareerAdmin], { user: { role: 'ANNOUNCEMENT_ADMIN' } })).res.code).toBe(403);
     expect((await runChain([requireCareerAdmin], { user: { role: 'CAREER_ADMIN' } })).res.code).toBe(200);
     expect((await runChain([checkDoubtAdmin], { user: { role: 'RESEARCH_ADMIN' } })).res.code).toBe(403);
-    expect((await runChain([checkDoubtAdmin], { user: { role: 'FACULTY' } })).res.code).toBe(200);
+    expect((await runChain([checkDoubtAdmin], { user: { role: 'FACULTY' } })).res.code).toBe(403);
+    expect((await runChain([checkDoubtAdmin], { user: { role: 'SUPER_ADMIN' } })).res.code).toBe(200);
+    // FACULTY only manages courses and course files.
+    expect((await runChain([requireCareerAdmin], { user: { role: 'FACULTY' } })).res.code).toBe(403);
+    expect((await runChain([checkResearchAdmin], { user: { role: 'FACULTY' } })).res.code).toBe(403);
+    expect((await runChain([checkResourceAdmin], { user: { role: 'FACULTY' } })).res.code).toBe(200);
+    expect((await runChain([checkAdmin], { user: { role: 'FACULTY' } })).res.code).toBe(200);
+    // Faculty waiting for approval get nothing.
+    for (const mw of [checkAdmin, checkResourceAdmin, checkResearchAdmin, requireCareerAdmin, checkDoubtAdmin, checkFinanceAdmin]) {
+      expect((await runChain([mw], { user: { role: 'PENDING_FACULTY' } })).res.code).toBe(403);
+    }
     expect((await runChain([checkResearchAdmin], { user: { role: 'STUDENT' } })).res.code).toBe(403);
     expect((await runChain([checkResearchAdmin], { user: { role: 'RESEARCH_ADMIN' } })).res.code).toBe(200);
   });
@@ -275,7 +285,7 @@ describe('Level Up Roadmap RBAC (routes/roadmap.js & roadmapController.js)', () 
     expect(mocks.prisma.roadmap.create).not.toHaveBeenCalled();
   });
 
-  it('allows authorized roadmap admin (RESOURCE_ADMIN/FACULTY/SUPER_ADMIN) to create roadmap and blocks non-roadmap admins', async () => {
+  it('allows authorized roadmap admin (RESOURCE_ADMIN/SUPER_ADMIN) to create roadmap and blocks non-roadmap admins', async () => {
     mocks.jwtVerify.mockReturnValue({ email: 'resadmin@iitp.ac.in' });
     mocks.prisma.user.findFirst.mockResolvedValue({ id: 2, role: 'RESOURCE_ADMIN', email: 'resadmin@iitp.ac.in' });
     mocks.prisma.user.update.mockResolvedValue({});
@@ -547,7 +557,7 @@ describe('Research Vault self-approval, visibility & moderation RBAC', () => {
     expect(byId.res.code).toBe(404);
   });
 
-  it('allows FACULTY in Research Vault discussion moderation and protects reply acceptance', async () => {
+  it('allows RESEARCH_ADMIN (not FACULTY) in Research Vault discussion moderation and protects reply acceptance', async () => {
     mocks.prisma.researchDiscussion.findUnique
       .mockResolvedValueOnce({ id: 20, authorId: 99, parentId: null })
       .mockResolvedValueOnce({ id: 21, parentId: 20 });
@@ -561,8 +571,17 @@ describe('Research Vault self-approval, visibility & moderation RBAC', () => {
     mocks.prisma.researchDiscussion.findUnique
       .mockResolvedValueOnce({ id: 20, authorId: 99, parentId: null })
       .mockResolvedValueOnce({ id: 21, parentId: 20 });
-    const facAccept = await runChain([acceptResearchDiscussionReply], {
+    const facultyAccept = await runChain([acceptResearchDiscussionReply], {
       user: { id: 2, role: 'FACULTY' },
+      params: { id: '20', replyId: '21' },
+    });
+    expect(facultyAccept.res.code).toBe(403);
+
+    mocks.prisma.researchDiscussion.findUnique
+      .mockResolvedValueOnce({ id: 20, authorId: 99, parentId: null })
+      .mockResolvedValueOnce({ id: 21, parentId: 20 });
+    const facAccept = await runChain([acceptResearchDiscussionReply], {
+      user: { id: 2, role: 'RESEARCH_ADMIN' },
       params: { id: '20', replyId: '21' },
     });
     expect(facAccept.res.code).toBe(200);
@@ -570,7 +589,7 @@ describe('Research Vault self-approval, visibility & moderation RBAC', () => {
     mocks.prisma.researchDiscussion.findUnique.mockResolvedValue({ id: 20, authorId: 99 });
     mocks.prisma.researchDiscussion.update.mockResolvedValue({ id: 20, content: 'Edited' });
     const facEdit = await runChain([updateResearchDiscussion], {
-      user: { id: 2, role: 'FACULTY' },
+      user: { id: 2, role: 'RESEARCH_ADMIN' },
       params: { id: '20' },
       body: { content: 'Edited' },
     });
@@ -579,14 +598,14 @@ describe('Research Vault self-approval, visibility & moderation RBAC', () => {
     mocks.prisma.researchDiscussion.findUnique.mockResolvedValue({ id: 20, authorId: 99 });
     mocks.prisma.researchDiscussion.delete.mockResolvedValue({});
     const facDel = await runChain([deleteResearchDiscussion], {
-      user: { id: 2, role: 'FACULTY' },
+      user: { id: 2, role: 'RESEARCH_ADMIN' },
       params: { id: '20' },
     });
     expect(facDel.res.code).toBe(200);
 
     mocks.prisma.researchDiscussion.findUnique.mockResolvedValue({ id: 30, authorId: 99 });
     const facCommentDel = await runChain([deleteExperienceComment], {
-      user: { id: 2, role: 'FACULTY' },
+      user: { id: 2, role: 'RESEARCH_ADMIN' },
       params: { commentId: '30' },
     });
     expect(facCommentDel.res.code).toBe(200);
@@ -700,7 +719,7 @@ describe('Mass assignment prevention in admin controllers', () => {
 
 describe('Frontend role mapping alignment (client-acc/src/config/roles.js)', () => {
   it('excludes ANNOUNCEMENT_ADMIN from Career Vault posts and routes every admin role cleanly', () => {
-    expect(FE_CAREER_ROLES).toEqual(['SUPER_ADMIN', 'FACULTY', 'CAREER_ADMIN']);
+    expect(FE_CAREER_ROLES).toEqual(['SUPER_ADMIN', 'CAREER_ADMIN']);
     expect(getRoleDefaultPath('SUPER_ADMIN')).toBe('/admin/dashboard');
     expect(getRoleDefaultPath('ANNOUNCEMENT_ADMIN')).toBe('/admin/dashboard');
     expect(getRoleDefaultPath('RESOURCE_ADMIN')).toBe('/admin/dashboard');
@@ -715,7 +734,18 @@ describe('Frontend role mapping alignment (client-acc/src/config/roles.js)', () 
     expect(canAccessAdminPath('FINANCE_ADMIN', '/admin/level-up')).toBe(false);
     expect(canAccessAdminPath('ANNOUNCEMENT_ADMIN', '/admin/level-up')).toBe(false);
     expect(canAccessAdminPath('RESOURCE_ADMIN', '/admin/level-up')).toBe(true);
-    expect(canAccessAdminPath('FACULTY', '/admin/level-up')).toBe(true);
+    expect(canAccessAdminPath('FACULTY', '/admin/level-up')).toBe(false);
+    // FACULTY: only overview, courses and course files.
+    for (const path of ['/admin/dashboard', '/admin/manage-courses', '/admin/manage-resources']) {
+      expect(canAccessAdminPath('FACULTY', path)).toBe(true);
+    }
+    for (const path of ['/admin/manage-users', '/admin/manage-announcements', '/admin/manage-posts', '/admin/careers/review', '/admin/research-vault', '/admin/manage-doubts']) {
+      expect(canAccessAdminPath('FACULTY', path)).toBe(false);
+    }
+    // Faculty waiting for approval can't open any admin page and land on the waiting page.
+    expect(canAccessAdminPath('PENDING_FACULTY', '/admin/dashboard')).toBe(false);
+    expect(canAccessAdminPath('PENDING_FACULTY', '/admin')).toBe(false);
+    expect(getRoleDefaultPath('PENDING_FACULTY')).toBe('/pending-approval');
     expect(canAccessAdminPath('SUPER_ADMIN', '/admin/level-up')).toBe(true);
   });
 });

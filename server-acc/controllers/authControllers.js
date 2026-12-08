@@ -3,9 +3,15 @@ import jwt from "jsonwebtoken"
 import bcrypt from "bcryptjs";
 import crypto from 'crypto';
 import sendOTP from '../utils/mail/sendOTP.js';
-import { checkEmailValidity } from '../utils/checkValidEmail.js';
+import { checkEmailValidity, checkFacultyEmail } from '../utils/checkValidEmail.js';
 import { parseRollNumber } from '../utils/extractDetails.js';
 import { resolvePhotoURL } from '../services/profile/photos.js';
+
+// Sign-up is for students (name_<roll>@iitp.ac.in) by default; accountType "faculty" accepts other
+// @iitp.ac.in addresses, and those accounts wait as PENDING_FACULTY until a super admin approves them.
+const isFacultySignup = (accountType) => accountType === 'faculty';
+const validateSignupEmail = (email, accountType) =>
+  isFacultySignup(accountType) ? checkFacultyEmail(email) : checkEmailValidity(email);
 
 export const Login = async (req, res) => {
   const { email, password } = req.body;
@@ -109,7 +115,8 @@ export const Login = async (req, res) => {
 };
 
 export const Register = async (req, res) => {
-  const { displayName, email, password, confirmPassword, otp } = req.body;
+  const { displayName, email, password, confirmPassword, otp, accountType } = req.body;
+  const faculty = isFacultySignup(accountType);
   if (!displayName || !email || !password || !confirmPassword || !otp) {
     return res.status(401).json({
       success: false,
@@ -135,7 +142,7 @@ export const Register = async (req, res) => {
 
   let emailDetails;
   try {
-    emailDetails = checkEmailValidity(email);
+    emailDetails = validateSignupEmail(email, accountType);
   } catch (err) {
     return res.status(400).json({
       success: false,
@@ -145,7 +152,7 @@ export const Register = async (req, res) => {
   }
 
   const normalizedEmail = emailDetails.email;
-  const rollDetails = parseRollNumber(emailDetails.rollNumber);
+  const rollDetails = faculty ? { valid: false } : parseRollNumber(emailDetails.rollNumber);
   const hashedPassword = await bcrypt.hash(password, 10);
 
   try {
@@ -191,6 +198,7 @@ export const Register = async (req, res) => {
           email: normalizedEmail,
           password: hashedPassword,
           displayName,
+          ...(faculty ? { role: 'PENDING_FACULTY' } : {}),
           rollNo: rollDetails.valid ? rollDetails.rollNo : undefined,
           branchName: rollDetails.valid ? rollDetails.branchName : undefined,
           admissionYear: rollDetails.valid ? rollDetails.admissionYear : undefined,
@@ -203,7 +211,10 @@ export const Register = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: "User Registered Successfully, Please Proceed to Login...",
+      message: faculty
+        ? "Faculty account created. You can sign in once a council admin approves it."
+        : "User Registered Successfully, Please Proceed to Login...",
+      data: { pendingApproval: faculty },
     });
   } catch (error) {
     console.error(error);
@@ -252,7 +263,7 @@ export const LogoutUser = async (req, res) => {
 };
 
 export const sendEmailVerification = async (req, res) => {
-  const { type, email } = req.body;
+  const { type, email, accountType } = req.body;
   if (!type || !email) {
     return res.status(401).json({
       success: false,
@@ -264,7 +275,7 @@ export const sendEmailVerification = async (req, res) => {
   try {
     let emailDetails;
     try {
-      emailDetails = checkEmailValidity(email);
+      emailDetails = validateSignupEmail(email, accountType);
     } catch (validationErr) {
       return res.status(400).json({
         success: false,

@@ -8,7 +8,7 @@ import AuthContext from '../../context/auth/authContext';
 // them at their profile for notification settings and personal details. sessionStorage may be
 // blocked; then the prompt is simply not remembered and can show again.
 const KEY = 'profilePrompt.seen';
-const HIDDEN_ON = ['/profile', '/login', '/register', '/login-with-roll', '/alerts/unsubscribe'];
+const HIDDEN_ON = ['/profile', '/login', '/register', '/login-with-roll', '/pending-approval', '/alerts/unsubscribe'];
 const isHidden = (pathname) => HIDDEN_ON.includes(pathname) || /^\/(dashboard|admin)\/settings(\/|$)/.test(pathname);
 
 const seen = (userId) => { try { return sessionStorage.getItem(KEY) === String(userId); } catch { return false; } };
@@ -22,11 +22,12 @@ export default function ProfilePrompt() {
   const primary = useRef(null);
 
   useEffect(() => {
-    if (loading || !user?.id || seen(user.id)) return;
+    // Faculty waiting for approval can't open settings yet, so there is nothing to point them at.
+    if (loading || !user?.id || user.role === 'PENDING_FACULTY' || seen(user.id)) return;
     if (isHidden(pathname)) return;
     markSeen(user.id);
     setOpen(true);
-  }, [loading, user?.id, pathname]);
+  }, [loading, user?.id, user?.role, pathname]);
 
   useEffect(() => {
     if (!open) return undefined;

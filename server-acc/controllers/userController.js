@@ -10,11 +10,22 @@ const activityWindows = new Map([
     ['30d', 30 * 24 * 60 * 60 * 1000],
 ]);
 
+// Roles the users list can be filtered by, including faculty accounts waiting for approval.
+const FILTERABLE_ROLES = [...ALL_ROLES, 'PENDING_FACULTY'];
+
 export const getUsers = async (req, res) => {
     const page = parseInt(req.query.page);
     const limit = parseInt(req.query.limit);
     const search = req.query.search?.trim() || "";
     const activity = req.query.activity ?? (req.query.online === 'true' ? 'online' : 'all');
+    const role = req.query.role?.trim() || "";
+    if (role && !FILTERABLE_ROLES.includes(role)) {
+        return res.status(400).json({
+            success: false,
+            error: "Bad Request",
+            message: "Unknown role filter."
+        });
+    }
     if (activity !== 'all' && !activityWindows.has(activity)) {
         return res.status(400).json({
             success: false,
@@ -48,10 +59,15 @@ export const getUsers = async (req, res) => {
         ];
     }
 
+    if (role) {
+        whereClause.role = role;
+    }
+
     if (activity !== 'all') {
         whereClause.lastseen = { gt: new Date(Date.now() - activityWindows.get(activity)) };
     }
 
+    const total = await prisma.user.count({ where: whereClause });
     const results = await prisma.user.findMany({
     select: safeUserSelect,
     where: whereClause,
@@ -70,6 +86,7 @@ export const getUsers = async (req, res) => {
             success: true,
             message: "Data fetched Successfully",
             data: await Promise.all(results.map(safeUser)),
+            pagination: { total },
         })
     } catch (error) {
         return res.status(500).json({

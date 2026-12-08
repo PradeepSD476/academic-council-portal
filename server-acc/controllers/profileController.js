@@ -29,7 +29,7 @@ export const editProfile = async (req, res) => {
 export const getProfilePhoto = async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ success: false, message: 'Invalid user ID.' });
-    if (id !== req.user.id && !['SUPER_ADMIN', 'FACULTY'].includes(req.user.role)) return res.status(403).json({ success: false, message: 'You cannot view this profile photo.' });
+    if (id !== req.user.id && req.user.role !== 'SUPER_ADMIN') return res.status(403).json({ success: false, message: 'You cannot view this profile photo.' });
     try {
         const user = await prisma.user.findUnique({ where: { id }, select: { photoURL: true } });
         if (!user) return res.status(404).json({ success: false, message: 'User not found.' });

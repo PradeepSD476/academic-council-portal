@@ -450,8 +450,7 @@ export const submitResearchResource = async (req, res, options = {}) => {
     const isDirectAdminCreate = Boolean(options?.directAdminCreate && isAdmin);
     const isAutoApproved = isAdmin && (
       isDirectAdminCreate ||
-      ['RESEARCH_ADMIN', 'SUPER_ADMIN'].includes(userRole) ||
-      (dbType !== 'EXPERIENCE' && userRole === 'FACULTY')
+      ['RESEARCH_ADMIN', 'SUPER_ADMIN'].includes(userRole)
     );
 
     let finalStatus = 'PENDING';

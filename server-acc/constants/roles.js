@@ -1,3 +1,4 @@
+// FACULTY can only reach the overview, courses and course files (RESOURCE_ADMIN_ROLES, ADMIN_ROLES).
 export const ALL_ROLES = [
   'STUDENT',
   'RESOURCE_ADMIN',
@@ -19,7 +20,6 @@ export const ADMIN_ROLES = [
 export const ANNOUNCEMENT_ADMIN_ROLES = [
   'ANNOUNCEMENT_ADMIN',
   'SUPER_ADMIN',
-  'FACULTY',
 ];
 
 export const RESOURCE_ADMIN_ROLES = [
@@ -31,7 +31,6 @@ export const RESOURCE_ADMIN_ROLES = [
 export const CAREER_ADMIN_ROLES = [
   'CAREER_ADMIN',
   'SUPER_ADMIN',
-  'FACULTY',
 ];
 
 export const FINANCE_ADMIN_ROLES = [
@@ -42,18 +41,15 @@ export const FINANCE_ADMIN_ROLES = [
 export const RESEARCH_ADMIN_ROLES = [
   'RESEARCH_ADMIN',
   'SUPER_ADMIN',
-  'FACULTY',
 ];
 
 export const ROADMAP_ADMIN_ROLES = [
   'SUPER_ADMIN',
   'RESOURCE_ADMIN',
-  'FACULTY',
 ];
 
 export const USER_VIEW_ROLES = [
   'SUPER_ADMIN',
-  'FACULTY',
 ];
 
 export const ROLE_MANAGEMENT_ROLES = [

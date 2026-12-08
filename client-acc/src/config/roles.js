@@ -9,6 +9,7 @@ export const ALL_ROLES = [
   "RESEARCH_ADMIN",
 ];
 
+// FACULTY can only open the overview, courses and course files.
 export const ADMIN_ROLES = [
   "SUPER_ADMIN",
   "ANNOUNCEMENT_ADMIN",
@@ -34,7 +35,6 @@ export const COURSE_ADMIN_ROLES = [
 
 export const USER_VIEW_ROLES = [
   "SUPER_ADMIN",
-  "FACULTY",
 ];
 
 export const ROLE_MANAGEMENT_ROLES = [
@@ -44,12 +44,10 @@ export const ROLE_MANAGEMENT_ROLES = [
 export const ANNOUNCEMENT_ADMIN_ROLES = [
   "SUPER_ADMIN",
   "ANNOUNCEMENT_ADMIN",
-  "FACULTY",
 ];
 
 export const CAREER_ADMIN_ROLES = [
   "SUPER_ADMIN",
-  "FACULTY",
   "CAREER_ADMIN",
 ];
 
@@ -60,24 +58,26 @@ export const FINANCE_ADMIN_ROLES = [
 
 export const RESEARCH_ADMIN_ROLES = [
   "SUPER_ADMIN",
-  "FACULTY",
   "RESEARCH_ADMIN",
 ];
 
 export const ROADMAP_ADMIN_ROLES = [
   "SUPER_ADMIN",
   "RESOURCE_ADMIN",
-  "FACULTY",
 ];
 
 export const DOUBT_ADMIN_ROLES = [
   "SUPER_ADMIN",
-  "FACULTY",
 ];
 
 export const isAdminRole = (role) => ADMIN_ROLES.includes(role);
 
+// Faculty who signed up themselves wait here until a super admin approves them.
+export const PENDING_FACULTY = "PENDING_FACULTY";
+export const PENDING_APPROVAL_PATH = "/pending-approval";
+
 export const getRoleDefaultPath = (role) => {
+  if (role === PENDING_FACULTY) return PENDING_APPROVAL_PATH;
   if (role === "RESEARCH_ADMIN") return "/admin/research-vault";
   if (role === "FINANCE_ADMIN") return "/admin/finance-vault";
   if (role === "CAREER_ADMIN") return "/admin/manage-posts";

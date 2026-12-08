@@ -9,7 +9,7 @@ export const facultyPath = (id) => `${VAULT_PATH}/faculty/${id}`;
 export const positionPath = (id) => `${VAULT_PATH}/positions/${id}`;
 export const experiencePath = (id) => `${VAULT_PATH}/experiences/${id}`;
 
-export const ADMIN_ROLES = ["SUPER_ADMIN", "FACULTY", "RESEARCH_ADMIN"];
+export { RESEARCH_ADMIN_ROLES as ADMIN_ROLES } from "../../config/roles";
 
 // ── API responses ──────────────────────────────────────────────────────────────
 export const listOf = (response) => {

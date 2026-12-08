@@ -28,7 +28,7 @@ export const doubtApi = {
   // Reporting
   report: (data) => api.post('/doubts/report', data),
 
-  // Moderation (SUPER_ADMIN, FACULTY)
+  // Moderation (SUPER_ADMIN)
   getStats: () => api.get('/doubts/admin/stats'),
   getReports: (params = {}) => api.get('/doubts/admin/reports', { params }),
   resolveReport: (id, data) => api.patch(`/doubts/admin/reports/${id}`, data),

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-const mocks = vi.hoisted(() => ({ user: { update: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn(), findMany: vi.fn() }, validate: vi.fn(), remove: vi.fn(), upload: vi.fn() }));
+const mocks = vi.hoisted(() => ({ user: { update: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn() }, validate: vi.fn(), remove: vi.fn(), upload: vi.fn() }));
 vi.mock('../../config/db.js', () => ({ default: { user: mocks.user } }));
 vi.mock('../../services/profile/photos.js', async (original) => ({ ...await original(), validateStoredPhoto: mocks.validate, removeOwnedPhoto: mocks.remove, createPhotoUpload: mocks.upload }));
 vi.mock('../../utils/signedUrl.js', () => ({ getPublicUrl: async ({ filePath }) => `https://storage/${filePath}?signed=yes` }));
@@ -56,11 +56,19 @@ describe('self profile updates', () => {
         const privateUser = { ...user, photoURL: path, password: 'hidden', cpi: 9 };
         const me = await call(getMe, { user: privateUser });
         expect(me.body.data).not.toHaveProperty('password'); expect(me.body.data).not.toHaveProperty('cpi');
-        mocks.user.findMany.mockResolvedValue([privateUser]);
+        mocks.user.findMany.mockResolvedValue([privateUser]); mocks.user.count.mockResolvedValue(1);
         const admin = await call(getUsers, { query: { page: '1', limit: '10', activity: 'online' } });
         expect(admin.body.data[0].photoURL).toContain('?signed=yes');
         expect(admin.body.data[0]).not.toHaveProperty('password');
         expect(mocks.user.findMany.mock.calls[0][0].where.lastseen.gt).toBeInstanceOf(Date);
+        expect(admin.body.pagination).toEqual({ total: 1 });
+    });
+    it('filters the users list by role, including pending faculty, and rejects unknown roles', async () => {
+        mocks.user.findMany.mockResolvedValue([]);
+        const pending = await call(getUsers, { query: { page: '1', limit: '10', role: 'PENDING_FACULTY' } });
+        expect(pending.code).toBe(200);
+        expect(mocks.user.findMany.mock.calls.at(-1)[0].where.role).toBe('PENDING_FACULTY');
+        expect((await call(getUsers, { query: { page: '1', limit: '10', role: 'WIZARD' } })).code).toBe(400);
     });
 });
 
@@ -74,12 +82,13 @@ describe('profile photo upload and viewing', () => {
     });
     it('permits the owner and existing Manage Users roles, rejects other viewers', async () => {
         mocks.user.findUnique.mockResolvedValue({ photoURL: path });
-        for (const viewer of [user, { id: 8, role: 'SUPER_ADMIN' }, { id: 8, role: 'FACULTY' }]) {
+        for (const viewer of [user, { id: 8, role: 'SUPER_ADMIN' }]) {
             const res = await call(getProfilePhoto, { user: viewer, params: { id: '7' } });
             expect(res.code).toBe(200); expect(res.body.data.photoURL).toContain('?signed=yes');
             expect(res.headers['Cache-Control']).toBe('no-store');
         }
         expect((await call(getProfilePhoto, { user: { id: 8, role: 'STUDENT' }, params: { id: '7' } })).code).toBe(403);
+        expect((await call(getProfilePhoto, { user: { id: 8, role: 'FACULTY' }, params: { id: '7' } })).code).toBe(403);
         expect((await call(getProfilePhoto, { params: { id: '../7' } })).code).toBe(400);
     });
     it('handles missing photos and missing accounts', async () => {

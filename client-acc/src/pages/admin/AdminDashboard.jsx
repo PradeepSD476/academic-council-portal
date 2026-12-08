@@ -1,9 +1,10 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
-import { Activity, ArrowRight, BookOpen, FileText, LayoutDashboard, Megaphone, RefreshCw, Users } from "lucide-react";
+import { Activity, ArrowRight, BookOpen, FileText, LayoutDashboard, Megaphone, RefreshCw, UserCheck, Users } from "lucide-react";
 import AuthContext from "../../context/auth/authContext";
 import { ADMIN_NAV, visibleItems } from "../../layout/sidebar/navItems";
+import { PENDING_FACULTY, ROLE_MANAGEMENT_ROLES } from "../../config/roles";
 import { PageHeader, cardClass, outlineButton } from "./careers/components/ui";
 
 // What each admin area is for, shown under its name in "Manage".
@@ -53,6 +54,18 @@ export default function AdminDashboard() {
 
   useEffect(() => { load(); }, [load]);
 
+  // Super admins approve faculty sign-ups, so they see how many are waiting.
+  const canApprove = ROLE_MANAGEMENT_ROLES.includes(user?.role);
+  const [pendingFaculty, setPendingFaculty] = useState(0);
+  useEffect(() => {
+    if (!canApprove) return undefined;
+    let alive = true;
+    axios.get(`${import.meta.env.VITE_API_URL}/v1/users`, { params: { page: 1, limit: 1, role: PENDING_FACULTY }, withCredentials: true })
+      .then(({ data }) => { if (alive) setPendingFaculty(data?.pagination?.total ?? data?.data?.length ?? 0); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [canApprove, updatedAt]);
+
   const links = visibleItems(ADMIN_NAV, user?.role, {}).filter((item) => item.to !== "/admin/dashboard");
   const firstName = user?.displayName?.split(" ")[0];
   const loading = status === "loading" && !stats;
@@ -78,6 +91,19 @@ export default function AdminDashboard() {
           <span>The numbers couldn't be loaded. Check your connection and try again.</span>
           <button type="button" onClick={load} className="text-xs font-bold underline cursor-pointer">Retry</button>
         </div>
+      )}
+
+      {pendingFaculty > 0 && (
+        <Link
+          to={`/admin/manage-users?role=${PENDING_FACULTY}`}
+          className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 transition-colors hover:bg-amber-100"
+        >
+          <UserCheck size={18} className="shrink-0" aria-hidden="true" />
+          <span className="flex-1">
+            <span className="font-semibold">{pendingFaculty} faculty {pendingFaculty === 1 ? "account is" : "accounts are"} waiting for approval.</span>
+          </span>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold">Review <ArrowRight size={14} aria-hidden="true" /></span>
+        </Link>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">

@@ -28,7 +28,7 @@ const router = express.Router();
 // NOTE: fixed paths (/doubts/admin/..., /doubts/answers/...) are declared
 // before /doubts/:id so they are never read as an id.
 
-// Moderation (SUPER_ADMIN, FACULTY)
+// Moderation (SUPER_ADMIN)
 router.get('/doubts/admin/stats', checkAuth, checkDoubtAdmin, getAdminStats);
 router.get('/doubts/admin/reports', checkAuth, checkDoubtAdmin, getReports);
 router.patch('/doubts/admin/reports/:id', checkAuth, checkDoubtAdmin, resolveReport);

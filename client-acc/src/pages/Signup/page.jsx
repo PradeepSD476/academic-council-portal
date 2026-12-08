@@ -10,6 +10,8 @@ function SignUp() {
   const navigate = useNavigate();
 
   const [displayName, setDisplayName] = useState("");
+  const [accountType, setAccountType] = useState("student"); // "student" | "faculty"
+  const isFaculty = accountType === "faculty";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -32,6 +34,7 @@ function SignUp() {
         body: JSON.stringify({
           email: cleanEmail,
           type: "EMAIL_VERIFICATION",
+          accountType,
         }),
       });
 
@@ -58,7 +61,7 @@ function SignUp() {
       return;
     }
 
-    register(displayName, email.trim().toLowerCase(), password, confirmPassword, otp);
+    register(displayName, email.trim().toLowerCase(), password, confirmPassword, otp, accountType);
   };
 
   return (
@@ -88,7 +91,7 @@ function SignUp() {
         {/* Pill Tag */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100/90 border border-sky-300/80 text-[var(--color-primary)] text-[11px] font-black uppercase tracking-wider mt-5 shadow-xs">
           <Sparkles size={12} className="text-[var(--color-secondary)]" />
-          <span>Student Registration</span>
+          <span>{isFaculty ? "Faculty Registration" : "Student Registration"}</span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-black text-[var(--color-primary)] mt-3 tracking-tight">
@@ -98,7 +101,31 @@ function SignUp() {
           Join the IIT Patna Academic Council portal
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4 text-left">
+        <div role="radiogroup" aria-label="I am a" className="mt-6 grid grid-cols-2 gap-1 rounded-full border border-slate-200 bg-white/80 p-1">
+          {[
+            { value: "student", label: "Student" },
+            { value: "faculty", label: "Faculty" },
+          ].map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={accountType === option.value}
+              onClick={() => {
+                setAccountType(option.value);
+                setOtp("");
+                setOtpSent(false);
+              }}
+              className={`rounded-full py-2 text-xs font-bold transition-colors cursor-pointer ${
+                accountType === option.value ? "bg-[var(--color-primary)] text-white" : "text-slate-600 hover:text-[var(--color-primary)]"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4 text-left">
           {/* Full Name */}
           <div>
             <label className="text-xs font-bold text-[var(--color-primary)] block mb-1.5 tracking-wide">
@@ -126,7 +153,7 @@ function SignUp() {
               <Mail size={18} className="text-slate-400 shrink-0" />
               <input
                 type="email"
-                placeholder="student@iitp.ac.in"
+                placeholder={isFaculty ? "name@iitp.ac.in" : "name_2401ai36@iitp.ac.in"}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -145,6 +172,11 @@ function SignUp() {
                 {otpLoading ? "Sending..." : otpSent ? "OTP Sent ✓" : "Send OTP"}
               </button>
             </div>
+            <p className="mt-1.5 text-[11px] text-slate-500">
+              {isFaculty
+                ? "Use your institute email. A council admin approves faculty accounts before you can sign in."
+                : "Use your roll-number email, e.g. name_2401ai36@iitp.ac.in."}
+            </p>
           </div>
 
           {/* OTP Input */}
