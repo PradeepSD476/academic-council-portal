@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion as Motion } from "framer-motion";
-import { ChevronDown, LogOut, Repeat, Settings } from "lucide-react";
+import { ChevronDown, LogOut, Repeat, Settings, UserRound } from "lucide-react";
 import UserAvatar from "../../components/profile/UserAvatar";
 
-// The account button at the top of the sidebar and its menu: Settings, Switch view (admins) and
+// The account button at the top of the sidebar and its menu: View my profile, Settings, Switch view (admins) and
 // Log out. Keyboard: Enter/Space/ArrowDown opens, arrows move, Escape closes and returns focus.
 export default function SidebarUserMenu({ user, isAdmin, view, settingsPath, onSwitchView, onLogout, onNavigate }) {
   const [open, setOpen] = useState(false);
@@ -89,6 +89,13 @@ export default function SidebarUserMenu({ user, isAdmin, view, settingsPath, onS
               </span>
             </div>
             <div className="my-1 h-px bg-slate-100" role="separator" />
+            {user?.id && (
+              <MenuItem
+                icon={UserRound}
+                label="View my profile"
+                onSelect={run(() => { navigate(`${settingsPath.startsWith("/admin") ? "/admin" : "/dashboard"}/users/${user.id}`); onNavigate?.(); })}
+              />
+            )}
             <MenuItem icon={Settings} label="Settings" onSelect={run(() => { navigate(settingsPath); onNavigate?.(); })} />
             {isAdmin && (
               <MenuItem

@@ -31,6 +31,7 @@ import DashboardLayout from "./layout/DashboardLayout.jsx";
 import MyCourses from "./pages/student/MyCourses.jsx";
 import Announcements from "./pages/student/Announcements.jsx";
 import ImportantDocuments from "./pages/student/ImportantDocuments.jsx";
+import UserProfile from "./pages/Profile/UserProfile.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
 import ManageCourses from "./pages/admin/ManageCourses.jsx";
 import ManageUsers from "./pages/admin/ManageUsers.jsx";
@@ -115,6 +116,9 @@ const settingsRoutes = (
   </Route>
 );
 
+// Read-only profiles, also mounted under both /dashboard and /admin.
+const profileRoutes = <Route path="users/:id" element={<UserProfile />} />;
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -173,6 +177,7 @@ const AppRoutes = () => {
 />
 
 {settingsRoutes}
+        {profileRoutes}
 <Route path="level-up" element={<RoadmapsPage />} />
 <Route path="level-up/:roadmapSlug/:chapterSlug" element={<ChapterPage />} />
 
@@ -381,6 +386,7 @@ const AppRoutes = () => {
           }
         />
         {settingsRoutes}
+        {profileRoutes}
       </Route>
       <Route path="*" element={<NotFoundPage />} />
      

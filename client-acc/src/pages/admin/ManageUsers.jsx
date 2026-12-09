@@ -4,9 +4,11 @@ import { useSearchParams } from "react-router-dom";
 import { Check, Loader2, Search, Shield, Users } from "lucide-react";
 import toast from "react-hot-toast";
 import UserAvatar from "../../components/profile/UserAvatar";
+import UserLink from "../../components/profile/UserLink";
 import PhotoViewer from "../../components/profile/PhotoViewer";
 import AuthContext from "../../context/auth/authContext";
 import { ALL_ROLES, PENDING_FACULTY, ROLE_MANAGEMENT_ROLES } from "../../config/roles";
+import { ROLE_TONES, roleLabel } from "../../config/roleLabels";
 import { PageHeader, Pager, Skeleton, cardClass, headClass, inputClass, primaryButton } from "./careers/components/ui";
 
 const API = `${import.meta.env.VITE_API_URL}/v1/users`;
@@ -20,22 +22,6 @@ const ACTIVITY = [
   { value: "7d", label: "Active in the last 7 days" },
   { value: "30d", label: "Active in the last 30 days" },
 ];
-
-const ROLE_TONES = {
-  SUPER_ADMIN: "bg-violet-50 text-violet-700",
-  ANNOUNCEMENT_ADMIN: "bg-rose-50 text-rose-700",
-  RESOURCE_ADMIN: "bg-amber-50 text-amber-700",
-  CAREER_ADMIN: "bg-sky-50 text-sky-700",
-  FINANCE_ADMIN: "bg-teal-50 text-teal-700",
-  RESEARCH_ADMIN: "bg-indigo-50 text-indigo-700",
-  DOCUMENTS_ADMIN: "bg-emerald-50 text-emerald-700",
-  FACULTY: "bg-blue-50 text-blue-700",
-  PENDING_FACULTY: "bg-amber-50 text-amber-800",
-  STUDENT: "bg-slate-100 text-slate-600",
-};
-
-const roleLabel = (role) =>
-  role === PENDING_FACULTY ? "Faculty (pending)" : (role || "").toLowerCase().replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
 // Users: search, filter by last activity, and change roles (for roles allowed to).
 export default function ManageUsers() {
@@ -151,7 +137,7 @@ export default function ManageUsers() {
                 <div className="flex min-w-0 items-center gap-3">
                   <UserAvatar user={u} className="h-9 w-9 shrink-0 rounded-full text-xs" onClick={() => setPhotoUser(u)} />
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-900">{u.displayName || "No name"}</p>
+                    <p className="truncate text-sm font-medium text-slate-900"><UserLink userId={u.id}>{u.displayName || "No name"}</UserLink></p>
                     <p className="truncate text-xs text-slate-500">{u.email}</p>
                   </div>
                 </div>

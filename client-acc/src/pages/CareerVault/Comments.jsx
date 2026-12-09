@@ -3,6 +3,7 @@ import { ArrowDownWideNarrow, MessageCircle, Reply, Trash2 } from "lucide-react"
 import toast from "react-hot-toast";
 import { forumApi } from "../../api/forumApi";
 import UserAvatar from "../../components/profile/UserAvatar";
+import UserLink from "../../components/profile/UserLink";
 import RichTextEditor from "./RichTextEditor";
 import { authorPhoto, isBlank, shortDate } from "./experiences";
 
@@ -202,10 +203,11 @@ function CommentBody({ comment, me, small = false, canDelete, onDelete, children
     <div className="flex gap-3">
       <UserAvatar
         user={{ displayName: comment.author, photoURL: authorPhoto(comment.user?.photoURL, comment.userId, me) }}
+        profileId={comment.userId ?? comment.user?.id}
         className={`${small ? "h-6 w-6 text-[10px]" : "h-8 w-8 text-xs"} rounded-full`}
       />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold text-slate-900">{comment.author}</p>
+        <p className="text-[13px] font-semibold text-slate-900"><UserLink userId={comment.userId ?? comment.user?.id}>{comment.author}</UserLink></p>
         <p className="text-[11px] text-slate-500">{shortDate(comment.createdAt)}</p>
         <div className="quill-content mt-1.5 break-words text-sm leading-relaxed text-slate-700" dangerouslySetInnerHTML={{ __html: comment.content }} />
         <div className="mt-2 flex items-center gap-4 text-xs text-slate-500">

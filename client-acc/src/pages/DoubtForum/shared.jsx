@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, CircleCheck, EyeOff, Lock, Pin, X } from "lucide-react";
 import UserAvatar from "../../components/profile/UserAvatar";
+import UserLink from "../../components/profile/UserLink";
 import { DOUBT_ADMIN_ROLES, timeAgo } from "./constants";
 
 // "Asha · CSE · 2023 · asked 3 hr ago", with a Moderator tag for council members.
@@ -9,7 +10,7 @@ export function AuthorLine({ author, date, verb = "asked" }) {
   const batch = [author?.branchName, author?.admissionYear].filter(Boolean).join(" · ");
   return (
     <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
-      <span className="font-medium text-slate-700">{author?.displayName || "Unknown"}</span>
+      <UserLink userId={author?.id} className="font-medium text-slate-700">{author?.displayName || "Unknown"}</UserLink>
       {isMod && <span className="rounded bg-indigo-50 px-1.5 py-px text-[10px] font-semibold text-indigo-700">Moderator</span>}
       {batch && !isMod && <><span aria-hidden="true">·</span><span>{batch}</span></>}
       <span aria-hidden="true">·</span>
@@ -19,7 +20,7 @@ export function AuthorLine({ author, date, verb = "asked" }) {
 }
 
 export function AuthorAvatar({ author, className = "h-8 w-8 text-xs" }) {
-  return <UserAvatar user={{ displayName: author?.displayName || "Unknown", photoURL: author?.photoURL }} className={`rounded-full ${className}`} />;
+  return <UserAvatar user={{ displayName: author?.displayName || "Unknown", photoURL: author?.photoURL }} profileId={author?.id} className={`rounded-full ${className}`} />;
 }
 
 const TAG = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium";

@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import AuthContext from "../../../context/auth/authContext";
 import { researchVaultApi } from "../../../api/researchVaultApi";
 import UserAvatar from "../../../components/profile/UserAvatar";
+import UserLink from "../../../components/profile/UserLink";
 import EmptyState from "../../Careers/components/EmptyState";
 import AreaTags from "../components/AreaTags";
 import { ListSkeleton, SearchBox, StatusTag } from "../components/common";
@@ -126,10 +127,10 @@ function ExperienceRow({ experience: e, areas, follows }) {
   const guide = guideOf(e);
   return (
     <article className="flex gap-3 border-b border-slate-200 py-4">
-      <UserAvatar user={{ displayName: authorName(e.uploadedBy), photoURL: e.uploadedBy?.photoURL }} className="mt-0.5 h-8 w-8 rounded-full text-xs" />
+      <UserAvatar user={{ displayName: authorName(e.uploadedBy), photoURL: e.uploadedBy?.photoURL }} profileId={e.uploadedBy?.id} className="mt-0.5 h-8 w-8 rounded-full text-xs" />
       <div className="min-w-0 flex-1">
         <p className="text-xs text-slate-500">
-          <span className="font-medium text-slate-700">{authorLabel(e.uploadedBy)}</span>
+          <UserLink userId={e.uploadedBy?.id} className="font-medium text-slate-700">{authorLabel(e.uploadedBy)}</UserLink>
           <span aria-hidden="true"> · </span>
           <time dateTime={e.createdAt}>{shortDate(e.createdAt)}</time>
         </p>

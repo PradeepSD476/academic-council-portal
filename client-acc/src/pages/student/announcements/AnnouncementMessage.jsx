@@ -1,6 +1,7 @@
 import { ArrowUpRight, Pin } from "lucide-react";
 import { FILE_KIND_STYLES, fileKind, fileName } from "../../../lib/fileKind";
 import UserAvatar from "../../../components/profile/UserAvatar";
+import UserLink from "../../../components/profile/UserLink";
 import { isEdited, shownAt, timeLabel } from "./feed";
 
 const URL_PATTERN = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/g;
@@ -20,12 +21,13 @@ export default function AnnouncementMessage({ announcement }) {
     >
       <UserAvatar
         user={{ displayName: author, photoURL: announcement.uploadedBy?.photoURL }}
+        profileId={announcement.uploadedBy?.id}
         className="mt-0.5 h-9 w-9 rounded-md text-sm"
       />
 
       <div className="min-w-0 flex-1">
         <header className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="text-[14px] font-bold text-slate-900">{author}</span>
+          <UserLink userId={announcement.uploadedBy?.id} className="text-[14px] font-bold text-slate-900">{author}</UserLink>
           {date && (
             <time dateTime={date.toISOString()} title={date.toLocaleString()} className="text-xs text-slate-500">
               {timeLabel(date)}

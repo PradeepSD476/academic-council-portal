@@ -1,4 +1,5 @@
 import { Download, Eye } from "lucide-react";
+import UserLink from "../../../components/profile/UserLink";
 import AreaTags from "../components/AreaTags";
 import { Dialog } from "../components/Dialog";
 import { StatusTag } from "../components/common";
@@ -25,7 +26,7 @@ export default function ResourceDialog({ resource, areas, follows, onClose }) {
               {resource.status && resource.status !== "APPROVED" && <StatusTag status={resource.status} />}
             </div>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-              {resource.uploadedBy?.displayName && <span>Shared by {authorLabel(resource.uploadedBy)}</span>}
+              {resource.uploadedBy?.displayName && <span>Shared by <UserLink userId={resource.uploadedBy?.id} className="font-medium text-slate-700">{authorLabel(resource.uploadedBy)}</UserLink></span>}
               {resource.createdAt && <time dateTime={resource.createdAt}>{shortDate(resource.createdAt)}</time>}
               <span className="inline-flex items-center gap-1"><Eye size={13} aria-hidden="true" /> {counters.views} views</span>
               {resource.filePath && <span className="inline-flex items-center gap-1"><Download size={13} aria-hidden="true" /> {counters.downloads} downloads</span>}

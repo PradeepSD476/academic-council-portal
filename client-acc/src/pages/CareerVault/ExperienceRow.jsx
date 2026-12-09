@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowBigUp, Bookmark, MessageSquare } from "lucide-react";
 import UserAvatar from "../../components/profile/UserAvatar";
+import UserLink from "../../components/profile/UserLink";
 import OpenRolesChip from "../Careers/components/OpenRolesChip";
 import { authorPhoto, experiencePath, plainText, shortDate, typeLabel } from "./experiences";
 
@@ -15,12 +16,13 @@ export default function ExperienceRow({ experience, me, liked, showCompany, onLi
     <article className="flex gap-3 border-b border-slate-200 py-4 last:border-b-0">
       <UserAvatar
         user={{ displayName: experience.authorName, photoURL: authorPhoto(experience.authorPhoto, experience.uploadedById, me) }}
+        profileId={experience.uploadedById}
         className="mt-0.5 h-8 w-8 rounded-full text-xs"
       />
 
       <div className="min-w-0 flex-1">
         <p className="text-xs text-slate-500">
-          <span className="font-medium text-slate-700">{experience.authorName}</span>
+          <UserLink userId={experience.uploadedById} className="font-medium text-slate-700">{experience.authorName}</UserLink>
           <span aria-hidden="true"> · </span>
           <time dateTime={experience.createdAt}>{shortDate(experience.createdAt)}</time>
         </p>

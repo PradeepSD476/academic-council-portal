@@ -82,6 +82,7 @@ export const getCompanyPage = async (req, res) => {
                 take: PAGE_ITEMS,
                 select: {
                     id: true, title: true, experienceType: true, domain: true, createdAt: true, description: true,
+                    uploadedById: true,
                     uploadedBy: { select: { displayName: true } },
                 },
             }),

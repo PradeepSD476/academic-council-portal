@@ -3,6 +3,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { ExternalLink, Loader2, Megaphone, Paperclip, Pencil, Plus, Trash2 } from "lucide-react";
 import { getFilePath } from "../../lib/getFilePath";
+import UserLink from "../../components/profile/UserLink";
 import { Modal, PageHeader, Pager, Skeleton, cardClass, dangerButton, headClass, iconButton, inputClass, labelClass, outlineButton, primaryButton } from "./careers/components/ui";
 
 const API = `${import.meta.env.VITE_API_URL}/v1/announcements`;
@@ -82,9 +83,9 @@ export default function ManageAnnouncement() {
                 </div>
                 <div className="order-last col-span-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 md:order-none md:col-span-1">
                   <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{typeLabel(item.type)}</span>
-                  <span className="md:hidden">{item.uploadedBy?.displayName || "Admin"} · {shortDate(item.updatedAt)}</span>
+                  <span className="md:hidden"><UserLink userId={item.uploadedBy?.id}>{item.uploadedBy?.displayName || "Admin"}</UserLink> · {shortDate(item.updatedAt)}</span>
                 </div>
-                <p className="hidden truncate text-[13px] text-slate-600 md:block">{item.uploadedBy?.displayName || "Admin"}</p>
+                <p className="hidden truncate text-[13px] text-slate-600 md:block"><UserLink userId={item.uploadedBy?.id}>{item.uploadedBy?.displayName || "Admin"}</UserLink></p>
                 <p className="hidden text-xs text-slate-500 md:block">{shortDate(item.updatedAt)}</p>
                 <div className="flex justify-end gap-0.5">
                   <button type="button" onClick={() => setEditing(item)} aria-label={`Edit ${item.title}`} title="Edit" className={iconButton}><Pencil size={15} aria-hidden="true" /></button>

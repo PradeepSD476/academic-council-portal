@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
+import UserLink from "../../../components/profile/UserLink";
 import { experiencePath, plainText, shortDate, typeLabel } from "../../CareerVault/experiences";
 
 // A published Career Vault experience on a company page: title (opens the full post), author,
@@ -10,7 +11,7 @@ export default function ExperienceCard({ experience }) {
   return (
     <article className="py-4">
       <p className="text-xs text-slate-500">
-        <span className="font-medium text-slate-700">{experience.authorName}</span>
+        <UserLink userId={experience.uploadedById} className="font-medium text-slate-700">{experience.authorName}</UserLink>
         <span aria-hidden="true"> · </span>
         <time dateTime={experience.createdAt}>{shortDate(experience.createdAt)}</time>
         {type && <><span aria-hidden="true"> · </span>{type}</>}
