@@ -314,15 +314,6 @@ const details = {
           email: "devaansh_2503ec04@iitp.ac.in",
           linkedin: "",
           profile: "/devaansh.png"
-        },
-        {
-          name: "Bedabrata Ghosh",
-          subtitle: "Associate",
-          description: "Computer Science and Engineering | Roll No: 2501CS55",
-          phone: "91 6290554201",
-          email: "bedabrata2501cs55@iitp.ac.in",
-          linkedin: "https://www.linkedin.com/in/bedabrata-ghosh-367675369/",
-          profile: "/bedabrata.jpeg"
         }
       ]
     },
