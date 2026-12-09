@@ -8,6 +8,7 @@ import SettingsNav from "./SettingsNav";
 import SidebarItem from "./SidebarItem";
 import SidebarSection from "./SidebarSection";
 import SidebarUserMenu from "./SidebarUserMenu";
+import ChristmasOnly from "../../components/seasonal/ChristmasOnly";
 
 // The last non-settings page, so "Back to app" returns there. Lost on reload (then the view's
 // default page is used), which is fine for a back link.
@@ -80,6 +81,12 @@ export default function Sidebar({ view, open, onClose }) {
               </SidebarSection>
             )}
           </nav>
+          <ChristmasOnly>
+            <div aria-hidden="true" className="pointer-events-none shrink-0 px-4 pt-2 pb-4 text-center select-none">
+              <img src="/seasonal/gifts.webp" alt="" className="mx-auto w-[120px]" />
+              <p className="mt-1 text-[11px] font-medium text-slate-500">Merry Christmas from ACC</p>
+            </div>
+          </ChristmasOnly>
         </>
       )}
     </aside>
