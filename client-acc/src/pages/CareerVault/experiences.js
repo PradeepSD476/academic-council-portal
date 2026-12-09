@@ -21,6 +21,7 @@ export function normalizeExperience(post) {
     ...post,
     authorName: post.uploadedBy?.displayName || post.authorName || "Unknown",
     authorPhoto: post.uploadedBy?.photoURL || null,
+    uploadedById: post.uploadedById ?? post.uploadedBy?.id ?? null,
     likes: post._count?.likes ?? 0,
     likedBy: post.likes?.map((like) => like.userId) || [],
     commentCount: post._count?.comments ?? 0,

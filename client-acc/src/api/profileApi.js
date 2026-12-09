@@ -7,6 +7,8 @@ export const profileApi = {
   me: async (signal) => (await api.get('/getuser/me', { signal })).data.data,
   courses: async (signal) => (await api.get('/courses/my', { signal })).data.data,
   update: async (updates) => (await api.patch('/profile', updates)).data.data,
+  // Someone's read-only profile and public activity.
+  publicProfile: async (id, signal) => (await api.get(`/users/${id}/profile`, { signal })).data.data,
   photo: async (id, signal) => (await api.get(`/users/${id}/photo`, { signal })).data.data.photoURL,
   upload: async (file) => {
     const { data } = await api.post('/profile/photo/upload-url', { contentType: file.type, size: file.size });

@@ -6,6 +6,7 @@ import AuthContext from "../../context/auth/authContext";
 import { forumApi } from "../../api/forumApi";
 import { useCareersStatus } from "../../hooks/useCareersStatus";
 import UserAvatar from "../../components/profile/UserAvatar";
+import UserLink from "../../components/profile/UserLink";
 import OpenRolesChip from "../Careers/components/OpenRolesChip";
 import Comments from "./Comments";
 import { authorPhoto, fetchExperiences, shortDate, typeLabel, useExperienceActions } from "./experiences";
@@ -98,9 +99,9 @@ export default function ExperiencePage() {
       <header className="space-y-3">
         <h1 className="text-2xl font-semibold leading-tight tracking-tight text-slate-900">{post.title}</h1>
         <div className="flex items-center gap-3">
-          <UserAvatar user={{ displayName: post.authorName, photoURL: authorPhoto(post.authorPhoto, post.uploadedById, user) }} className="h-9 w-9 rounded-full text-sm" />
+          <UserAvatar user={{ displayName: post.authorName, photoURL: authorPhoto(post.authorPhoto, post.uploadedById, user) }} profileId={post.uploadedById} className="h-9 w-9 rounded-full text-sm" />
           <div>
-            <p className="text-[13px] font-semibold text-slate-900">{post.authorName}</p>
+            <p className="text-[13px] font-semibold text-slate-900"><UserLink userId={post.uploadedById}>{post.authorName}</UserLink></p>
             <p className="text-xs text-slate-500"><time dateTime={post.createdAt}>{shortDate(post.createdAt)}</time></p>
           </div>
         </div>

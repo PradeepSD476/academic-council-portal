@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import UserLink from "../../components/profile/UserLink";
 import { ChevronLeft, ChevronRight, FileText, Heart, Loader2, MessageSquare, Pencil, Plus, Trash2 } from "lucide-react";
 import { deletePost, getAllPosts } from "../../lib/Post_Functions";
 import { forumApi } from "../../api/forumApi";
@@ -98,10 +99,10 @@ export default function ManagePost() {
                       {pretty(post.experienceType || "INTERVIEW")} · {shortDate(post.updatedAt)}{stripHtml(post.description) ? ` · ${stripHtml(post.description)}` : ""}
                     </p>
                   </div>
-                  <p className="hidden truncate text-[13px] text-slate-600 lg:block">{post.uploadedBy?.displayName || "Anonymous"}</p>
+                  <p className="hidden truncate text-[13px] text-slate-600 lg:block"><UserLink userId={post.uploadedBy?.id ?? post.uploadedById}>{post.uploadedBy?.displayName || "Anonymous"}</UserLink></p>
                   <div className="order-last col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 lg:order-none lg:col-span-1">
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_TONES[status] || "bg-rose-50 text-rose-700"}`}>{pretty(status)}</span>
-                    <span className="lg:hidden">{post.uploadedBy?.displayName || "Anonymous"}</span>
+                    <UserLink userId={post.uploadedBy?.id ?? post.uploadedById} className="lg:hidden">{post.uploadedBy?.displayName || "Anonymous"}</UserLink>
                     <span className="lg:hidden"><ResumeCell post={post} onEdit={() => setResumeFor(post)} onRemove={() => setConfirm({ kind: "resume", post })} /></span>
                   </div>
                   <div className="hidden lg:block"><ResumeCell post={post} onEdit={() => setResumeFor(post)} onRemove={() => setConfirm({ kind: "resume", post })} /></div>

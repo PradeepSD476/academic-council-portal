@@ -1,4 +1,5 @@
 import { Download, ExternalLink, Eye, FileText } from "lucide-react";
+import UserLink from "../../../components/profile/UserLink";
 import { FILE_KIND_STYLES } from "../../../lib/fileKind";
 import { researchVaultApi } from "../../../api/researchVaultApi";
 import AreaTags from "../components/AreaTags";
@@ -74,7 +75,7 @@ export default function ResourceRow({ resource, areas, follows, onSelect }) {
             {resource.customArea && <span title="Waiting for admin review" className={`${TAG} border border-dashed border-slate-300 text-slate-500`}>{resource.customArea.name}</span>}
           </div>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-            {resource.uploadedBy?.displayName && <span>{authorLabel(resource.uploadedBy)}</span>}
+            {resource.uploadedBy?.displayName && <UserLink userId={resource.uploadedBy?.id} className="relative z-10">{authorLabel(resource.uploadedBy)}</UserLink>}
             {resource.createdAt && <time dateTime={resource.createdAt}>{shortDate(resource.createdAt)}</time>}
             <span className="inline-flex items-center gap-1" title="Views"><Eye size={13} aria-hidden="true" /> {counters.views}</span>
             {resource.filePath && <span className="inline-flex items-center gap-1" title="Downloads"><Download size={13} aria-hidden="true" /> {counters.downloads}</span>}

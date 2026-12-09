@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import AuthContext from "../../context/auth/authContext";
 import { researchVaultApi } from "../../api/researchVaultApi";
 import UserAvatar from "../../components/profile/UserAvatar";
+import UserLink from "../../components/profile/UserLink";
 import AreaTags from "./components/AreaTags";
 import { ConfirmDialog } from "./components/Dialog";
 import { StatusTag } from "./components/common";
@@ -54,9 +55,9 @@ export default function ExperienceDetail() {
         </div>
         <h1 className="text-2xl font-semibold leading-tight tracking-tight text-slate-900">{e.title}</h1>
         <div className="flex items-center gap-3">
-          <UserAvatar user={{ displayName: authorName(e.uploadedBy), photoURL: e.uploadedBy?.photoURL }} className="h-9 w-9 rounded-full text-sm" />
+          <UserAvatar user={{ displayName: authorName(e.uploadedBy), photoURL: e.uploadedBy?.photoURL }} profileId={e.uploadedBy?.id} className="h-9 w-9 rounded-full text-sm" />
           <div>
-            <p className="text-[13px] font-semibold text-slate-900">{authorLabel(e.uploadedBy)}</p>
+            <p className="text-[13px] font-semibold text-slate-900"><UserLink userId={e.uploadedBy?.id}>{authorLabel(e.uploadedBy)}</UserLink></p>
             <p className="text-xs text-slate-500"><time dateTime={e.createdAt}>{shortDate(e.createdAt)}</time></p>
           </div>
         </div>
@@ -193,9 +194,9 @@ function Comments({ experienceId, user }) {
                 <p className="text-[13px] italic text-slate-400">This comment was deleted.</p>
               ) : (
                 <>
-                  <UserAvatar user={{ displayName: authorName(c.uploadedBy), photoURL: c.uploadedBy?.photoURL }} className="h-8 w-8 rounded-full text-xs" />
+                  <UserAvatar user={{ displayName: authorName(c.uploadedBy), photoURL: c.uploadedBy?.photoURL }} profileId={c.uploadedBy?.id} className="h-8 w-8 rounded-full text-xs" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-slate-900">{authorLabel(c.uploadedBy)}</p>
+                    <p className="text-[13px] font-semibold text-slate-900"><UserLink userId={c.uploadedBy?.id}>{authorLabel(c.uploadedBy)}</UserLink></p>
                     <p className="text-[11px] text-slate-500"><time dateTime={c.createdAt}>{timeAgo(c.createdAt)}</time></p>
                     <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">{c.content}</p>
                     {(c.uploadedById === user?.id || isAdmin) && (

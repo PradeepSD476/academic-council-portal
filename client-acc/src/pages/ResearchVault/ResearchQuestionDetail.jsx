@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import AuthContext from "../../context/auth/authContext";
 import { researchVaultApi } from "../../api/researchVaultApi";
 import UserAvatar from "../../components/profile/UserAvatar";
+import UserLink from "../../components/profile/UserLink";
 import AreaTags from "./components/AreaTags";
 import { Breadcrumb, DetailMissing, DetailSkeleton } from "./components/detail";
 import { SELECT, TAG } from "./components/ui";
@@ -149,9 +150,9 @@ export default function ResearchQuestionDetail() {
         </div>
         <h1 className="text-2xl font-semibold leading-tight tracking-tight text-slate-900">{question.title}</h1>
         <div className="flex items-center gap-3">
-          <UserAvatar user={{ displayName: authorName(author), photoURL: author?.photoURL }} className="h-9 w-9 rounded-full text-sm" />
+          <UserAvatar user={{ displayName: authorName(author), photoURL: author?.photoURL }} profileId={author?.id} className="h-9 w-9 rounded-full text-sm" />
           <div>
-            <p className="text-[13px] font-semibold text-slate-900">{authorLabel(author)}{author?.role === "FACULTY" && <span className={`${TAG} ml-1.5 bg-indigo-50 text-indigo-700`}>Faculty</span>}</p>
+            <p className="text-[13px] font-semibold text-slate-900"><UserLink userId={author?.id}>{authorLabel(author)}</UserLink>{author?.role === "FACULTY" && <span className={`${TAG} ml-1.5 bg-indigo-50 text-indigo-700`}>Faculty</span>}</p>
             <p className="text-xs text-slate-500">asked {timeAgo(question.createdAt)}</p>
           </div>
         </div>
@@ -203,11 +204,11 @@ export default function ResearchQuestionDetail() {
               const by = r.uploadedBy || r.author;
               return (
                 <li key={r.id} className={`flex gap-3 py-4 ${r.isAccepted ? "-mx-3 border-l-2 border-emerald-500 bg-emerald-50/50 px-3" : ""}`}>
-                  <UserAvatar user={{ displayName: authorName(by), photoURL: by?.photoURL }} className="h-8 w-8 rounded-full text-xs" />
+                  <UserAvatar user={{ displayName: authorName(by), photoURL: by?.photoURL }} profileId={by?.id} className="h-8 w-8 rounded-full text-xs" />
                   <div className="min-w-0 flex-1">
                     {r.isAccepted && <p className={`${TAG} mb-1.5 bg-emerald-100 text-emerald-800`}><CircleCheck size={11} aria-hidden="true" /> Accepted answer</p>}
                     <p className="text-[13px] font-semibold text-slate-900">
-                      {authorLabel(by)}
+                      <UserLink userId={by?.id}>{authorLabel(by)}</UserLink>
                       {by?.role === "FACULTY" && <span className={`${TAG} ml-1.5 bg-indigo-50 text-indigo-700`}>Faculty</span>}
                       {by?.id === user?.id && <span className={`${TAG} ml-1.5 bg-sky-50 text-sky-700`}>You</span>}
                     </p>

@@ -31,7 +31,7 @@ export const getAnnouncements = async (req, res) => {
             },
             include: {
                 uploadedBy: {
-                    select: { displayName: true, photoURL: true },
+                    select: { id: true, displayName: true, photoURL: true },
                 },
             },
         })

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, BarChart3, BookOpenCheck, BriefcaseBusiness, FlaskConical, Trash2, FileText, User, UsersRound, Image as ImageIcon, Link as LinkIcon, BookOpen, Globe, MapPin, Mail, Phone, Linkedin, GraduationCap, Info, Clock, MessageCircle, Eye, Download, AlertCircle, Activity, ChevronRight, Database, Calendar, CheckCircle2, Check, X, Building2, Tag, Plus, Loader2 } from 'lucide-react';
+import UserLink from '../../components/profile/UserLink';
 import toast from 'react-hot-toast';
 import { researchVaultApi } from '../../api/researchVaultApi';
 import { getFilePath } from '../../lib/getFilePath';
@@ -1454,7 +1455,7 @@ export default function ResearchVaultAdmin() {
                           Pending
                         </span>
                         <span className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-                          <User size={12} /> {entry.uploadedBy?.displayName || 'Student'} {entry.uploadedBy?.rollNo ? `(${entry.uploadedBy.rollNo})` : ''}
+                          <User size={12} /> <UserLink userId={entry.uploadedBy?.id}>{entry.uploadedBy?.displayName || 'Student'}</UserLink> {entry.uploadedBy?.rollNo ? `(${entry.uploadedBy.rollNo})` : ''}
                         </span>
                         <span className="text-xs text-slate-300">•</span>
                         <span className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
@@ -1542,7 +1543,7 @@ export default function ResearchVaultAdmin() {
                           Pending
                         </span>
                         <span className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-                          <User size={12} /> {entry.uploadedBy?.displayName || 'Student'} {entry.uploadedBy?.rollNo ? `(${entry.uploadedBy.rollNo})` : ''}
+                          <User size={12} /> <UserLink userId={entry.uploadedBy?.id}>{entry.uploadedBy?.displayName || 'Student'}</UserLink> {entry.uploadedBy?.rollNo ? `(${entry.uploadedBy.rollNo})` : ''}
                         </span>
                         <span className="text-xs text-slate-300">•</span>
                         <span className="text-xs font-medium text-slate-500 flex items-center gap-1.5">

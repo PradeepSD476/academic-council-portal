@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, Eye, EyeOff, Lock, Pin, Search, Trash2, LockOpen } from "lucide-react";
 import toast from "react-hot-toast";
+import UserLink from "../../components/profile/UserLink";
 import { apiError, doubtApi } from "../../api/doubtApi";
 import { useDebounce } from "../../hooks/useDebounce";
 import { AuthorLine, DoubtBadges, Pager } from "../DoubtForum/shared";
@@ -158,7 +159,7 @@ function ReportsPanel({ onChanged }) {
                   <span className={`${TAG} bg-rose-50 text-rose-700`}>Hidden</span>
                 )}
                 <span className="text-slate-500">
-                  reported by <span className="font-medium text-slate-700">{report.reporter?.displayName || "Unknown"}</span> · {timeAgo(report.createdAt)}
+                  reported by <UserLink userId={report.reporter?.id} className="font-medium text-slate-700">{report.reporter?.displayName || "Unknown"}</UserLink> · {timeAgo(report.createdAt)}
                 </span>
               </div>
 
@@ -170,7 +171,7 @@ function ReportsPanel({ onChanged }) {
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <p className="text-xs font-medium text-slate-900">{report.threadTitle}</p>
                 <p className="text-xs text-slate-600 mt-1">{report.targetExcerpt || "(no text)"}</p>
-                <p className="text-[11px] text-slate-400 mt-1.5">posted by {report.targetAuthor?.displayName || "Unknown"}</p>
+                <p className="text-[11px] text-slate-400 mt-1.5">posted by <UserLink userId={report.targetAuthor?.id}>{report.targetAuthor?.displayName || "Unknown"}</UserLink></p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
