@@ -255,6 +255,15 @@ const details = {
           email: " acc_ug@iitp.ac.in",
           linkedin: "https://www.linkedin.com/in/pranav-mishra-8959213a8/",
           profile: "/pranav26.jpeg"
+        },
+        {
+          name: "Anushka Gupta",
+          subtitle: "UG Girls ACC Sec.",
+          description: "Economics | Roll No: 2501ES09",
+          phone: "91 9740166336",
+          email: "anushka_2501es09@iitp.ac.in",
+          linkedin: "",
+          profile: "/anushka.jpg"
         }
       ]
     },
