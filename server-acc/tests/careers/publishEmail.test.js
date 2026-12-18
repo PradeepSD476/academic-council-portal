@@ -27,6 +27,7 @@ describe('email on publishing an experience (B-49)', () => {
         const res = await save('DRAFT', 'PUBLISHED');
         expect(res.statusCode).toBe(201);
         expect(notifyOnNewPost).toHaveBeenCalledTimes(1);
+        expect(notifyOnNewPost.mock.calls[0][0].experienceId).toBe(7);
     });
     it('saving an already published experience sends nothing, and still saves', async () => {
         const res = await save('PUBLISHED', 'PUBLISHED');

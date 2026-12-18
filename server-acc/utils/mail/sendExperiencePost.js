@@ -12,8 +12,8 @@ const getEmailReciever = async (db) => {
 	}
 }
 
-export async function sendCareerVaultMail({ to, name, experienceTitle, experienceType, company }) {
-  const { subject, html, text } = careerVaultTemplate({ name, experienceTitle, experienceType, company });
+export async function sendCareerVaultMail({ to, name, experienceId, experienceTitle, experienceType, company }) {
+  const { subject, html, text } = careerVaultTemplate({ name, experienceId, experienceTitle, experienceType, company });
 
   const info = await transporter.sendMail({
     from: `"Academic & Career Council" <${process.env.SMTP_USER}>`,
@@ -31,7 +31,7 @@ function sleep(ms) {
 }
 
 
-export default async function notifyOnNewPost({ displayName, experienceTitle, experienceType, company }, { db = prisma, send = sendCareerVaultMail, allowed = notificationAllowed, pause = sleep, pauseMs = 300 } = {}) {
+export default async function notifyOnNewPost({ experienceId, displayName, experienceTitle, experienceType, company }, { db = prisma, send = sendCareerVaultMail, allowed = notificationAllowed, pause = sleep, pauseMs = 300 } = {}) {
 	const summary = { sent: 0, skipped: 0, failed: 0 };
 	try {
 		const recievers = await getEmailReciever(db);
@@ -40,7 +40,7 @@ export default async function notifyOnNewPost({ displayName, experienceTitle, ex
 			try {
 				if (!validNotificationEmail(val.email) || !(await allowed(val.id, 'careerVaultExperiencesEnabled', db))) { summary.skipped++; continue; }
 				attempted = true;
-				await send({ to: val.email.trim(), name: displayName, experienceTitle, experienceType, company });
+				await send({ to: val.email.trim(), name: displayName, experienceId, experienceTitle, experienceType, company });
 				summary.sent++;
 			} catch (mailErr) {
 				summary.failed++;
