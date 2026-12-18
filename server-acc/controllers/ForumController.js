@@ -335,7 +335,7 @@ export const editPost = async (req, res) => {
 
         // Careers B-49: only when it goes live, so editing a published experience doesn't email everyone again.
         if(resolvedStatus === "PUBLISHED" && post.status !== "PUBLISHED"){
-            notifyOnNewPost({ displayName: post.uploadedBy?.displayName || 'Anonymous', experienceTitle: title, experienceType: experienceType, company: domain || 'N/A' })
+            notifyOnNewPost({ experienceId: postId, displayName: post.uploadedBy?.displayName || 'Anonymous', experienceTitle: title, experienceType: experienceType, company: domain || 'N/A' })
         }
 
         return res.status(201).json({

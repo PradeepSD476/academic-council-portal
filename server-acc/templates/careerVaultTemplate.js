@@ -1,5 +1,14 @@
+const PORTAL_URL = 'https://acc.iitp.ac.in';
+
+// Links straight to the experience; login sends a logged-out reader back to it afterwards.
+export function experienceUrl(experienceId) {
+  const id = Number(experienceId);
+  return Number.isInteger(id) && id > 0 ? `${PORTAL_URL}/dashboard/career-vault/experiences/${id}` : PORTAL_URL;
+}
+
 export default function careerVaultTemplate({
   name,
+  experienceId,
   experienceType,
   experienceTitle,
   company,
@@ -7,6 +16,7 @@ export default function careerVaultTemplate({
   const safeName = name || 'Student';
   const safeTitle = experienceTitle || 'Experience';
   const subject = `${safeName} | ${safeTitle}`;
+  const url = experienceUrl(experienceId);
 
   return {
     subject: subject,
@@ -19,7 +29,7 @@ ${name} has shared their ${experienceType} experience on the Academic & Career C
 Title: "${experienceTitle}"
 
 Read the full experience here:
-https://acc.iitp.ac.in
+${url}
 
 Learn from peers, explore preparation strategies, and stay informed.
 
@@ -59,7 +69,7 @@ Indian Institute of Technology Patna
           "
         >
           <a
-            href="https://acc.iitp.ac.in"
+            href="${url}"
             style="
               display: inline-block;
               padding: 12px 20px;
