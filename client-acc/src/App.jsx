@@ -19,6 +19,7 @@ import {
   getRoleDefaultPath,
 } from "./config/roles.js";
 import Navbar from "./components/layout/navbar.jsx";
+import PublicHeader from "./components/layout/PublicHeader.jsx";
 import Footer from "./components/layout/footer.jsx";
 import AuroraBackground from "./components/layout/AuroraBackground.jsx";
 import SmoothScroll from "./components/layout/SmoothScroll.jsx";
@@ -396,16 +397,15 @@ const AppRoutes = () => {
 
 const AppContent = () => {
   const location = useLocation();
-  const overlapPages = ["/", "/wings", "/team", "/administrators", "/devs", "/faq", "/login", "/register", "/login-with-roll"];
-  const isOverlap = overlapPages.includes(location.pathname) || location.pathname.startsWith("/wing/");
   const isDashboard = location.pathname.startsWith("/dashboard") || location.pathname.startsWith("/admin");
 
   return (
     <div className="flex flex-col min-h-screen text-slate-900 selection:bg-blue-200 selection:text-slate-900 relative">
       <AuroraBackground />
-      <Navbar />
+      {/* The dashboard keeps the compact fixed bar its layout is sized to; public pages get the full header, in flow. */}
+      {isDashboard ? <Navbar /> : <PublicHeader />}
 
-      <main className={`grow ${isOverlap ? "" : "pt-16"}`}>
+      <main className={`grow ${isDashboard ? "pt-16" : ""}`}>
         <Toaster position="top-right" />
         <ProfilePrompt />
         <AppRoutes />

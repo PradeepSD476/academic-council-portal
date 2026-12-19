@@ -69,7 +69,7 @@ export default function FAQPage() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       {/* ── Hero Header ─────────────────────────────────────────── */}
-      <div className="relative pt-32 pb-14 px-4 overflow-hidden border-b border-slate-200/90 bg-white">
+      <div className="relative pt-16 pb-14 px-4 overflow-hidden border-b border-slate-200/90 bg-white">
         <div className="max-w-4xl mx-auto text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 15 }}

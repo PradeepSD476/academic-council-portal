@@ -8,7 +8,7 @@ export default function AuthLayout({ image, imageAlt = "", caption, credit, chil
   const showImage = image && failedSrc !== image;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--color-canvas)] px-4 pt-24 pb-16">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--color-canvas)] px-4 pt-10 pb-16">
       <div className="relative w-full max-w-5xl">
         <ChristmasOnly>
           <img

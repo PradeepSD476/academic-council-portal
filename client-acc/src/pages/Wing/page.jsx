@@ -86,7 +86,7 @@ const WingPage = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7 }}
-        className="relative px-8 md:px-16 pt-36 pb-20 flex flex-col md:flex-row items-center justify-between gap-12 border-b border-slate-200/80"
+        className="relative px-8 md:px-16 pt-20 pb-20 flex flex-col md:flex-row items-center justify-between gap-12 border-b border-slate-200/80"
       >
         <motion.div
           initial={{ opacity: 0, x: -30 }}
