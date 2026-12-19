@@ -108,7 +108,7 @@ const DevTeam = () => {
   const currentData = devDetails;
 
   return (
-    <div className="min-h-screen pt-36 pb-24 px-6 sm:px-12 md:px-16 lg:px-24 text-slate-900 relative overflow-hidden">
+    <div className="min-h-screen pt-20 pb-24 px-6 sm:px-12 md:px-16 lg:px-24 text-slate-900 relative overflow-hidden">
       <section className="max-w-[1280px] mx-auto">
 
         {/* Header */}

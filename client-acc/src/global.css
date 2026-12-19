@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&text=%E0%A4%B6%E0%A5%88%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%E0%A4%BF%E0%A4%95%20%E0%A4%8F%E0%A4%B5%E0%A4%82%20%E0%A4%95%E0%A5%88%E0%A4%B0%E0%A4%BF%E0%A4%AF%E0%A4%B0%20%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B7%E0%A4%A6%E0%A5%8D%20Academic%20%26%20Career%20Council&display=swap');
 @import "tailwindcss";
 
 html, body, #root {
@@ -50,6 +51,9 @@ main {
   --font-outfit: "Outfit", sans-serif;
   --font-jakarta: "Plus Jakarta Sans", sans-serif;
   --font-inter: "Inter", sans-serif;
+  /* Public header name block only; the font is subset to those two lines. */
+  --font-hindi: "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif;
+  --font-serif: "Tiro Devanagari Hindi", "Times New Roman", Times, serif;
 
   --color-acc-primary: var(--color-primary);
   --color-acc-primary-dark: var(--color-primary-dark);
