@@ -15,7 +15,7 @@ function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const { user, isAuthenticated } = useContext(AuthContext);
   const location = useLocation();
-  const inDashboard = location.pathname.startsWith("/dashboard") || location.pathname.startsWith("/admin");
+  const inDashboard = location.pathname.startsWith("/dashboard") || /^\/admin(\/|$)/.test(location.pathname);
   const dashboardPath = getRoleDefaultPath(user?.role);
 
   const menuItems = [
