@@ -397,7 +397,7 @@ const AppRoutes = () => {
 
 const AppContent = () => {
   const location = useLocation();
-  const isDashboard = location.pathname.startsWith("/dashboard") || location.pathname.startsWith("/admin");
+  const isDashboard = location.pathname.startsWith("/dashboard") || /^\/admin(\/|$)/.test(location.pathname);
 
   return (
     <div className="flex flex-col min-h-screen text-slate-900 selection:bg-blue-200 selection:text-slate-900 relative">

@@ -100,7 +100,7 @@ const AdminTeam = () => {
   const currentData = adminDetails;
 
   return (
-    <div className="min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-12 text-slate-900 bg-[#F8FAFC]">
+    <div className="min-h-screen pt-12 pb-20 px-4 sm:px-6 lg:px-12 text-slate-900 bg-[#F8FAFC]">
       <section className="max-w-[1280px] mx-auto">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-14">
