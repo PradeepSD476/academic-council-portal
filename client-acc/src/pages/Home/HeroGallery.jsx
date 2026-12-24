@@ -5,9 +5,9 @@ import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 // 1920x768 images in public/gallery/; keep the subject in the middle 70% of the width, since
 // phones crop the sides. `alt` describes the photo for screen readers; nothing is drawn on it.
 const SLIDES = [
-  { src: "/gallery/main-building.webp", alt: "Front view of the IIT Patna administration building" },
+  { src: "/gallery/admin-canopy.webp", alt: "Administration building entrance under its glass canopy, with gardens in front" },
   { src: "/gallery/academic-block.webp", alt: "Academic block and trees against the sky" },
-  { src: "/gallery/lecture-hall-complex.webp", alt: "Long academic building behind a young tree" },
+  { src: "/gallery/admin-side.webp", alt: "Side view of the administration building from the campus road" },
   { src: "/gallery/library-front.webp", alt: "Front of the library building with students walking past" },
 ];
 
