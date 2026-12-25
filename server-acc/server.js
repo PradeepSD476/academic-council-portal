@@ -20,6 +20,7 @@ import careersRoutes from './routes/careers.js'
 import careersAdminRoutes from './routes/careersAdmin.js'
 import researchVaultRoutes from './routes/researchVault/index.js'
 import doubtRoutes from './routes/doubt.js'
+import { kvStatus } from './config/redis.js';
 
 dotenv.config();
 
@@ -30,6 +31,9 @@ try {
 }
 
 const app = express();
+// Proxies in front of the API, used to read the client IP from X-Forwarded-For for the auth rate
+// limits. Production has two (the shared front nginx, then acc-nginx): set TRUST_PROXY_HOPS=2.
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS) || 1);
 const PORT = process.env.PORT || 3000
 
 app.use(cors({
@@ -56,7 +60,7 @@ app.get('/', (req, res) => {
 })
 
 app.get("/health", (req, res) => {
-  res.json({ status: "OK", uptime: process.uptime() });
+  res.json({ status: "OK", uptime: process.uptime(), kv: kvStatus() });
 });
 
 app.use('/api/v1', authRoutes);

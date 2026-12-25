@@ -70,6 +70,17 @@ services:
       - ./server-acc/.env
     depends_on:
       - postgres-acc
+      - redis-acc
+    networks:
+      - acc-net
+
+  # Short-lived counters and flags for the backend (auth rate limits, OTP attempts, lastseen
+  # throttle). No persistence and no published port; the backend falls back to memory without it.
+  redis-acc:
+    image: redis:7-alpine
+    container_name: acc-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-lru"]
     networks:
       - acc-net
 
