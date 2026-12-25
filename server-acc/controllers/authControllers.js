@@ -6,6 +6,10 @@ import sendOTP from '../utils/mail/sendOTP.js';
 import { checkEmailValidity, checkFacultyEmail } from '../utils/checkValidEmail.js';
 import { parseRollNumber } from '../utils/extractDetails.js';
 import { resolvePhotoURL } from '../services/profile/photos.js';
+import { otpFailed } from '../middlewares/authRateLimit.js';
+import { findUserByEmail } from '../services/auth/currentUser.js';
+
+const TOO_MANY_WRONG_OTPS = "Too many incorrect attempts. This OTP is no longer valid. Please request a new one.";
 
 // Sign-up is for students (name_<roll>@iitp.ac.in) by default; accountType "faculty" accepts other
 // @iitp.ac.in addresses, and those accounts wait as PENDING_FACULTY until a super admin approves them.
@@ -178,6 +182,7 @@ export const Register = async (req, res) => {
       if (!otpMatched) {
         const err = new Error("The OTP you entered is incorrect. Please double-check and try again.");
         err.code = "OTP_INCORRECT";
+        err.verificationId = verification.id;
         throw err;
       }
 
@@ -218,6 +223,12 @@ export const Register = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
+
+    // Too many wrong guesses: discard this OTP so guessing has to start over with a new one.
+    if (error.code === "OTP_INCORRECT" && await otpFailed(error.verificationId)) {
+      await prisma.verification.deleteMany({ where: { id: error.verificationId } });
+      return res.status(400).json({ success: false, error: "OTP_TOO_MANY_ATTEMPTS", message: TOO_MANY_WRONG_OTPS });
+    }
 
     // OTP validation errors
     if (error.code === "OTP_INVALID_OR_EXPIRED" || error.code === "OTP_INCORRECT" || error.code === "OTP_ALREADY_USED") {
@@ -365,14 +376,7 @@ export const GetMe = async (req, res) => {
       });
     }
 
-    const user = await prisma.user.findFirst({
-      where: {
-        email: {
-          equals: decoded.email,
-          mode: 'insensitive'
-        }
-      }
-    });
+    const user = decoded?.email ? await findUserByEmail(decoded.email) : null;
 
     if (!user) {
       return res.status(404).json({
@@ -539,6 +543,10 @@ export const verifyResetOtp = async (req, res) => {
 
     const otpMatched = await bcrypt.compare(otp, verification.otpHash);
     if (!otpMatched) {
+      if (await otpFailed(verification.id)) {
+        await prisma.verification.deleteMany({ where: { id: verification.id } });
+        return res.status(400).json({ success: false, error: "OTP_TOO_MANY_ATTEMPTS", message: TOO_MANY_WRONG_OTPS });
+      }
       return res.status(400).json({
         success: false,
         error: "OTP_INCORRECT",

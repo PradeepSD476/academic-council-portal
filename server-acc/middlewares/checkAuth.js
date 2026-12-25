@@ -1,10 +1,7 @@
-import prisma from '../config/db.js';
-import jwt from 'jsonwebtoken';
-import { parseRollNumber } from '../utils/extractDetails.js';
+import { userFromToken, touchLastSeen } from '../services/auth/currentUser.js';
 
 export const checkAuth = async (req, res, next) => {
     const token = req.cookies.token;
-    console.log("token",token)
 
     if(!token){
         return res.status(401).json({
@@ -14,23 +11,14 @@ export const checkAuth = async (req, res, next) => {
         })
     }
     try {
-        const decoded = jwt.verify(token, process.env.SECRET_KEY);
-        const userEmail = decoded.email;
-        if (!userEmail) {
+        const { email, user } = await userFromToken(token);
+        if (!email) {
             return res.status(400).json({
                 success: false,
                 error: "Bad Request",
                 message: "Token does not contain a valid email address."
             })
         }
-        const user = await prisma.user.findFirst({
-            where: {
-                email: {
-                    equals: userEmail.trim().toLowerCase(),
-                    mode: 'insensitive'
-                }
-            }
-        })
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -39,14 +27,7 @@ export const checkAuth = async (req, res, next) => {
             })
         }
 
-        await prisma.user.update({
-            where:{
-                id: user.id,
-            },
-            data: {
-                lastseen: new Date(),
-            }
-        })
+        touchLastSeen(user.id);
         req.user = user;
         next();
     } catch (error) {

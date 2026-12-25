@@ -456,7 +456,8 @@ describe('User role management & privilege escalation protection (routes/user.js
       query: { newRole: 'SUPER_ADMIN' },
     });
     expect(directRes.res.code).toBe(403);
-    expect(mocks.prisma.user.update).toHaveBeenCalledTimes(1); // only checkAuth lastseen, never role change
+    // checkAuth may record lastseen (throttled to once per 5 minutes), but no role is ever written.
+    expect(mocks.prisma.user.update.mock.calls.some(([arg]) => 'role' in (arg?.data || {}))).toBe(false);
   });
 
   it('prevents SUPER_ADMIN self-modification and rejects invalid enum roles', async () => {
