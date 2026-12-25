@@ -87,7 +87,6 @@ import DoubtThread from "./pages/DoubtForum/DoubtThread.jsx";
 import ManageDoubts from "./pages/admin/ManageDoubts.jsx";
 import ProfileSettings from "./pages/Settings/ProfileSettings.jsx";
 import NotificationsSettings from "./pages/Settings/NotificationsSettings.jsx";
-import ProfilePrompt from "./components/profile/ProfilePrompt.jsx";
 
 
 const AdminIndexRedirect = () => {
@@ -407,7 +406,6 @@ const AppContent = () => {
 
       <main className={`grow ${isDashboard ? "pt-16" : ""}`}>
         <Toaster position="top-right" />
-        <ProfilePrompt />
         <AppRoutes />
       </main>
 
