@@ -48,6 +48,7 @@ const UTILITY = [
   // Also under People in the menu row, so it drops out where the strip runs short of room.
   { name: "Academic Administrators", path: "/administrators", wideOnly: true },
   { name: "FAQs", path: "/faq" },
+  { name: "InvisionX", href: "https://invisionx.iitp.ac.in", external: true },
   { name: "IIT Patna", href: "https://www.iitp.ac.in", external: true },
   { name: "Academic Section", href: "https://academics.iitp.ac.in", external: true },
   { name: "IITP Moodle", href: "https://ais.iitp.ac.in/moodle/", external: true },
