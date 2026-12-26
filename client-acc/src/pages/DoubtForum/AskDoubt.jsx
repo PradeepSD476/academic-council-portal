@@ -140,7 +140,8 @@ export default function AskDoubt() {
               onChange={setBody}
               rows={10}
               initialImages={images}
-              placeholder={"What exactly do you need to know? What have you already tried?\n\nMarkdown works: **bold**, lists, links, and images."}
+              allowFiles
+              placeholder={"What exactly do you need to know? What have you already tried?\n\nMarkdown works: **bold**, lists, links, images and attached files."}
             />
           </div>
 

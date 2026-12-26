@@ -105,6 +105,21 @@ const ANNOUNCEMENT_ALLOWED_EXTENSIONS = new Set([
 
 const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'bmp']);
 
+// Doubt Forum attachments: images plus common study documents. No HTML, SVG or archives, so nothing
+// that a browser could run when opened from the bucket.
+const DOUBT_DOCUMENT_MIME_TYPES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/plain',
+  'text/csv',
+]);
+const DOUBT_DOCUMENT_EXTENSIONS = new Set(['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'csv']);
+
 export const UPLOAD_FOLDER_POLICIES = {
   announcements: {
     authorize: (user) => hasRole(user, ANNOUNCEMENT_ADMIN_ROLES),
@@ -133,8 +148,8 @@ export const UPLOAD_FOLDER_POLICIES = {
   },
   doubts: {
     authorize: (user) => hasRole(user, ALL_ROLES),
-    allowedMimes: IMAGE_MIME_TYPES,
-    allowedExts: IMAGE_EXTENSIONS,
+    allowedMimes: new Set([...IMAGE_MIME_TYPES, ...DOUBT_DOCUMENT_MIME_TYPES]),
+    allowedExts: new Set([...IMAGE_EXTENSIONS, ...DOUBT_DOCUMENT_EXTENSIONS]),
   },
 };
 

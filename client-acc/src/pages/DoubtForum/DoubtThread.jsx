@@ -200,7 +200,7 @@ export default function DoubtThread() {
         {canAnswer ? (
           <form onSubmit={submitAnswer} className="space-y-2">
             <label htmlFor="answer-body" className="sr-only">Your answer</label>
-            <MarkdownEditor key={editorKey} id="answer-body" value={answerText} onChange={setAnswerText} rows={5} placeholder="Share what you know. Markdown and images are supported." />
+            <MarkdownEditor key={editorKey} id="answer-body" value={answerText} onChange={setAnswerText} rows={5} allowFiles placeholder="Share what you know. Markdown, images and attached files are supported." />
             <div className="flex justify-end">
               <button type="submit" disabled={posting} className={PRIMARY}>{posting ? "Posting…" : "Post answer"}</button>
             </div>
@@ -235,7 +235,7 @@ export default function DoubtThread() {
 
                   {editingId === answer.id ? (
                     <div className="mt-2 space-y-2">
-                      <MarkdownEditor value={editText} onChange={setEditText} rows={6} initialImages={buildImageMap(answer.rawBody, answer.body)} />
+                      <MarkdownEditor value={editText} onChange={setEditText} rows={6} allowFiles initialImages={buildImageMap(answer.rawBody, answer.body)} />
                       <div className="flex justify-end gap-2">
                         <button type="button" className={SECONDARY} onClick={() => setEditingId(null)}>Cancel</button>
                         <button type="button" className={PRIMARY} onClick={() => saveEdit(answer)}>Save</button>

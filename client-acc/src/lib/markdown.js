@@ -45,9 +45,14 @@ const renderInline = (escaped, imageMap) => {
     return keep(`<img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" />`);
   });
 
-  // [text](url)
+  // [text](url). Uploaded attachments are written as [name](media:<path>), like images.
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, text, rawHref) => {
-    const href = rawHref.replace(/&amp;/g, "&");
+    let href = rawHref.replace(/&amp;/g, "&");
+    if (href.startsWith("media:")) {
+      href = imageMap?.[href.slice(6)] || "";
+      if (!SAFE_IMAGE.test(href)) return keep(`<span class="md-missing">[file: ${text}]</span>`);
+      return keep(`<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow">${text}</a>`);
+    }
     if (!SAFE_LINK.test(href)) return whole;
     return keep(`<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer nofollow">${text}</a>`);
   });
