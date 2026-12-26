@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Bold, Code, ImagePlus, Italic, Link2, List, Quote } from "lucide-react";
+import { Bold, Code, ImagePlus, Italic, Link2, List, Paperclip, Quote } from "lucide-react";
 import toast from "react-hot-toast";
 import { getFilePath } from "../lib/getFilePath";
 import { renderMarkdown } from "../lib/markdown";
@@ -30,6 +30,9 @@ export function Markdown({ source, imageMap, className = "" }) {
 
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+// Documents that can be attached (shown as a download link). Must match the server's "doubts" policy.
+const DOC_EXTENSIONS = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "csv"];
+const MAX_DOC_BYTES = 10 * 1024 * 1024;
 
 export function MarkdownEditor({
   value,
@@ -38,10 +41,12 @@ export function MarkdownEditor({
   rows = 8,
   maxLength = 20000,
   initialImages = {},
+  allowFiles = false,
   id,
 }) {
   const textareaRef = useRef(null);
   const fileRef = useRef(null);
+  const docRef = useRef(null);
   const [tab, setTab] = useState("write");
   const [uploading, setUploading] = useState(false);
   // media path -> URL that can be shown in the preview
@@ -103,6 +108,32 @@ export function MarkdownEditor({
     }
   };
 
+  const handleDocument = async (event) => {
+    const picked = event.target.files?.[0];
+    event.target.value = "";
+    if (!picked) return;
+    const ext = picked.name.includes(".") ? picked.name.split(".").pop().toLowerCase() : "";
+    if (!DOC_EXTENSIONS.includes(ext)) return toast.error("Attach a PDF, Word, PowerPoint, Excel, TXT or CSV file.");
+    if (picked.size > MAX_DOC_BYTES) return toast.error("File must be smaller than 10 MB.");
+
+    // Same simple name rule as images, so the link always fits inside [](...)
+    const safeName = picked.name.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+/, "").slice(-60) || `file.${ext}`;
+    const file = new File([picked], safeName, { type: picked.type || "application/octet-stream" });
+
+    setUploading(true);
+    try {
+      const result = await getFilePath({ file, folder: "doubts" });
+      if (!result?.filePath) {
+        toast.error("File upload failed. Please try again.");
+        return;
+      }
+      setImages((prev) => ({ ...prev, [result.filePath]: URL.createObjectURL(file) }));
+      insertAtCursor(`\n[📎 ${safeName}](media:${result.filePath})\n`);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const tools = [
     { label: "Bold", icon: <Bold size={14} />, run: () => surround("**") },
     { label: "Italic", icon: <Italic size={14} />, run: () => surround("*") },
@@ -156,6 +187,21 @@ export function MarkdownEditor({
               {uploading ? "Uploading…" : "Image"}
             </button>
             <input ref={fileRef} type="file" accept={IMAGE_TYPES.join(",")} onChange={handleImage} className="hidden" />
+            {allowFiles && (
+              <>
+                <button
+                  type="button"
+                  title="Attach a document (PDF, Word, PowerPoint, Excel, TXT, CSV; up to 10 MB)"
+                  onClick={() => docRef.current?.click()}
+                  disabled={uploading}
+                  className="h-7 px-2 flex items-center gap-1.5 rounded-md text-[11px] font-semibold text-slate-500 hover:bg-white hover:text-slate-900 hover:shadow-2xs cursor-pointer transition disabled:opacity-60 disabled:cursor-wait"
+                >
+                  <Paperclip size={14} />
+                  File
+                </button>
+                <input ref={docRef} type="file" accept={DOC_EXTENSIONS.map((e) => `.${e}`).join(",")} onChange={handleDocument} className="hidden" />
+              </>
+            )}
           </>
         )}
       </div>
